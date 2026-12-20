@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1 — Context: model đọc thế nào và bốn chỗ đặt context</title>
+  <script>try{var t=localStorage.getItem('m0-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <!-- Charis SIL: font phát triển từ Charter, đủ dấu tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    /* Bảng màu và kiểu chữ theo secondbrainos.dev */
+    :root{
+      --paper:#EAEEE9; --card:#F7F9F6; --ink:#15201B; --soft:#4B5A52; --faint:#7C8A82;
+      --rule:#D2DACF; --accent:#1F6B52; --accent-bg:#E1EDE5; --num:#8A6B23;
+      --c-context:#3F5F86; --c-loop:#1F6B52; --c-gate:#8A6B23; --c-harness:#6B4C80; --c-evals:#A24E36;
+      --shadow-rgb:21,32,27;
+      --serif:"Charis SIL",Charter,"Bitstream Charter",Georgia,"Iowan Old Style",serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+      --edge:1px solid var(--rule);
+      --lift:0 1px 0 rgba(var(--shadow-rgb),.03),0 18px 40px -18px rgba(var(--shadow-rgb),.28);
+      --w:68ch;
+      color-scheme:light;
+    }
+    @media (prefers-color-scheme:dark){
+      :root:not([data-theme="light"]){
+        --paper:#0F1513; --card:#171F1B; --ink:#E2E8E3; --soft:#A7B4AC; --faint:#7B8981;
+        --rule:#29342F; --accent:#5DBB94; --accent-bg:#1B2C24; --num:#D4AC52;
+        --c-context:#82A6D6; --c-loop:#5DBB94; --c-gate:#D4AC52; --c-harness:#B293D4; --c-evals:#E2826A;
+        --shadow-rgb:0,0,0; color-scheme:dark;
+      }
+    }
+    :root[data-theme="dark"]{
+      --paper:#0F1513; --card:#171F1B; --ink:#E2E8E3; --soft:#A7B4AC; --faint:#7B8981;
+      --rule:#29342F; --accent:#5DBB94; --accent-bg:#1B2C24; --num:#D4AC52;
+      --c-context:#82A6D6; --c-loop:#5DBB94; --c-gate:#D4AC52; --c-harness:#B293D4; --c-evals:#E2826A;
+      --shadow-rgb:0,0,0; color-scheme:dark;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--paper);color:var(--ink);font:17px/1.62 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+      background-image:radial-gradient(circle at 1px 1px,rgba(var(--shadow-rgb),.06) 1px,transparent 1.2px);background-size:26px 26px}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline;text-underline-offset:3px}
+    button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+    /* ---------- Thanh trên ---------- */
+    header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;
+      background:rgba(247,249,246,.9);backdrop-filter:blur(8px);border-bottom:var(--edge)}
+    :root[data-theme="dark"] header.top{background:rgba(23,31,27,.9)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header.top{background:rgba(23,31,27,.9)}}
+    .brand{font:13px var(--mono);color:var(--ink);border:var(--edge);border-radius:4px;padding:6px 10px}
+    .brand span{color:var(--accent)}
+    .crumb{flex:1;font:12px/1.4 var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tbtn{height:34px;min-width:38px;padding:0 10px;border:var(--edge);border-radius:4px;color:var(--soft);font-size:15px;display:inline-flex;align-items:center;gap:6px}
+    .tbtn:hover{border-color:var(--accent);color:var(--ink)}
+    .tbtn .lbl{font:12px var(--mono)}
+
+    /* ---------- Bố cục: mục lục + thẻ đọc ---------- */
+    .layout{max-width:1120px;margin:0 auto;padding:28px 20px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+    nav.toc{position:sticky;top:76px;font:12.5px/1.5 var(--mono);max-height:calc(100vh - 96px);overflow:auto}
+    .toc-h{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+    nav.toc a{display:block;color:var(--soft);padding:4px 0 4px 10px;border-left:2px solid var(--rule)}
+    nav.toc a.sub{padding-left:22px;color:var(--faint)}
+    nav.toc a:hover,nav.toc a.active{color:var(--accent);border-left-color:var(--accent);text-decoration:none}
+    .reader{background:var(--card);border:var(--edge);border-radius:10px;box-shadow:var(--lift);padding:40px 48px 64px}
+
+    /* ---------- Prose (theo .prose của secondbrainos.dev) ---------- */
+    .prose{max-width:var(--w);margin:0 auto}
+    .kick{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+    .prose h1{font:700 clamp(28px,3vw,38px)/1.12 var(--serif);letter-spacing:-.02em;margin-bottom:18px}
+    .prose h2{font:700 23px/1.3 var(--serif);margin:40px 0 11px;padding-top:18px;border-top:var(--edge);scroll-margin-top:72px}
+    .prose h3{font:700 18px/1.3 var(--serif);margin:26px 0 8px;scroll-margin-top:72px}
+    .prose p{margin-bottom:15px}
+    .prose ul,.prose ol{margin:0 0 16px 22px}
+    .prose li{margin-bottom:7px}
+    .prose code{font-family:var(--mono);font-size:.84em;background:var(--paper);border:var(--edge);border-radius:3px;padding:1px 5px}
+    .prose pre{background:var(--paper);border:var(--edge);border-radius:5px;padding:14px 16px;overflow:auto;margin-bottom:17px}
+    .prose pre code{background:none;border:0;padding:0;font-size:13.5px;line-height:1.55}
+    .prose table{width:100%;border-collapse:collapse;margin:6px 0 20px;font-size:15px}
+    .prose th{text-align:left;font-weight:700;padding:7px 10px 7px 0;border-bottom:1px solid var(--ink)}
+    .prose td{padding:8px 10px 8px 0;border-bottom:var(--edge);vertical-align:top}
+    .prose tr.hl td{background:var(--accent-bg)}
+    .prose tr.hl td:first-child{padding-left:6px}
+    .prose a.ext::after{content:"\2197";font-size:.75em;margin-left:1px;color:var(--faint)}
+    .src{font:12px var(--mono);color:var(--faint);vertical-align:super;margin-left:2px}
+    .part{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--num);margin:56px 0 0;padding-top:22px;border-top:2px solid var(--ink)}
+    .part + h2{border-top:0;padding-top:6px;margin-top:6px;font-size:27px}
+    .sublede{color:var(--soft);font-style:italic;margin-bottom:18px}
+    .muted{color:var(--faint)}
+    .small{font-size:14.5px}
+
+    /* Khung nhấn mạnh */
+    .note{border-left:2px solid var(--accent);padding:10px 16px;margin:18px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+    .note p:last-child,.note ol:last-child{margin-bottom:0}
+    .note.plain{background:none;color:var(--soft)}
+    .note.plain strong{color:var(--ink)}
+    .note.warn{border-left-color:var(--c-evals);background:transparent;border:var(--edge);border-left:2px solid var(--c-evals)}
+
+    /* Hình */
+    figure{margin:22px 0 24px}
+    figure svg{width:100%;height:auto;display:block}
+    figure svg text{font-family:var(--serif);fill:var(--ink)}
+    figure svg .box{fill:var(--paper);stroke:var(--rule);stroke-width:1.2}
+    figure svg .ln{stroke:var(--soft);stroke-width:1.3;fill:none}
+    figure svg .dim{fill:var(--soft)}
+    figure svg .acc{stroke:var(--accent)}
+    figure svg .acc-t{fill:var(--accent)}
+    figcaption{font-size:14px;color:var(--faint);margin-top:10px;line-height:1.5}
+    figcaption b{color:var(--soft)}
+
+    /* Thẻ */
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 20px}
+    .cardx{border:var(--edge);border-radius:6px;padding:12px 14px;background:var(--paper)}
+    .cardx .t{font:11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--num);margin-bottom:6px}
+    .cardx .h{font-weight:700;margin-bottom:2px}
+    .cardx .b{font-size:15px;color:var(--soft);line-height:1.5}
+
+    /* Khối bấm để mở */
+    details.layer{border-bottom:var(--edge)}
+    details.layer:first-of-type{border-top:var(--edge)}
+    details.layer summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;padding:11px 0}
+    details.layer summary::-webkit-details-marker{display:none}
+    details.layer summary .n{font:12px var(--mono);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
+    details.layer summary .name{font-weight:700;min-width:84px}
+    details.layer summary .q{color:var(--soft);font-style:italic;flex:1}
+    details.layer summary .chev{color:var(--faint);transition:transform .2s;font-family:var(--mono)}
+    details.layer[open] summary .chev{transform:rotate(90deg)}
+    details.layer .body{padding:0 0 12px 36px;font-size:16px}
+    details.layer .body p{margin-bottom:8px}
+    .fail{color:var(--c-evals)}
+
+    /* Tự kiểm tra */
+    .check{border:1px dashed var(--faint);border-radius:8px;padding:16px 20px;margin:28px 0;background:var(--paper)}
+    .check-h{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+    .check ol{margin:6px 0 0 20px}
+    .check li{margin:14px 0}
+    .check details{margin-top:6px;font-size:15.5px}
+    .check details summary{cursor:pointer;font:12px var(--mono);color:var(--accent)}
+    .check details>div{margin-top:6px;padding:10px 12px;background:var(--card);border:var(--edge);border-radius:6px}
+    textarea.scratch{width:100%;min-height:56px;margin-top:8px;font:15px/1.5 var(--serif);padding:8px 10px;border:var(--edge);border-radius:6px;background:var(--card);color:var(--ink);resize:vertical}
+    textarea.scratch:focus{outline:none;border-color:var(--accent)}
+
+    /* Flashcard */
+    .fbar{display:flex;gap:8px;margin:6px 0 4px}
+    .flash-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 20px}
+    .flash{perspective:900px;height:150px;cursor:pointer}
+    .flash-inner{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+    .flash.flipped .flash-inner{transform:rotateY(180deg)}
+    .flash-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:var(--edge);border-radius:8px;padding:12px 14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.45}
+    .flash-front{background:var(--paper);font-weight:700}
+    .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
+
+    @media (max-width:960px){
+      .layout{grid-template-columns:1fr;gap:16px}
+      nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
+      nav.toc.open{display:block}
+      .reader{padding:26px 20px 56px}
+    }
+    @media (min-width:961px){ #btn-toc{display:none} }
+  </style>
+  <style>
+    /* Bổ sung riêng cho trang này: máy tính chi phí vòng lặp */
+    .calc{border:var(--edge);border-radius:8px;background:var(--paper);padding:14px 18px;margin:18px 0 22px}
+    .calc-h{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--num);margin-bottom:10px}
+    .calc label{display:grid;grid-template-columns:170px 1fr 92px;align-items:center;gap:12px;font-size:15px;margin:6px 0}
+    .calc input[type=range]{width:100%;accent-color:var(--accent)}
+    .calc output{font:13px var(--mono);text-align:right;color:var(--ink)}
+    .calc .res{margin-top:10px;padding-top:10px;border-top:var(--edge);font-size:16px}
+    .calc .res b{font-family:var(--mono);color:var(--c-evals)}
+    @media (max-width:600px){ .calc label{grid-template-columns:1fr 80px} .calc label span{grid-column:1 / -1} }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top">[[ module<span>1</span>context ]]</a>
+  <div class="crumb">context / model đọc context thế nào · bốn chỗ đặt context</div>
+  <button class="tbtn" id="btn-toc" aria-expanded="false"><span>&#8801;</span><span class="lbl">Mục lục</span></button>
+  <button class="tbtn" id="btn-theme" aria-label="Đổi nền sáng / tối">&#9790;</button>
+</header>
+
+<div class="layout" id="top">
+  <nav class="toc" id="toc" aria-label="Mục lục">
+    <div class="toc-h">Mục lục</div>
+    <a href="#tom-tat">Tóm tắt 1 phút</a>
+    <a href="#p1">1. Model đọc context thế nào</a>
+    <a class="sub" href="#p1-attention">Attention có hình dạng</a>
+    <a class="sub" href="#p1-cost">Mỗi token tốn bốn kiểu</a>
+    <a class="sub" href="#p1-cache">Prompt caching</a>
+    <a class="sub" href="#p1-fix">Hướng sửa</a>
+    <a href="#p2">2. Bốn chỗ đặt context</a>
+    <a class="sub" href="#p2-system">Một: system prompt</a>
+    <a class="sub" href="#p2-tools">Hai: tools</a>
+    <a class="sub" href="#p2-disk">Ba: disk</a>
+    <a class="sub" href="#p2-tail">Bốn: đuôi cửa sổ</a>
+    <a class="sub" href="#p2-memory">Thứ còn lại sau session</a>
+    <a class="sub" href="#p2-compact">Nén cửa sổ</a>
+    <a href="#on-tap">Ôn tập: flashcard</a>
+    <a href="#nguon">Nguồn</a>
+  </nav>
+
+  <main class="reader">
+    <article class="prose">
+      <p class="kick">Module 1 · Context · nó thấy gì?</p>
+      <h1>Model đọc context thế nào, và bốn chỗ để đặt mọi thứ vào context</h1>
+
+      <!-- ================= TÓM TẮT ================= -->
+      <h2 id="tom-tat">Tóm tắt 1 phút</h2>
+      <div class="note">
+        <p><strong>Ba ý cần mang theo:</strong></p>
+        <ol>
+          <li><strong>Cửa sổ lớn không phải sức chứa miễn phí.</strong> Model chú ý mạnh ở đầu và cuối cửa sổ, yếu ở giữa. Mỗi token thừa làm câu trả lời tệ hơn, chậm hơn và đắt hơn.</li>
+          <li><strong>Prompt caching chỉ trả tiền cho sự đứng yên.</strong> Phần đầu (prefix) phải giống hệt từng byte thì mới được giảm giá; một dấu thời gian trong system prompt là đủ để mất cache ở mọi lần gọi.</li>
+          <li><strong>Mỗi mẩu context thuộc đúng một trong bốn chỗ</strong>: system prompt, tools, disk, hoặc đuôi cửa sổ. Phần lớn lỗi của agent bắt nguồn từ một thứ đặt sai chỗ.</li>
+        </ol>
+      </div>
+      <p>Câu hỏi xuyên suốt cả module: <strong>mẩu context này thuộc chỗ nào?</strong></p>
+
+      <!-- =====================================================
+           BÀI 1
+           ===================================================== -->
+      <p class="part">Bài 1</p>
+      <h2 id="p1">Model đọc context thế nào</h2>
+      <p class="sublede">Model đọc mọi token bạn gửi, nhưng không coi chúng nặng như nhau.</p>
+
+      <p>Một context window (cửa sổ ngữ cảnh: toàn bộ văn bản model nhận trong một lần gọi) lớn hơn trông như sức chứa miễn phí. Không phải vậy. Model đọc mọi token, nhưng không coi chúng nặng như nhau, và qua một ngưỡng nào đó, mỗi token thêm vào làm câu trả lời <em>tệ hơn</em>, chứ không chỉ chậm hơn và đắt hơn. Bài này nói về cơ chế; bài sau nói về kỷ luật xây trên cơ chế đó.</p>
+
+      <h3 id="p1-attention">Attention có hình dạng</h3>
+      <p>Trong nghiên cứu <em>Lost in the Middle</em><span class="src">[1]</span>, các model trả lời câu hỏi dựa trên một chồng tài liệu được truy xuất, trong đó chỉ một tài liệu chứa đáp án. Các tác giả di chuyển tài liệu đó qua từng vị trí trong chồng. Với 20 tài liệu, GPT-3.5-Turbo đạt:</p>
+
+      <figure>
+        <svg viewBox="0 0 600 230" role="img" aria-label="Độ chính xác theo vị trí tài liệu chứa đáp án: đầu 75.8%, giữa 53.8%, cuối 63.2%, không có tài liệu 56.1%">
+          <!-- trục: 80% ở y=20, 50% ở y=170 (5px mỗi điểm %) -->
+          <line class="ln" x1="60" y1="14" x2="60" y2="176" style="opacity:.5"/>
+          <line class="ln" x1="60" y1="176" x2="560" y2="176" style="opacity:.5"/>
+          <text x="52" y="24"  text-anchor="end" font-size="12" class="dim">80%</text>
+          <text x="52" y="74"  text-anchor="end" font-size="12" class="dim">70%</text>
+          <text x="52" y="124" text-anchor="end" font-size="12" class="dim">60%</text>
+          <text x="52" y="174" text-anchor="end" font-size="12" class="dim">50%</text>
+          <!-- đường cơ sở closed-book 56.1% -->
+          <line x1="60" y1="139.5" x2="560" y2="139.5" style="stroke:var(--c-evals)" stroke-width="1.3" stroke-dasharray="6 5"/>
+          <text x="556" y="133" text-anchor="end" font-size="12.5" font-style="italic" style="fill:var(--c-evals)">không có tài liệu nào: 56.1%</text>
+          <!-- đường chữ U (minh hoạ) qua 3 điểm thật -->
+          <path d="M90,41 Q300,229.5 510,104" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+          <circle cx="90"  cy="41"  r="5" style="fill:var(--accent)"/>
+          <circle cx="300" cy="151" r="5" style="fill:var(--accent)"/>
+          <circle cx="510" cy="104" r="5" style="fill:var(--accent)"/>
+          <text x="104" y="38"  font-size="14" font-weight="700">75.8%</text>
+          <text x="300" y="172" text-anchor="middle" font-size="14" font-weight="700">53.8%</text>
+          <text x="510" y="94"  text-anchor="middle" font-size="14" font-weight="700">63.2%</text>
+          <text x="90"  y="198" text-anchor="middle" font-size="13">tài liệu đầu</text>
+          <text x="300" y="198" text-anchor="middle" font-size="13">ở giữa</text>
+          <text x="510" y="198" text-anchor="middle" font-size="13">tài liệu cuối</text>
+          <text x="310" y="222" text-anchor="middle" font-size="12" font-style="italic" class="dim">vị trí của tài liệu chứa đáp án trong chồng 20 tài liệu</text>
+        </svg>
+        <figcaption><b>Hình 1.</b> Ba chấm là số liệu thật của GPT-3.5-Turbo; đường cong chỉ để minh hoạ hình chữ U. Đường nét đứt là kết quả khi không đưa tài liệu nào (closed-book).</figcaption>
+      </figure>
+
+      <p>Điểm đáng sợ nằm ở đường nét đứt: khi <strong>đáp án nằm ngay trong cửa sổ nhưng bị vùi ở giữa</strong>, model làm <em>tệ hơn</em> (53.8%) so với khi không được đưa tài liệu nào (56.1%).</p>
+      <p>Hình chữ U này lặp lại trên GPT-3.5-Turbo (bản 4K và 16K), Claude 1.3 (kể cả bản 100K), MPT-30B-Instruct và LongChat-13B, với các chồng 10, 20 và 30 tài liệu. Model chú ý mạnh vào <strong>đầu</strong> cửa sổ (primacy, hiệu ứng đầu) và <strong>cuối</strong> cửa sổ (recency, hiệu ứng cuối), và yếu ở mọi thứ nằm giữa. Các model mới hơn làm đường cong phẳng bớt, nhưng chưa model nào xoá được nó.</p>
+      <p>Whitepaper <em>Context Engineering: Sessions &amp; Memory</em> của Google<span class="src">[2]</span> gọi hiện tượng rộng hơn này là <strong>"context rot"</strong> (context mục ruỗng): context càng dài, khả năng của model chú ý vào thông tin quan trọng càng giảm.</p>
+
+      <h3 id="p1-cost">Mỗi token tốn bốn kiểu</h3>
+      <p>Cùng whitepaper đó liệt kê bốn giới hạn thực tế của context dài:</p>
+      <div class="cards">
+        <div class="cardx"><div class="t">Giới hạn cứng</div><div class="h">Window limit</div><div class="b">Cái người ta sợ nhất, nhưng là cái cắn sau cùng.</div></div>
+        <div class="cardx"><div class="t">Tiền</div><div class="h">API cost</div><div class="b">Tăng dần từ token thừa đầu tiên.</div></div>
+        <div class="cardx"><div class="t">Thời gian</div><div class="h">Latency</div><div class="b">Tăng dần từ token thừa đầu tiên.</div></div>
+        <div class="cardx"><div class="t">Chất lượng</div><div class="h">Quality</div><div class="b">Giảm dần từ token thừa đầu tiên.</div></div>
+      </div>
+      <p>Trong vòng lặp agent, chi phí <strong>cộng dồn</strong>: mỗi lượt gửi lại toàn bộ lịch sử, nên một vòng N lượt trả tiền cho context của nó khoảng N lần. Một lần chạy 30 lượt mang theo 20.000 token thừa không lãng phí 20.000 token, mà khoảng <strong>600.000</strong>. Độ trễ tăng theo cùng kiểu, còn chất lượng giảm khi tín hiệu bạn quan tâm trôi dần vào vùng giữa yếu của cửa sổ.</p>
+
+      <div class="calc" id="calc">
+        <div class="calc-h">Thử tay: token thừa nhân lên qua các lượt</div>
+        <p class="small muted" style="margin-bottom:8px;">Đoán trước con số cho 50 lượt × 8.000 token thừa, rồi kéo thanh trượt để kiểm tra.</p>
+        <label><span>Số lượt của vòng lặp</span><input type="range" id="c-turns" min="1" max="60" value="30"><output id="o-turns">30</output></label>
+        <label><span>Token thừa mỗi lượt</span><input type="range" id="c-dead" min="0" max="50000" step="1000" value="20000"><output id="o-dead">20.000</output></label>
+        <div class="res">Token lãng phí cả lần chạy: <b id="o-waste">600.000</b></div>
+      </div>
+
+      <h3 id="p1-cache">Prompt caching trả tiền cho sự đứng yên</h3>
+      <p>Các nhà cung cấp phục vụ lại một prefix (phần đầu của request) không đổi với giá rẻ hơn nhiều. Với prompt caching của Anthropic<span class="src">[3]</span>, ở phần lớn model:</p>
+      <table>
+        <thead><tr><th>Loại token</th><th>Giá so với input thường</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Đọc từ cache (cache read)</td><td><strong>0.1×</strong>, rẻ hơn 10 lần</td></tr>
+          <tr><td>Ghi cache, thời hạn mặc định 5 phút</td><td>1.25×</td></tr>
+          <tr><td>Ghi cache, thời hạn 1 giờ</td><td>2×</td></tr>
+        </tbody>
+      </table>
+      <p>Cái giá phải trả là độ khắt khe: muốn trúng cache, prefix phải <strong>giống hệt 100%, từng byte</strong>, cho tới điểm đặt cache (cache breakpoint). Cache có thứ bậc: <strong>tools → system prompt → messages</strong>.</p>
+
+      <figure>
+        <svg viewBox="0 0 600 140" role="img" aria-label="Thứ bậc cache: sửa system prompt làm mất cache của system và toàn bộ messages phía sau">
+          <rect class="box" x="20"  y="40" width="150" height="46" rx="6"/>
+          <rect class="box" x="176" y="40" width="150" height="46" rx="6" style="stroke:var(--c-evals);stroke-width:1.8"/>
+          <rect class="box" x="332" y="40" width="248" height="46" rx="6" style="stroke:var(--c-evals);stroke-width:1.8"/>
+          <rect x="176" y="40" width="404" height="46" rx="6" style="fill:var(--c-evals);fill-opacity:.12"/>
+          <text x="95"  y="68" text-anchor="middle" font-size="15" font-weight="700">Tools</text>
+          <text x="251" y="68" text-anchor="middle" font-size="15" font-weight="700">System prompt</text>
+          <text x="456" y="68" text-anchor="middle" font-size="15" font-weight="700">Messages</text>
+          <text x="95"  y="30" text-anchor="middle" font-size="12.5" class="acc-t">✓ vẫn trúng cache</text>
+          <text x="251" y="30" text-anchor="middle" font-size="12.5" style="fill:var(--c-evals)">✎ sửa ở đây</text>
+          <path d="M176,100 H580" fill="none" style="stroke:var(--c-evals)" stroke-width="1.3"/>
+          <path d="M176,94 V106 M580,94 V106" fill="none" style="stroke:var(--c-evals)" stroke-width="1.3"/>
+          <text x="378" y="124" text-anchor="middle" font-size="13" font-style="italic" style="fill:var(--c-evals)">mất cache từ chỗ sửa trở về sau</text>
+        </svg>
+        <figcaption><b>Hình 2.</b> Thứ tự trong cache là tools, rồi system prompt, rồi messages. Sửa một tầng thì tầng đó và mọi tầng phía sau đều mất cache.</figcaption>
+      </figure>
+
+      <p>Hệ quả cụ thể:</p>
+      <ul>
+        <li>Sửa <strong>một định nghĩa tool</strong> làm mất cache của mọi thứ phía sau nó, tức là toàn bộ.</li>
+        <li>Bất kỳ thay đổi nào trong <strong>system prompt</strong> làm mất cache của toàn bộ lịch sử messages.</li>
+        <li>Một <strong>dấu thời gian</strong> trong system prompt đảm bảo trượt cache ở mọi lần gọi, lặng lẽ khiến bạn mất trọn mức giảm 10 lần.</li>
+        <li>Có <strong>độ dài tối thiểu để được cache</strong>, từ 512 đến 4.096 token tuỳ model. Ngắn hơn mức đó thì caching bị bỏ qua mà không báo lỗi gì.</li>
+      </ul>
+
+      <h3 id="p1-fix">Hướng sửa</h3>
+      <p>Cơ chế chỉ về một hướng duy nhất:</p>
+      <div class="note">
+        <ul style="margin-bottom:0;">
+          <li>Thứ <strong>không bao giờ đổi</strong> đặt ở tận đầu: ở đó nó rẻ (được cache) và được chú ý tốt (primacy).</li>
+          <li>Thứ <strong>quan trọng ngay lúc này</strong> đặt ở tận cuối: ở đó recency làm việc cho bạn.</li>
+          <li>Thứ <strong>lớn hoặc tạm thời</strong> nằm hẳn ngoài cửa sổ, trên disk, cần mới lấy.</li>
+        </ul>
+      </div>
+      <p>Kỷ luật đặt chỗ đó là nội dung của bài tiếp theo; handbook về harness đi sâu hơn vào cách nối nó vào một agent thật.</p>
+
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Bài 1 <span class="muted" style="letter-spacing:0;text-transform:none;">(câu hỏi thêm, không có trong bài gốc)</span></div>
+        <p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
+        <ol>
+          <li>Trong thí nghiệm <em>Lost in the Middle</em>, điều gì đáng ngạc nhiên ở con số 53.8%? Nó nói gì về việc "cứ nhét thêm tài liệu cho chắc"?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>So 53.8% với đường nét đứt trong Hình 1.</div></details>
+            <details><summary>đáp án</summary><div>53.8% <strong>thấp hơn</strong> mức 56.1% khi không có tài liệu nào. Đáp án có mặt trong cửa sổ nhưng nằm ở vùng giữa yếu thì model làm còn tệ hơn không có. Vì vậy nhét thêm tài liệu không phải "cho chắc": nó có thể đẩy thông tin quan trọng vào giữa và làm kết quả xấu đi.</div></details>
+          </li>
+          <li>Một agent chạy 50 lượt, mỗi lượt mang theo 8.000 token log không cần thiết. Khoảng bao nhiêu token bị lãng phí, và vì sao không phải 8.000?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Mỗi lượt gửi lại những gì?</div></details>
+            <details><summary>đáp án</summary><div>Khoảng <strong>400.000 token</strong> (50 × 8.000). Mỗi lượt gửi lại toàn bộ lịch sử, nên phần thừa bị trả tiền ở mọi lượt. Bạn có thể kiểm tra bằng thanh trượt phía trên.</div></details>
+          </li>
+          <li>System prompt của bạn mở đầu bằng dòng <code>Thời gian hiện tại: 2026-12-20 14:03:11</code>. Chuyện gì xảy ra với cache, và nên sửa thế nào?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Dòng đó có giống nhau giữa hai lần gọi không? Và system prompt nằm ở tầng nào của cache?</div></details>
+            <details><summary>đáp án</summary><div>Mỗi lần gọi, dòng đó khác đi, nên prefix không bao giờ giống hệt: <strong>trượt cache ở mọi lần gọi</strong>, kể cả cache của toàn bộ messages phía sau. Sửa: bỏ thời gian ra khỏi system prompt và đưa nó vào phần messages (gần đuôi nếu model cần biết lúc này).</div></details>
+          </li>
+          <li>Bạn bật caching cho một prompt dài 300 token nhưng số token đọc từ cache luôn bằng 0, và API không báo lỗi gì. Nguyên nhân khả dĩ nhất?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>đáp án</summary><div>Prompt <strong>ngắn hơn độ dài tối thiểu để được cache</strong> (512 đến 4.096 token tuỳ model). Dưới ngưỡng đó, caching bị bỏ qua mà không có lỗi nào.</div></details>
+          </li>
+        </ol>
+      </div>
+
+      <!-- =====================================================
+           BÀI 2
+           ===================================================== -->
+      <p class="part">Bài 2</p>
+      <h2 id="p2">Bốn chỗ đặt context</h2>
+      <p class="sublede">Mỗi mẩu context thuộc đúng một trong bốn chỗ, và phần lớn lỗi của agent là do một thứ nằm sai chỗ.</p>
+
+      <p>Bài trước đã xác lập "vật lý" của cửa sổ: attention ưu tiên đầu và cuối, token nào cũng tốn tiền, và caching chỉ có lợi khi prefix không bao giờ dịch chuyển. Kỷ luật rút ra từ đó nói thì đơn giản: <strong>mỗi mẩu context thuộc đúng một trong bốn chỗ.</strong></p>
+
+      <figure>
+        <svg viewBox="0 0 600 190" role="img" aria-label="Bốn chỗ: tools và system prompt ở đầu cửa sổ, đuôi ở cuối, disk nằm ngoài cửa sổ">
+          <defs><marker id="arr-disk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
+          <text x="20" y="22" font-size="12" class="dim" style="font-family:var(--mono);letter-spacing:.12em">CONTEXT WINDOW</text>
+          <rect class="box" x="20"  y="58" width="86"  height="54" rx="6" style="stroke:var(--accent);stroke-width:1.6"/>
+          <rect class="box" x="110" y="58" width="96"  height="54" rx="6" style="stroke:var(--accent);stroke-width:1.6"/>
+          <rect class="box" x="210" y="58" width="168" height="54" rx="6" style="stroke-dasharray:4 4"/>
+          <rect class="box" x="382" y="58" width="80"  height="54" rx="6" style="stroke:var(--num);stroke-width:1.8"/>
+          <text x="63"  y="82" text-anchor="middle" font-size="14" font-weight="700">② Tools</text>
+          <text x="63"  y="100" text-anchor="middle" font-size="11.5" class="dim">cố định</text>
+          <text x="158" y="82" text-anchor="middle" font-size="14" font-weight="700">① System</text>
+          <text x="158" y="100" text-anchor="middle" font-size="11.5" class="dim">đứng yên từng byte</text>
+          <text x="294" y="82" text-anchor="middle" font-size="14">lịch sử messages</text>
+          <text x="294" y="100" text-anchor="middle" font-size="11.5" font-style="italic" class="dim">vùng giữa: chú ý yếu</text>
+          <text x="422" y="82" text-anchor="middle" font-size="14" font-weight="700">④ Đuôi</text>
+          <text x="422" y="100" text-anchor="middle" font-size="11.5" class="dim">mục tiêu hiện tại</text>
+          <!-- nhãn trên -->
+          <path d="M20,48 H206" fill="none" style="stroke:var(--accent)" stroke-width="1.3"/>
+          <text x="113" y="42" text-anchor="middle" font-size="12" class="acc-t">được cache + primacy</text>
+          <path d="M382,48 H462" fill="none" style="stroke:var(--num)" stroke-width="1.3"/>
+          <text x="422" y="42" text-anchor="middle" font-size="12" style="fill:var(--num)">recency</text>
+          <!-- disk ngoài cửa sổ -->
+          <rect class="box" x="490" y="58" width="96" height="54" rx="6" style="stroke:var(--c-context);stroke-width:1.6"/>
+          <text x="538" y="82" text-anchor="middle" font-size="14" font-weight="700">③ Disk</text>
+          <text x="538" y="100" text-anchor="middle" font-size="11.5" class="dim">file lớn, lâu dài</text>
+          <path class="ln" d="M538,112 V150 H294 V116" marker-end="url(#arr-disk)" style="stroke-dasharray:5 4"/>
+          <text x="416" y="168" text-anchor="middle" font-size="12" font-style="italic" class="dim">chỉ đường dẫn + một dòng biên nhận đi vào cửa sổ</text>
+        </svg>
+        <figcaption><b>Hình 3.</b> Ba chỗ nằm trong cửa sổ, một chỗ nằm ngoài. Số thứ tự theo bài gốc; vị trí trong hình theo thứ bậc cache (tools đứng trước system prompt).</figcaption>
+      </figure>
+
+      <h3 id="p2-system">Một: system prompt</h3>
+      <p>Chỉ chứa thứ <strong>đúng ở mọi lần gọi</strong>: persona, luật cứng, định dạng output. Không gì khác. Nó phải <strong>đứng yên từng byte</strong>: không dấu thời gian, không tên người dùng, không memory truy xuất ra, không "task hiện tại".</p>
+      <p>Bất cứ thứ gì động trong system prompt đều phá cache ở mọi request (system nằm trên messages trong thứ bậc cache), và phí luôn vị trí primacy cho thứ không cần nó. Hãy coi mỗi lần sửa system prompt là một <strong>bản phát hành</strong>, không phải một lần chỉnh vặt.</p>
+
+      <h3 id="p2-tools">Hai: tools</h3>
+      <p>Bộ tool <strong>cố định suốt cả cuộc hội thoại</strong>. Không bao giờ thêm hay bớt định nghĩa giữa chừng: tools đứng đầu thứ bậc cache, nên động vào một tool là mất cache của toàn bộ prefix, và hành vi của model cũng thay đổi theo.</p>
+      <div class="note">
+        <p><strong>Khi một tool phải ngừng dùng được:</strong> <em>chặn lời gọi</em> chứ đừng xoá định nghĩa. Bắt lời gọi lại và trả về <code>"this tool is disabled for this task"</code>, còn danh sách định nghĩa giữ nguyên.</p>
+      </div>
+      <p>Định nghĩa tool rất đắt. Bài <em>Advanced tool use</em> của Anthropic (11/2025)<span class="src">[4]</span> đo một cấu hình MCP bình thường với năm server: <strong>58 tool tiêu khoảng 55K token</strong> trước khi cuộc hội thoại bắt đầu. Nội bộ Anthropic từng thấy <strong>134K token</strong> định nghĩa trước khi tối ưu.</p>
+      <p>Quy tắc: dưới khoảng <strong>hai mươi tool</strong> thì cứ nạp hết; vượt mức đó thì chuyển sang <em>tool search</em> (model tự tìm định nghĩa khi cần), sẽ học ở bài <em>Context in practice</em>.</p>
+
+      <h3 id="p2-disk">Ba: disk</h3>
+      <p>Thứ gì <strong>lớn hoặc sống lâu</strong> thì cho vào file; chỉ <strong>đường dẫn</strong> đi vào cửa sổ. Giữ chìa khoá, không giữ nội dung. Một tool tải về trang web 40.000 token không nên trả cả trang về:</p>
+<pre><code>import hashlib, pathlib, urllib.request
+
+def fetch_to_disk(url: str) -> str:
+    text = urllib.request.urlopen(url).read().decode("utf-8", "replace")
+    path = pathlib.Path("cache") / (hashlib.sha1(url.encode()).hexdigest() + ".txt")
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return f"saved {len(text)} chars to {path}"</code></pre>
+      <p>Agent đọc từng đoạn của file khi cần. Cửa sổ chỉ giữ một <strong>biên nhận khoảng 15 token</strong> thay vì cả tài liệu.</p>
+
+      <h3 id="p2-tail">Bốn: đuôi cửa sổ</h3>
+      <p>Cuối cửa sổ là vị trí được chú ý tốt nhất bạn có. Cứ vài bước lại <strong>nhắc lại mục tiêu hiện tại</strong> ở đó: một hai dòng, nối sau kết quả tool mới nhất. Trong một vòng lặp dài, instruction ban đầu đã trôi vào vùng giữa yếu; dòng nhắc ở đuôi là thứ giữ model đúng việc, với giá khoảng ba mươi token mỗi lượt.</p>
+
+      <table>
+        <thead><tr><th>Chỗ</th><th>Đặt gì</th><th>Không đặt gì</th><th>Vì sao</th></tr></thead>
+        <tbody>
+          <tr><td><strong>① System prompt</strong></td><td>Persona, luật cứng, định dạng output</td><td>Thời gian, tên user, memory, task hiện tại</td><td>Được cache + primacy, chỉ khi đứng yên</td></tr>
+          <tr><td><strong>② Tools</strong></td><td>Bộ tool cố định từ đầu</td><td>Thêm/bớt giữa chừng</td><td>Tầng đầu tiên của cache</td></tr>
+          <tr><td><strong>③ Disk</strong></td><td>Thứ lớn hoặc sống lâu</td><td>Nội dung nguyên văn trong cửa sổ</td><td>Cửa sổ chỉ cần đường dẫn</td></tr>
+          <tr class="hl"><td><strong>④ Đuôi</strong></td><td>1–2 dòng nhắc mục tiêu, vài bước một lần</td><td>Instruction dài lặp lại toàn bộ</td><td>Recency: vùng được chú ý tốt nhất</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="p2-memory">Thứ còn lại sau session</h3>
+      <p>Whitepaper <em>Sessions &amp; Memory</em> của Google<span class="src">[2]</span> vạch ranh giới rõ ràng: <strong>session là bàn làm việc</strong> cho một cuộc hội thoại; <strong>memory là tủ hồ sơ</strong> tồn tại qua nhiều cuộc hội thoại. Định nghĩa của nó quan trọng: memory là <strong>thông tin đã được trích ra</strong>, không phải đoạn hội thoại thô.</p>
+
+      <figure>
+        <svg viewBox="0 0 600 150" role="img" aria-label="Quy trình memory: transcript qua extraction rồi consolidation thành memory, transcript gốc giữ trên disk">
+          <defs><marker id="arr-mem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
+          <rect class="box" x="10"  y="40" width="118" height="50" rx="6"/>
+          <text x="69" y="62" text-anchor="middle" font-size="14" font-weight="700">Transcript</text>
+          <text x="69" y="79" text-anchor="middle" font-size="11.5" class="dim">hội thoại thô</text>
+          <line class="ln" x1="128" y1="65" x2="156" y2="65" marker-end="url(#arr-mem)"/>
+          <rect class="box" x="160" y="40" width="130" height="50" rx="6" style="stroke:var(--accent);stroke-width:1.6"/>
+          <text x="225" y="62" text-anchor="middle" font-size="14" font-weight="700">Extraction</text>
+          <text x="225" y="79" text-anchor="middle" font-size="11.5" class="dim">trích fact theo chủ đề</text>
+          <line class="ln" x1="290" y1="65" x2="318" y2="65" marker-end="url(#arr-mem)"/>
+          <rect class="box" x="322" y="40" width="138" height="50" rx="6" style="stroke:var(--accent);stroke-width:1.6"/>
+          <text x="391" y="62" text-anchor="middle" font-size="14" font-weight="700">Consolidation</text>
+          <text x="391" y="79" text-anchor="middle" font-size="11.5" class="dim">gộp · cập nhật · xoá</text>
+          <line class="ln" x1="460" y1="65" x2="488" y2="65" marker-end="url(#arr-mem)"/>
+          <rect class="box" x="492" y="40" width="98" height="50" rx="6" style="stroke:var(--num);stroke-width:1.8"/>
+          <text x="541" y="62" text-anchor="middle" font-size="14" font-weight="700">Memory</text>
+          <text x="541" y="79" text-anchor="middle" font-size="11.5" class="dim">bản chắt lọc</text>
+          <path d="M160,30 H460" fill="none" style="stroke:var(--accent)" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <text x="310" y="22" text-anchor="middle" font-size="12" font-style="italic" class="acc-t">chạy nền, sau khi đã trả lời người dùng</text>
+          <path class="ln" d="M69,90 V122 H120" marker-end="url(#arr-mem)"/>
+          <text x="126" y="126" font-size="12.5" class="dim">transcript gốc nằm trên disk làm bằng chứng gốc (provenance)</text>
+        </svg>
+        <figcaption><b>Hình 4.</b> Không lưu transcript vào memory. Transcript đi qua hai bước chạy nền, phần còn lại là bản chắt lọc; bản gốc nằm trên disk.</figcaption>
+      </figure>
+
+      <ul>
+        <li><strong>Extraction (trích xuất):</strong> một LLM chỉ rút ra những fact khớp với các chủ đề đã định trước, như sở thích, quyết định, mục tiêu.</li>
+        <li><strong>Consolidation (hợp nhất):</strong> fact mới được so với fact đã có, rồi gộp, cập nhật, hoặc xoá khi mâu thuẫn.</li>
+        <li>Cả hai chạy <strong>nền, sau khi câu trả lời đã gửi đi</strong>, không bao giờ nằm trên đường nóng (hot path, đường xử lý mà người dùng phải chờ).</li>
+      </ul>
+      <p>Thứ được lưu giữa các session là bản chắt lọc: sở thích ổn định, quyết định còn hiệu lực, những fact phải vất vả mới có được. Transcript nằm trên disk làm bằng chứng gốc.</p>
+
+      <h3 id="p2-compact">Nén cửa sổ</h3>
+      <p>Cho session đang chạy, whitepaper nêu ba chiến lược, xếp theo độ tinh vi tăng dần:</p>
+      <table>
+        <thead><tr><th>Chiến lược</th><th>Cách làm</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Sliding window</strong></td><td>Giữ N lượt gần nhất.</td></tr>
+          <tr><td><strong>Token-based truncation</strong></td><td>Lấp đầy một ngân sách token, ưu tiên từ mới nhất trở về trước.</td></tr>
+          <tr><td><strong>Recursive summarisation</strong></td><td>Thay các lượt cũ bằng một bản tóm tắt cuốn chiếu, đặt trước các lượt gần đây được giữ nguyên văn.</td></tr>
+        </tbody>
+      </table>
+      <p>Kích hoạt việc nén khi: <strong>vượt ngưỡng đếm</strong> (số lượt hoặc số token), khi <strong>không có hoạt động</strong> một lúc, hoặc khi <strong>xong một task</strong>. Trang <em>context hygiene</em> trong handbook về loop đi sâu hơn vào việc nén trong các vòng lặp chạy lâu.</p>
+
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Bài 2 <span class="muted" style="letter-spacing:0;text-transform:none;">(câu hỏi thêm, không có trong bài gốc)</span></div>
+        <ol>
+          <li>Xếp từng mẩu sau vào đúng chỗ: (a) "Luôn trả lời bằng JSON theo schema X"; (b) tên người dùng và ngày giờ hiện tại; (c) một báo cáo PDF 60 trang; (d) "Mục tiêu hiện tại: sửa lỗi đăng nhập"; (e) định nghĩa tool <code>search_docs</code>.
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Với mỗi mẩu, hỏi: nó có đúng ở <em>mọi</em> lần gọi không? Nó có lớn không? Nó có quan trọng <em>ngay lúc này</em> không?</div></details>
+            <details><summary>đáp án</summary><div>(a) <strong>System prompt</strong>: đúng ở mọi lần gọi. (b) <strong>Không</strong> vào system prompt vì nó động; đưa vào phần messages. (c) <strong>Disk</strong>: cửa sổ chỉ giữ đường dẫn và biên nhận. (d) <strong>Đuôi</strong>: nhắc lại vài bước một lần. (e) <strong>Tools</strong>: nạp từ đầu và giữ cố định.</div></details>
+          </li>
+          <li>Giữa một lần chạy, task không còn cần quyền xoá file. Đồng nghiệp đề xuất bỏ tool <code>delete_file</code> khỏi danh sách. Bạn làm gì, và vì sao?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Tools nằm ở tầng nào của cache?</div></details>
+            <details><summary>đáp án</summary><div>Giữ nguyên định nghĩa, <strong>chặn lời gọi</strong>: bắt lại và trả về chuỗi kiểu "this tool is disabled for this task". Bỏ tool sẽ làm mất cache của toàn bộ prefix (tools là tầng đầu tiên) và khiến hành vi model thay đổi giữa chừng.</div></details>
+          </li>
+          <li>Một đồng nghiệp lưu toàn bộ transcript của mỗi cuộc hội thoại vào memory dài hạn "để không mất gì". Cách này sai ở đâu, và nên làm thế nào?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>đáp án</summary><div>Memory là <strong>thông tin đã trích ra</strong>, không phải hội thoại thô. Nên chạy extraction (rút fact theo chủ đề) rồi consolidation (gộp, cập nhật, xoá khi mâu thuẫn), ở chế độ chạy nền sau khi trả lời. Transcript vẫn giữ, nhưng nằm trên disk làm bằng chứng gốc, không nằm trong memory.</div></details>
+          </li>
+          <li>Sau khoảng 40 lượt, agent bắt đầu làm lạc đề dù instruction ban đầu rất rõ. Cách sửa rẻ nhất là gì?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Instruction ban đầu bây giờ nằm ở vùng nào của cửa sổ?</div></details>
+            <details><summary>đáp án</summary><div>Instruction đã trôi vào vùng giữa yếu. Cứ vài bước <strong>nhắc lại mục tiêu ở đuôi</strong> (một hai dòng sau kết quả tool mới nhất), tốn khoảng ba mươi token mỗi lượt.</div></details>
+          </li>
+        </ol>
+      </div>
+
+      <!-- ================= ÔN TẬP ================= -->
+      <h2 id="on-tap">Ôn tập: flashcard</h2>
+      <p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <div class="fbar">
+        <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
+        <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>
+      </div>
+      <div class="flash-wrap" id="flashWrap"></div>
+
+      <!-- ================= NGUỒN ================= -->
+      <h2 id="nguon">Nguồn</h2>
+      <ol>
+        <li>Liu và cộng sự, <em>Lost in the Middle: How Language Models Use Long Contexts</em>, 2023. <a class="ext" href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener">arxiv.org/abs/2307.03172</a></li>
+        <li>Milam và Gulli, <em>Context Engineering: Sessions &amp; Memory</em>, whitepaper của Google, tháng 11/2025.</li>
+        <li>Anthropic, tài liệu <em>Prompt caching</em>. <a class="ext" href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">docs.anthropic.com/en/docs/build-with-claude/prompt-caching</a></li>
+        <li>Anthropic, <em>Advanced tool use</em>, tháng 11/2025.</li>
+      </ol>
+    </article>
+  </main>
+</div>
+
+<script>
+  const PAGE_ID = 'm1-context';
+
+  // ---- Sáng / tối: mặc định theo hệ thống, bấm để đổi, nhớ lựa chọn (dùng chung cho mọi trang) ----
+  const root = document.documentElement, themeBtn = document.getElementById('btn-theme');
+  function isDark() {
+    return root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function syncIcon() { themeBtn.textContent = isDark() ? '☀' : '☾'; }
+  syncIcon();
+  themeBtn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    localStorage.setItem('m0-theme', root.dataset.theme);
+    syncIcon();
+  });
+
+  // ---- Mục lục: mở/đóng trên màn hình hẹp, đánh dấu mục đang đọc ----
+  const toc = document.getElementById('toc'), tocBtn = document.getElementById('btn-toc');
+  tocBtn.addEventListener('click', () => {
+    const open = toc.classList.toggle('open');
+    tocBtn.setAttribute('aria-expanded', open);
+  });
+  toc.addEventListener('click', e => { if (e.target.tagName === 'A') { toc.classList.remove('open'); tocBtn.setAttribute('aria-expanded', false); } });
+  const links = [...toc.querySelectorAll('a')];
+  const targets = links.map(a => document.querySelector(a.getAttribute('href')));
+  function onScroll() {
+    let idx = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 110) idx = i; });
+    links.forEach((a, i) => a.classList.toggle('active', i === idx));
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---- Lưu nháp câu trả lời tự kiểm tra (theo từng trang) ----
+  document.querySelectorAll('textarea.scratch').forEach((ta, i) => {
+    const key = PAGE_ID + '-scratch-' + i;
+    ta.value = localStorage.getItem(key) || '';
+    ta.addEventListener('input', () => localStorage.setItem(key, ta.value));
+  });
+
+  // ---- Máy tính token thừa trong vòng lặp ----
+  const fmt = n => n.toLocaleString('vi-VN');
+  const cTurns = document.getElementById('c-turns'), cDead = document.getElementById('c-dead');
+  function updCalc() {
+    const n = +cTurns.value, d = +cDead.value;
+    document.getElementById('o-turns').textContent = n;
+    document.getElementById('o-dead').textContent = fmt(d);
+    document.getElementById('o-waste').textContent = fmt(n * d);
+  }
+  cTurns.addEventListener('input', updCalc); cDead.addEventListener('input', updCalc); updCalc();
+
+  // ---- Flashcards ----
+  const CARDS = [
+    ['Context window lớn hơn có phải sức chứa miễn phí không?', 'Không. Qua một ngưỡng, mỗi token thêm làm câu trả lời tệ hơn, chậm hơn và đắt hơn.'],
+    ['Hình dạng attention theo vị trí trong cửa sổ?', 'Chữ U: mạnh ở đầu (primacy) và cuối (recency), yếu ở giữa.'],
+    ['Lost in the Middle, 20 tài liệu: đầu / giữa / cuối / không tài liệu?', '75.8% / 53.8% / 63.2% / 56.1%. Đáp án ở giữa còn tệ hơn không có tài liệu.'],
+    ['"Context rot" là gì?', 'Context càng dài, khả năng chú ý vào thông tin quan trọng của model càng giảm (Google, Sessions & Memory).'],
+    ['Bốn giới hạn của context dài?', 'Window limit · API cost · latency · quality. Window limit cắn sau cùng; ba cái kia xấu đi từ token thừa đầu tiên.'],
+    ['Vì sao token thừa trong vòng lặp đắt gấp N lần?', 'Mỗi lượt gửi lại toàn bộ lịch sử: 30 lượt × 20.000 token thừa ≈ 600.000 token.'],
+    ['Giá cache read / cache write (5 phút / 1 giờ)?', '0.1× / 1.25× / 2× giá input thường.'],
+    ['Điều kiện để trúng cache?', 'Prefix giống hệt 100%, từng byte, tới điểm đặt cache.'],
+    ['Thứ bậc của cache?', 'Tools → system prompt → messages. Sửa một tầng thì mất cache từ tầng đó về sau.'],
+    ['Prompt quá ngắn thì caching thế nào?', 'Dưới mức tối thiểu (512–4.096 token tuỳ model) thì bị bỏ qua, không báo lỗi.'],
+    ['Bốn chỗ đặt context?', 'System prompt · tools · disk · đuôi cửa sổ.'],
+    ['System prompt được chứa gì?', 'Chỉ thứ đúng ở mọi lần gọi: persona, luật cứng, định dạng output. Đứng yên từng byte.'],
+    ['Tool phải ngừng dùng giữa chừng thì làm gì?', 'Chặn lời gọi, trả về "this tool is disabled for this task". Không xoá định nghĩa.'],
+    ['Khi nào chuyển sang tool search?', 'Khi vượt khoảng 20 tool (58 tool MCP ≈ 55K token định nghĩa).'],
+    ['Tool trả về tài liệu lớn thì nên trả gì?', 'Ghi ra disk, trả đường dẫn + một dòng biên nhận (~15 token).'],
+    ['Đuôi cửa sổ dùng để làm gì?', 'Nhắc lại mục tiêu hiện tại, 1–2 dòng, vài bước một lần.'],
+    ['Memory khác session thế nào?', 'Session là bàn làm việc của một cuộc hội thoại; memory là tủ hồ sơ qua nhiều cuộc, chứa thông tin đã trích ra.'],
+    ['Hai bước tạo memory?', 'Extraction (trích fact theo chủ đề) rồi consolidation (gộp, cập nhật, xoá khi mâu thuẫn). Chạy nền sau khi trả lời.'],
+    ['Ba chiến lược nén cửa sổ?', 'Sliding window · token-based truncation · recursive summarisation.'],
+  ];
+  const wrap = document.getElementById('flashWrap');
+  function renderCards(list) {
+    wrap.innerHTML = list.map(([q, a]) => `
+      <div class="flash" tabindex="0" role="button" aria-label="Flashcard: bấm để lật">
+        <div class="flash-inner">
+          <div class="flash-face flash-front">${q}</div>
+          <div class="flash-face flash-back">${a}</div>
+        </div>
+      </div>`).join('');
+  }
+  renderCards(CARDS);
+  wrap.addEventListener('click', e => { const c = e.target.closest('.flash'); if (c) c.classList.toggle('flipped'); });
+  wrap.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('flash')) { e.preventDefault(); e.target.classList.toggle('flipped'); } });
+  document.getElementById('shuffleBtn').addEventListener('click', () => {
+    const s = [...CARDS];
+    for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    renderCards(s);
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => wrap.querySelectorAll('.flash').forEach(c => c.classList.remove('flipped')));
+</script>
+</body>
+</html>
