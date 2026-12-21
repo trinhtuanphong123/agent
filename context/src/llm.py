@@ -95,26 +95,41 @@ def get_config() -> dict:
 
 # ---------------------------------------------------------------- HTTP
 
+def _retry_wait(e: urllib.error.HTTPError, body: str, attempt: int) -> float:
+    """Thời gian chờ trước khi thử lại. Ưu tiên con số nhà cung cấp gợi ý:
+    header Retry-After, hoặc "retryDelay": "27s" trong lỗi 429 của Google (giới hạn token mỗi phút).
+    Không có gợi ý thì chờ tăng dần 5, 10, 20, 40s."""
+    hint = None
+    ra = e.headers.get("Retry-After") if e.headers else None
+    if ra and ra.strip().replace(".", "", 1).isdigit():
+        hint = float(ra)
+    m = re.search(r'"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"', body)
+    if m:
+        hint = float(m.group(1))
+    wait = hint + 2 if hint is not None else 5 * 2 ** attempt
+    return min(wait, 90)
+
 def _request(method: str, url: str, key: str, body: dict | None = None, timeout: int = 600) -> dict:
     data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
     headers = {"Authorization": f"Bearer {key}", "X-Title": "agents-course-lab"}
     if data is not None:
         headers["Content-Type"] = "application/json"
-    for attempt in range(4):
+    tries = 6
+    for attempt in range(tries):
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")
-            if e.code in (429, 500, 502, 503, 504) and attempt < 3:
-                wait = 2 ** attempt * 3
-                print(f"  (HTTP {e.code}, thử lại sau {wait}s)", file=sys.stderr)
+            if e.code in (429, 500, 502, 503, 504) and attempt < tries - 1:
+                wait = _retry_wait(e, msg, attempt)
+                print(f"  (HTTP {e.code}, thử lại sau {wait:.0f}s, lần {attempt + 1}/{tries - 1})", file=sys.stderr)
                 time.sleep(wait)
                 continue
             raise LLMError(f"HTTP {e.code}: {msg[:2000]}") from None
         except urllib.error.URLError as e:
-            if attempt < 3:
+            if attempt < tries - 1:
                 time.sleep(2 ** attempt * 3)
                 continue
             raise LLMError(f"Lỗi mạng: {e}") from None
@@ -133,6 +148,8 @@ def normalize_usage(u: dict | None) -> dict:
     cached = pd.get("cached_tokens") or 0
     write = pd.get("cache_write_tokens") or 0
     return {
+        # False = nhà cung cấp không trả trường cache, nên cached = 0 nghĩa là "không biết", không phải "trượt"
+        "cache_reported": "cached_tokens" in pd,
         "prompt_tokens": prompt,
         "cached_tokens": cached,
         "cache_write_tokens": write,
@@ -189,7 +206,12 @@ class Run:
         if cfg["provider"] == "mock":
             resp = _mock_reply(body)
         else:
-            resp = _request("POST", f"{cfg['base']}/chat/completions", cfg["key"], body)
+            try:
+                resp = _request("POST", f"{cfg['base']}/chat/completions", cfg["key"], body)
+            except LLMError as e:
+                # Lưu lỗi lại để audit thấy lượt này hỏng vì sao (request đã được ghi ở trên)
+                (self.dir / f"turn_{n}.error.txt").write_text(str(e), encoding="utf-8")
+                raise
 
         (self.dir / f"turn_{n}.response.json").write_text(
             json.dumps(resp, ensure_ascii=False, indent=2), encoding="utf-8")

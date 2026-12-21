@@ -11,7 +11,7 @@ Code dùng thư viện chuẩn của Python (không cần `pip install`) và g�
 1. Copy `D:\VIN_AI\agent\.env.example` thành `D:\VIN_AI\agent\.env` rồi điền key. File `.env` này dùng chung cho mọi module; `.gitignore` đã chặn nó. Đừng dán key vào chat.
 2. Chọn nhà cung cấp bằng `LLM_PROVIDER`:
    - `openrouter` (khuyên dùng): model đặt trong `OPENROUTER_MODEL`, mặc định `anthropic/claude-opus-5.5`. Muốn rẻ hơn khoảng 40 lần thì đổi sang `anthropic/claude-haiku-5.5`. Model Anthropic cho thấy cache rõ nhất: response có cả số token đọc cache lẫn ghi cache, và OpenRouter trả luôn chi phí từng lượt.
-   - `gemini`: dùng key Gemini, model trong `GEMINI_MODEL`. Gemini cache ngầm (tự động, không đảm bảo trúng), Google không ghi rõ endpoint này có trả số token cache hay không, và không trả chi phí. Dùng được cho Lab 1 và Lab 3 (`needle.py`), nhưng **bước 7 của audit và Lab 2 nên chạy bằng OpenRouter**.
+   - `gemini`: dùng key Gemini, model trong `GEMINI_MODEL`. Gemini cache ngầm (tự động, không đảm bảo trúng). Endpoint OpenAI-compatible của Google **không trả số token cache** (đã kiểm ở Lab 1: usage chỉ có `prompt_tokens`, `completion_tokens`, `total_tokens`) và không trả chi phí. Vì vậy với Gemini, cache được kiểm bằng `tools/prefix_check.py` (đo phần đầu request có giữ nguyên không); muốn thấy cả số token cache thật thì gọi cùng model qua OpenRouter (`google/gemini-3.5-flash-lite`).
    - `mock`: model giả theo kịch bản, miễn phí, không gọi mạng. Dùng để xem đường ống chạy ra sao trước khi tốn tiền.
 3. Kiểm tra (chạy trong `context/src`):
    ```
@@ -50,7 +50,8 @@ Ba dụng cụ đọc lại các file đó (mặc định là lần chạy mới
 |---|---|---|
 | `python tools/show_turn.py --turn N [--full]` | System prompt, danh sách tool, từng message kèm kích thước | 1, 3, 4, 5, 6 |
 | `python tools/count_sections.py [--turn N \| --all]` | 5 con số: system, tools, history, retrieved, current | 2 |
-| `python tools/usage_report.py [runA runB]` | Bảng prompt / cached / write / uncached / hit% / cost qua từng lượt; truyền 2 run để so tổng | 7, và bảng trước/sau của Lab 2 |
+| `python tools/usage_report.py [runA runB]` | Bảng prompt / cached / write / uncached / hit% / cost qua từng lượt; truyền 2 run để so tổng. In `n/a` khi nhà cung cấp không báo cache | 7, và bảng trước/sau của Lab 2 |
+| `python tools/prefix_check.py [--detail N]` | Với mỗi cặp lượt liền nhau: tools/system có đổi không, bao nhiêu message cũ còn nguyên, ký tự khác nhau đầu tiên nằm ở đâu, và phần trăm request lượt trước dùng lại được. Không phụ thuộc nhà cung cấp | 3, 4, 7, và tiêu chí đạt của Lab 2 |
 
 `count_sections.py` lấy **tổng thật** từ `prompt_tokens` trong response, rồi chia cho 5 phần theo tỉ lệ số ký tự. Tổng là số thật; cách chia là ước lượng, vì mỗi model có tokenizer riêng và OpenRouter không có endpoint đếm token miễn phí.
 
@@ -78,7 +79,7 @@ python lab1_bad_agent/agent.py          # chạy thật với nhà cung cấp tr
 4. So danh sách tool ở lượt 1 và lượt cuối.
 5. Tìm mục lớn nhất trong lịch sử.
 6. Tìm xem mục tiêu đang nằm ở đâu.
-7. Đọc số token cache (`cached` trong `usage_report.py`, tức `prompt_tokens_details.cached_tokens` của OpenRouter; bài gốc gọi là `cache_read_input_tokens` theo API Anthropic).
+7. Đọc số token cache (`cached` trong `usage_report.py`, tức `prompt_tokens_details.cached_tokens` của OpenRouter; bài gốc gọi là `cache_read_input_tokens` theo API Anthropic). Nếu nhà cung cấp không báo (`n/a`, như Gemini), dùng `prefix_check.py` để đo phần đầu request bị lệch ở đâu.
 
 Kiểm luôn câu trả lời cuối của agent có đúng không: tự mở trang bằng `python lab1_bad_agent/fake_web.py <url>`.
 
@@ -91,13 +92,22 @@ Kiểm luôn câu trả lời cuối của agent có đúng không: tự mở tr
 3. Viết lại `fetch` để ghi nội dung ra disk và chỉ trả về đường dẫn kèm một dòng biên nhận (mẫu `fetch_to_disk` trong trang bài học). Agent sẽ cần thêm một tool đọc từng đoạn file, ví dụ `read_file(path, start, length)` hoặc `grep(path, pattern)`.
 4. Cứ 3–5 bước, nối một dòng nhắc mục tiêu vào đuôi.
 
-Chạy lại audit. **Tiêu chí đạt** (chạy cùng một model với Lab 1):
-- cột `cached` lớn hơn 0 từ lượt 2 trở đi và tăng dần;
-- không còn kết quả tool nguyên văn nào trên khoảng 2.000 token trong lịch sử (`show_turn.py`);
-- tổng `prompt` và tổng `cost` giảm rõ so với Lab 1;
-- câu trả lời cuối vẫn đúng.
+Chạy lại audit. **Tiêu chí đạt** (chạy cùng nhà cung cấp và cùng model với Lab 1):
 
-Bảng so sánh: `python tools/usage_report.py lab1-bad lab2` → chép vào `lab2_good_agent/RESULT.md`. Đặt tên run trong code là `Run("lab2-good")` để lệnh này tìm ra.
+| # | Tiêu chí | Đo bằng | Đạt khi |
+|---|---|---|---|
+| 1 | Phần đầu request giữ nguyên | `prefix_check.py` | Mọi cặp lượt: tools `=`, system `=`, msgs giữ `k/k`, dùng lại `100.0%`, và chỗ lệch nằm ở message mới nối thêm |
+| 2 | Kết quả tool gọn | `show_turn.py --turn <lượt cuối>` | Không message `tool` nào dài quá ~8.000 ký tự (~2.000 token) |
+| 3 | Tổng token giảm | `usage_report.py lab1-bad lab2` | Tổng `prompt` giảm rõ so với Lab 1 (gợi ý: còn dưới một nửa) |
+| 4 | Câu trả lời đúng | so với `fake_web.py` | Đúng cả 9 dữ kiện |
+| 5 | Cache thật trúng (chỉ khi nhà cung cấp báo cache) | `usage_report.py` | Cột `cached` > 0 từ lượt 2 trở đi và tăng dần |
+
+Ghi chú:
+- **Tiêu chí 1 là điều bạn kiểm soát được; tiêu chí 5 là nhà cung cấp xác nhận lại.** Prefix giữ nguyên là điều kiện cần để được cache. Với Anthropic qua OpenRouter, đạt tiêu chí 1 thì gần như chắc chắn đạt tiêu chí 5. Với Gemini, cache ngầm không đảm bảo trúng, nên tiêu chí 5 có thể không đạt dù đã sửa đúng. Còn endpoint OpenAI-compatible của Google không báo cache, nên tiêu chí 5 ghi `n/a` là được.
+- **Đừng xoá `thought_signature`.** Gemini gắn trường `extra_content.google.thought_signature` vào mỗi tool call. Đó là lịch sử do model viết và cần được gửi lại nguyên vẹn khi dùng function calling. Xoá nó để tiết kiệm là sửa lịch sử: model mất mạch suy luận, API có thể trả lỗi, và prefix cũng lệch.
+- Tiêu chí 2 dùng ngưỡng ký tự vì `show_turn.py` in ký tự; ~4 ký tự tiếng Anh là 1 token.
+
+Kế hoạch từng bước nằm ở `lab2_good_agent/PLAN.md`: sửa từng chỗ một, mỗi bước một run (`Run("lab2-s1")` … `Run("lab2-s4")`), đo sau mỗi bước. Bảng so sánh: `python tools/usage_report.py lab1-bad lab2-s1 lab2-s2 lab2-s3 lab2-s4` → chép vào `lab2_good_agent/RESULT.md`.
 
 ### Lab 3 — Ba thí nghiệm tự chứng minh (`lab3_experiments/`, chưa dựng)
 

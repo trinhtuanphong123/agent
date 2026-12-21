@@ -17,14 +17,19 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from llm import resolve_run  # noqa: E402
+from llm import normalize_usage, resolve_run  # noqa: E402
 
 
 def read_rows(run: Path) -> list[dict]:
-    f = run / "usage.jsonl"
-    if not f.exists():
-        raise SystemExit(f"{run} chưa có usage.jsonl")
-    return [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
+    """Đọc usage từ chính các file response (nguồn gốc), không qua usage.jsonl."""
+    files = sorted(run.glob("turn_*.response.json"))
+    if not files:
+        raise SystemExit(f"{run} chưa có lượt nào")
+    rows = []
+    for f in files:
+        resp = json.loads(f.read_text(encoding="utf-8"))
+        rows.append({"turn": int(f.name[5:7]), **normalize_usage(resp.get("usage"))})
+    return rows
 
 
 def totals(rows: list[dict]) -> dict:
@@ -47,13 +52,31 @@ def print_run(run: Path) -> dict:
     print(f"\n== {run.name}   {meta.get('provider', '?')} / {meta.get('model', '?')}")
     print(f"{'lượt':>4} {'prompt':>9} {'cached':>9} {'write':>8} {'uncached':>9} {'output':>7} {'hit%':>6} {'cost':>9}")
     for r in rows:
-        hit = 100 * r["cached_tokens"] / r["prompt_tokens"] if r["prompt_tokens"] else 0
-        print(f"{r['turn']:>4} {r['prompt_tokens']:>9,} {r['cached_tokens']:>9,} {r['cache_write_tokens']:>8,} "
-              f"{r['uncached_tokens']:>9,} {r['completion_tokens']:>7,} {hit:>5.1f}% {fmt_cost(r.get('cost')):>9}")
+        if r.get("cache_reported", True):
+            hit = 100 * r["cached_tokens"] / r["prompt_tokens"] if r["prompt_tokens"] else 0
+            c, w, u, h = f"{r['cached_tokens']:>9,}", f"{r['cache_write_tokens']:>8,}", f"{r['uncached_tokens']:>9,}", f"{hit:>5.1f}%"
+        else:
+            c, w, u, h = f"{'n/a':>9}", f"{'n/a':>8}", f"{'n/a':>9}", f"{'n/a':>6}"
+        print(f"{r['turn']:>4} {r['prompt_tokens']:>9,} {c} {w} {u} {r['completion_tokens']:>7,} {h} "
+              f"{fmt_cost(r.get('cost')):>9}")
     t = totals(rows)
+    n_rep = sum(1 for r in rows if r.get("cache_reported", True))
+    # all = mọi lượt có trường cache; partial = chỉ một số lượt có; none = không lượt nào có
+    t["cache_reported"] = "all" if n_rep == len(rows) else ("partial" if n_rep else "none")
     hit = 100 * t["cached_tokens"] / t["prompt_tokens"] if t["prompt_tokens"] else 0
-    print(f"{'TỔNG':>4} {t['prompt_tokens']:>9,} {t['cached_tokens']:>9,} {t['cache_write_tokens']:>8,} "
-          f"{t['uncached_tokens']:>9,} {t['completion_tokens']:>7,} {hit:>5.1f}% {fmt_cost(t['cost']):>9}")
+    if t["cache_reported"] == "none":
+        c, w, u, h = f"{'n/a':>9}", f"{'n/a':>8}", f"{'n/a':>9}", f"{'n/a':>6}"
+    else:
+        mark = "*" if t["cache_reported"] == "partial" else ""
+        c, w, u, h = (f"{t['cached_tokens']:>,}{mark}".rjust(9), f"{t['cache_write_tokens']:>8,}",
+                      f"{t['uncached_tokens']:>,}{mark}".rjust(9), f"{hit:.1f}%{mark}".rjust(6))
+    print(f"{'TỔNG':>4} {t['prompt_tokens']:>9,} {c} {w} {u} {t['completion_tokens']:>7,} {h} {fmt_cost(t['cost']):>9}")
+    if t["cache_reported"] == "none":
+        print("  n/a = response không có trường prompt_tokens_details.cached_tokens: nhà cung cấp không báo cache,"
+              " nên KHÔNG kết luận được trúng hay trượt cache từ run này.")
+    elif t["cache_reported"] == "partial":
+        print(f"  * chỉ {n_rep}/{len(rows)} lượt có trường cached_tokens; lượt thiếu được tính là 0 token cache."
+              " Hợp lý khi nhà cung cấp chỉ báo lúc trúng cache (Gemini endpoint OpenAI-compatible).")
     return t
 
 
@@ -68,8 +91,10 @@ def main() -> None:
         print(f"{'run':<40} {'lượt':>4} {'prompt':>10} {'cached':>10} {'hit%':>6} {'cost':>9}")
         for name, t in results:
             hit = 100 * t["cached_tokens"] / t["prompt_tokens"] if t["prompt_tokens"] else 0
-            print(f"{name[:40]:<40} {t['turns']:>4} {t['prompt_tokens']:>10,} {t['cached_tokens']:>10,} "
-                  f"{hit:>5.1f}% {fmt_cost(t['cost']):>9}")
+            mark = "*" if t["cache_reported"] == "partial" else ""
+            c, h = ((f"{t['cached_tokens']:,}{mark}".rjust(10), f"{hit:.1f}%{mark}".rjust(6))
+                    if t["cache_reported"] != "none" else (f"{'n/a':>10}", f"{'n/a':>6}"))
+            print(f"{name[:40]:<40} {t['turns']:>4} {t['prompt_tokens']:>10,} {c} {h} {fmt_cost(t['cost']):>9}")
 
 
 if __name__ == "__main__":
