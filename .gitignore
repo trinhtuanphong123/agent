@@ -1,3 +1,4 @@
 .env
 **/runs/
 __pycache__/
+context/src/lab3_experiments/data/

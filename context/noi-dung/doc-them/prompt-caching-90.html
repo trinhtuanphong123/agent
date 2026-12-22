@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1 — Đọc thêm: Prompt caching tiết kiệm 90%?</title>
+  <script>try{var t=localStorage.getItem('m0-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <!-- Charis SIL: font phát triển từ Charter, đủ dấu tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    /* Bảng màu và kiểu chữ theo secondbrainos.dev */
+    :root{
+      --paper:#EAEEE9; --card:#F7F9F6; --ink:#15201B; --soft:#4B5A52; --faint:#7C8A82;
+      --rule:#D2DACF; --accent:#1F6B52; --accent-bg:#E1EDE5; --num:#8A6B23;
+      --c-context:#3F5F86; --c-loop:#1F6B52; --c-gate:#8A6B23; --c-harness:#6B4C80; --c-evals:#A24E36;
+      --shadow-rgb:21,32,27;
+      --serif:"Charis SIL",Charter,"Bitstream Charter",Georgia,"Iowan Old Style",serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+      --edge:1px solid var(--rule);
+      --lift:0 1px 0 rgba(var(--shadow-rgb),.03),0 18px 40px -18px rgba(var(--shadow-rgb),.28);
+      --w:68ch;
+      color-scheme:light;
+    }
+    @media (prefers-color-scheme:dark){
+      :root:not([data-theme="light"]){
+        --paper:#0F1513; --card:#171F1B; --ink:#E2E8E3; --soft:#A7B4AC; --faint:#7B8981;
+        --rule:#29342F; --accent:#5DBB94; --accent-bg:#1B2C24; --num:#D4AC52;
+        --c-context:#82A6D6; --c-loop:#5DBB94; --c-gate:#D4AC52; --c-harness:#B293D4; --c-evals:#E2826A;
+        --shadow-rgb:0,0,0; color-scheme:dark;
+      }
+    }
+    :root[data-theme="dark"]{
+      --paper:#0F1513; --card:#171F1B; --ink:#E2E8E3; --soft:#A7B4AC; --faint:#7B8981;
+      --rule:#29342F; --accent:#5DBB94; --accent-bg:#1B2C24; --num:#D4AC52;
+      --c-context:#82A6D6; --c-loop:#5DBB94; --c-gate:#D4AC52; --c-harness:#B293D4; --c-evals:#E2826A;
+      --shadow-rgb:0,0,0; color-scheme:dark;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--paper);color:var(--ink);font:17px/1.62 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+      background-image:radial-gradient(circle at 1px 1px,rgba(var(--shadow-rgb),.06) 1px,transparent 1.2px);background-size:26px 26px}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline;text-underline-offset:3px}
+    button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+    /* ---------- Thanh trên ---------- */
+    header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;
+      background:rgba(247,249,246,.9);backdrop-filter:blur(8px);border-bottom:var(--edge)}
+    :root[data-theme="dark"] header.top{background:rgba(23,31,27,.9)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header.top{background:rgba(23,31,27,.9)}}
+    .brand{font:13px var(--mono);color:var(--ink);border:var(--edge);border-radius:4px;padding:6px 10px}
+    .brand span{color:var(--accent)}
+    .crumb{flex:1;font:12px/1.4 var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tbtn{height:34px;min-width:38px;padding:0 10px;border:var(--edge);border-radius:4px;color:var(--soft);font-size:15px;display:inline-flex;align-items:center;gap:6px}
+    .tbtn:hover{border-color:var(--accent);color:var(--ink)}
+    .tbtn .lbl{font:12px var(--mono)}
+
+    /* ---------- Bố cục: mục lục + thẻ đọc ---------- */
+    .layout{max-width:1120px;margin:0 auto;padding:28px 20px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+    nav.toc{position:sticky;top:76px;font:12.5px/1.5 var(--mono);max-height:calc(100vh - 96px);overflow:auto}
+    .toc-h{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+    nav.toc a{display:block;color:var(--soft);padding:4px 0 4px 10px;border-left:2px solid var(--rule)}
+    nav.toc a.sub{padding-left:22px;color:var(--faint)}
+    nav.toc a:hover,nav.toc a.active{color:var(--accent);border-left-color:var(--accent);text-decoration:none}
+    .reader{background:var(--card);border:var(--edge);border-radius:10px;box-shadow:var(--lift);padding:40px 48px 64px}
+
+    /* ---------- Prose (theo .prose của secondbrainos.dev) ---------- */
+    .prose{max-width:var(--w);margin:0 auto}
+    .kick{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+    .prose h1{font:700 clamp(28px,3vw,38px)/1.12 var(--serif);letter-spacing:-.02em;margin-bottom:18px}
+    .prose h2{font:700 23px/1.3 var(--serif);margin:40px 0 11px;padding-top:18px;border-top:var(--edge);scroll-margin-top:72px}
+    .prose h3{font:700 18px/1.3 var(--serif);margin:26px 0 8px;scroll-margin-top:72px}
+    .prose p{margin-bottom:15px}
+    .prose ul,.prose ol{margin:0 0 16px 22px}
+    .prose li{margin-bottom:7px}
+    .prose code{font-family:var(--mono);font-size:.84em;background:var(--paper);border:var(--edge);border-radius:3px;padding:1px 5px}
+    .prose pre{background:var(--paper);border:var(--edge);border-radius:5px;padding:14px 16px;overflow:auto;margin-bottom:17px}
+    .prose pre code{background:none;border:0;padding:0;font-size:13.5px;line-height:1.55}
+    .prose table{width:100%;border-collapse:collapse;margin:6px 0 20px;font-size:15px}
+    .prose th{text-align:left;font-weight:700;padding:7px 10px 7px 0;border-bottom:1px solid var(--ink)}
+    .prose td{padding:8px 10px 8px 0;border-bottom:var(--edge);vertical-align:top}
+    .prose tr.hl td{background:var(--accent-bg)}
+    .prose tr.hl td:first-child{padding-left:6px}
+    .prose a.ext::after{content:"\2197";font-size:.75em;margin-left:1px;color:var(--faint)}
+    .src{font:12px var(--mono);color:var(--faint);vertical-align:super;margin-left:2px}
+    .part{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--num);margin:56px 0 0;padding-top:22px;border-top:2px solid var(--ink)}
+    .part + h2{border-top:0;padding-top:6px;margin-top:6px;font-size:27px}
+    .sublede{color:var(--soft);font-style:italic;margin-bottom:18px}
+    .muted{color:var(--faint)}
+    .small{font-size:14.5px}
+
+    /* Khung nhấn mạnh */
+    .note{border-left:2px solid var(--accent);padding:10px 16px;margin:18px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+    .note p:last-child,.note ol:last-child{margin-bottom:0}
+    .note.plain{background:none;color:var(--soft)}
+    .note.plain strong{color:var(--ink)}
+    .note.warn{border-left-color:var(--c-evals);background:transparent;border:var(--edge);border-left:2px solid var(--c-evals)}
+
+    /* Hình */
+    figure{margin:22px 0 24px}
+    figure svg{width:100%;height:auto;display:block}
+    figure svg text{font-family:var(--serif);fill:var(--ink)}
+    figure svg .box{fill:var(--paper);stroke:var(--rule);stroke-width:1.2}
+    figure svg .ln{stroke:var(--soft);stroke-width:1.3;fill:none}
+    figure svg .dim{fill:var(--soft)}
+    figure svg .acc{stroke:var(--accent)}
+    figure svg .acc-t{fill:var(--accent)}
+    figcaption{font-size:14px;color:var(--faint);margin-top:10px;line-height:1.5}
+    figcaption b{color:var(--soft)}
+
+    /* Thẻ */
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 20px}
+    .cardx{border:var(--edge);border-radius:6px;padding:12px 14px;background:var(--paper)}
+    .cardx .t{font:11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--num);margin-bottom:6px}
+    .cardx .h{font-weight:700;margin-bottom:2px}
+    .cardx .b{font-size:15px;color:var(--soft);line-height:1.5}
+
+    /* Khối bấm để mở */
+    details.layer{border-bottom:var(--edge)}
+    details.layer:first-of-type{border-top:var(--edge)}
+    details.layer summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;padding:11px 0}
+    details.layer summary::-webkit-details-marker{display:none}
+    details.layer summary .n{font:12px var(--mono);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
+    details.layer summary .name{font-weight:700;min-width:84px}
+    details.layer summary .q{color:var(--soft);font-style:italic;flex:1}
+    details.layer summary .chev{color:var(--faint);transition:transform .2s;font-family:var(--mono)}
+    details.layer[open] summary .chev{transform:rotate(90deg)}
+    details.layer .body{padding:0 0 12px 36px;font-size:16px}
+    details.layer .body p{margin-bottom:8px}
+    .fail{color:var(--c-evals)}
+
+    /* Tự kiểm tra */
+    .check{border:1px dashed var(--faint);border-radius:8px;padding:16px 20px;margin:28px 0;background:var(--paper)}
+    .check-h{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+    .check ol{margin:6px 0 0 20px}
+    .check li{margin:14px 0}
+    .check details{margin-top:6px;font-size:15.5px}
+    .check details summary{cursor:pointer;font:12px var(--mono);color:var(--accent)}
+    .check details>div{margin-top:6px;padding:10px 12px;background:var(--card);border:var(--edge);border-radius:6px}
+    textarea.scratch{width:100%;min-height:56px;margin-top:8px;font:15px/1.5 var(--serif);padding:8px 10px;border:var(--edge);border-radius:6px;background:var(--card);color:var(--ink);resize:vertical}
+    textarea.scratch:focus{outline:none;border-color:var(--accent)}
+
+    /* Flashcard */
+    .fbar{display:flex;gap:8px;margin:6px 0 4px}
+    .flash-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 20px}
+    .flash{perspective:900px;height:150px;cursor:pointer}
+    .flash-inner{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+    .flash.flipped .flash-inner{transform:rotateY(180deg)}
+    .flash-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:var(--edge);border-radius:8px;padding:12px 14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.45}
+    .flash-front{background:var(--paper);font-weight:700}
+    .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
+
+    @media (max-width:960px){
+      .layout{grid-template-columns:1fr;gap:16px}
+      nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
+      nav.toc.open{display:block}
+      .reader{padding:26px 20px 56px}
+    }
+    @media (min-width:961px){ #btn-toc{display:none} }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top">[[ module<span>1</span>đọc thêm ]]</a>
+  <div class="crumb"><a href="../index.html">context</a> / đọc thêm · prompt caching 90% · <a href="../lab/index.html">lab</a></div>
+  <button class="tbtn" id="btn-toc" aria-expanded="false"><span>&#8801;</span><span class="lbl">Mục lục</span></button>
+  <button class="tbtn" id="btn-theme" aria-label="Đổi nền sáng / tối">&#9790;</button>
+</header>
+
+<div class="layout" id="top">
+  <nav class="toc" id="toc" aria-label="Mục lục">
+    <div class="toc-h">Mục lục</div>
+<a href="#tom-tat">Tóm tắt 1 phút</a>
+<a href="#p1">1. Prompt caching là gì</a>
+<a class="sub" href="#p1-l0">Level 0 và 1</a>
+<a href="#p2">2. Cái gì thật sự được cache</a>
+<a class="sub" href="#p2-kv">KV cache, prefill, decode</a>
+<a class="sub" href="#p2-luat">Ba luật "kỳ lạ"</a>
+<a href="#p3">3. 90% là của phần nào?</a>
+<a class="sub" href="#p3-buoc">Tính một bước agent</a>
+<a class="sub" href="#p3-hoavon">Điểm hoà vốn</a>
+<a href="#p4">4. Senior: baseline và cache "chết"</a>
+<a class="sub" href="#p4-chet">Năm thứ giết cache</a>
+<a href="#p5">5. Staff: giá mới và metric</a>
+<a href="#p6">6. Thật ra tiết kiệm bao nhiêu?</a>
+<a href="#p7">7. Bài học xương máu</a>
+<a href="#p8">8. Đối chiếu với lab của bạn</a>
+<a href="#tu-cham">Tự chấm điểm</a>
+<a href="#on-tap">Ôn tập: flashcard</a>
+<a href="#nguon">Nguồn</a>
+  </nav>
+
+  <main class="reader">
+    <article class="prose">
+<p class="kick">Module 1 · Context · đọc thêm: câu hỏi phỏng vấn 01</p>
+<h1>Prompt caching tiết kiệm 90%? Con số đó đúng cho phần nào</h1>
+
+<h2 id="tom-tat">Tóm tắt 1 phút</h2>
+<div class="note">
+<p><strong>Ba ý cần mang theo:</strong></p>
+<ol>
+<li><strong>Prompt caching giữ lại KV cache của phần đầu prompt, không giữ câu trả lời.</strong> Request sau bắt đầu bằng đúng những byte đó thì khỏi prefill lại phần ấy. Đổi một byte ở đầu là mọi thứ phía sau trượt.</li>
+<li><strong>"90%" là mức giảm giá của token đọc từ cache, không phải mức tiết kiệm của hoá đơn.</strong> Ghi cache đắt hơn (1.25× hoặc 2×), output không bao giờ được giảm. Một bước agent điển hình tiết kiệm khoảng 71%; kể cả trúng 100% cũng chỉ khoảng 86%.</li>
+<li><strong>Cache lời nhất ở agent chạy dài và chết âm thầm.</strong> Đổi model, thêm bớt tool, sửa system prompt, quá TTL, fan-out cùng lúc đều làm trượt cache. Không có lỗi nào bắn ra, nên phải đo chi phí thực tế chia cho chi phí nếu không cache, theo từng flow.</li>
+</ol>
+</div>
+<div class="note plain"><p><strong>Câu hỏi xuyên suốt</strong> (câu phỏng vấn của bài gốc): "Giải thích prompt caching giúp mình. Và nếu mình nói prompt caching giúp tiết kiệm 90% chi phí, bạn có ý kiến gì không?" Vế đầu là kiến thức, vế sau là cái bẫy<span class="src">[1]</span>.</p></div>
+
+<p class="part">Phần 1</p>
+<h2 id="p1">Prompt caching là gì</h2>
+<p class="sublede">Provider giữ lại phần việc đã tính cho prefix của prompt; request sau có đúng prefix đó thì trả ít tiền hơn và nhận token đầu tiên sớm hơn.</p>
+
+<p>Mỗi lần gửi prompt, model phải "đọc" toàn bộ prompt từ đầu. Prompt càng dài thì càng tốn tiền và càng lâu mới ra token đầu tiên. Prompt caching là provider giữ lại phần việc đã tính cho phần đầu (<code>prefix</code>) của prompt. Lần sau, nếu request bắt đầu bằng đúng y chang những byte đó, model khỏi tính lại<span class="src">[1]</span>.</p>
+<p>Với agent, chuyện này quyết định chi phí. Agent chạy theo vòng lặp: gọi model → gọi tool → gửi lại toàn bộ lịch sử cùng kết quả tool → gọi model tiếp. Bước 30 gần như là bước 29 cộng thêm một chút.</p>
+<figure>
+<svg viewBox="0 0 640 170" role="img" aria-label="Bước 29 và bước 30 của agent: phần đầu giống hệt được đọc từ cache, chỉ phần mới được ghi">
+<text x="0" y="36" font-size="13" class="dim">Bước 29</text>
+<rect x="70" y="14" width="80" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
+<text x="110.0" y="36.0" text-anchor="middle" font-size="13">Tools</text>
+<rect x="154" y="14" width="130" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
+<text x="219.0" y="36.0" text-anchor="middle" font-size="13">System prompt</text>
+<rect x="288" y="14" width="170" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
+<text x="373.0" y="36.0" text-anchor="middle" font-size="13">Lịch sử</text>
+<rect x="462" y="14" width="100" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
+<text x="512.0" y="36.0" text-anchor="middle" font-size="13">KQ bước 29</text>
+<text x="0" y="96" font-size="13" class="dim">Bước 30</text>
+<rect x="70" y="74" width="80" height="34" rx="3" style="fill:var(--accent);opacity:.22;stroke:var(--accent);stroke-width:1.2"/>
+<text x="110.0" y="96.0" text-anchor="middle" font-size="13">Tools</text>
+<rect x="154" y="74" width="130" height="34" rx="3" style="fill:var(--accent);opacity:.22;stroke:var(--accent);stroke-width:1.2"/>
+<text x="219.0" y="96.0" text-anchor="middle" font-size="13">System prompt</text>
+<rect x="288" y="74" width="170" height="34" rx="3" style="fill:var(--accent);opacity:.22;stroke:var(--accent);stroke-width:1.2"/>
+<text x="373.0" y="96.0" text-anchor="middle" font-size="13">Lịch sử</text>
+<rect x="462" y="74" width="100" height="34" rx="3" style="fill:var(--accent);opacity:.22;stroke:var(--accent);stroke-width:1.2"/>
+<text x="512.0" y="96.0" text-anchor="middle" font-size="13">KQ bước 29</text>
+<rect x="566" y="74" width="62" height="34" rx="3" style="fill:var(--num);opacity:.28;stroke:var(--num);stroke-width:1.2"/>
+<text x="597.0" y="96.0" text-anchor="middle" font-size="13">KQ 30</text>
+<path d="M70,124 L566,124" class="ln acc" style="stroke-width:1.2"/>
+<text x="318" y="140" text-anchor="middle" font-size="12.5" class="acc-t">giống từng byte với bước 29: đọc từ cache</text>
+<rect x="70" y="154" width="12" height="12" rx="2" style="fill:var(--accent);opacity:.35"/>
+<text x="88" y="164" font-size="12.5" class="dim">đọc từ cache (rẻ)</text>
+<rect x="212.2" y="154" width="12" height="12" rx="2" style="fill:var(--num);opacity:.45"/>
+<text x="230.2" y="164" font-size="12.5" class="dim">mới, ghi vào cache (1.25×)</text>
+</svg>
+<figcaption><b>Hình 1.</b> Bước 30 của agent gần như là bước 29 cộng thêm một đoạn. Phần đầu giống hệt được đọc lại từ cache, chỉ kết quả mới phải tính và ghi vào cache<span class="src">[1]</span>.</figcaption>
+</figure>
+
+<h3 id="p1-l0">Level 0 và Level 1: hai câu trả lời thường gặp</h3>
+<div class="cards">
+<div class="cardx"><div class="t">Level 0</div><div class="h">"Đọc được trên Twitter"</div><div class="b">"Caching là lưu câu trả lời lại, lần sau ai hỏi giống thì trả luôn." Đó là <em>response caching</em> (hoặc semantic caching), một thứ khác hẳn. Prompt caching không lưu câu trả lời: mỗi lần model vẫn sinh câu trả lời mới. Lại còn gật đầu với 90% mà không hỏi lại.</div></div>
+<div class="cardx"><div class="t">Level 1</div><div class="h">Hiểu cơ chế, tin con số</div><div class="b">"Provider lưu phần prompt đã xử lý; prefix giống y hệt thì đọc từ cache với giá 10% input, nên tiết kiệm 90%." Dùng được. Điểm cộng nếu biết prefix phải khớp từng byte. Nhưng đang nhầm <strong>mức giảm giá</strong> với <strong>mức tiết kiệm</strong>, và chưa nói được cái gì thật sự được cache.</div></div>
+</div>
+<figure>
+<svg viewBox="0 0 640 170" role="img" aria-label="Đồng hồ trong system prompt đổi một phút làm mọi thứ phía sau trượt cache">
+<text x="0" y="36" font-size="13" class="dim">Request 1</text>
+<rect x="80" y="14" width="80" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
+<text x="120.0" y="36.0" text-anchor="middle" font-size="13">Tools</text>
+<rect x="164" y="14" width="140" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
+<text x="234.0" y="36.0" text-anchor="middle" font-size="13">System · 12:01</text>
+<rect x="308" y="14" width="170" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
+<text x="393.0" y="36.0" text-anchor="middle" font-size="13">Lịch sử</text>
+<rect x="482" y="14" width="90" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
+<text x="527.0" y="36.0" text-anchor="middle" font-size="13">Tin mới</text>
+<text x="0" y="96" font-size="13" class="dim">Request 2</text>
+<rect x="80" y="74" width="80" height="34" rx="3" style="fill:var(--accent);opacity:.22;stroke:var(--accent);stroke-width:1.2"/>
+<text x="120.0" y="96.0" text-anchor="middle" font-size="13">Tools</text>
+<rect x="164" y="74" width="140" height="34" rx="3" style="fill:var(--c-evals);opacity:.16;stroke:var(--c-evals);stroke-dasharray:4 3;stroke-width:1.2"/>
+<text x="234.0" y="96.0" text-anchor="middle" font-size="13">System · 12:02</text>
+<rect x="308" y="74" width="170" height="34" rx="3" style="fill:var(--c-evals);opacity:.16;stroke:var(--c-evals);stroke-dasharray:4 3;stroke-width:1.2"/>
+<text x="393.0" y="96.0" text-anchor="middle" font-size="13">Lịch sử</text>
+<rect x="482" y="74" width="90" height="34" rx="3" style="fill:var(--num);opacity:.28;stroke:var(--num);stroke-width:1.2"/>
+<text x="527.0" y="96.0" text-anchor="middle" font-size="13">Tin mới</text>
+<line x1="164" y1="66" x2="164" y2="116" style="stroke:var(--c-evals);stroke-width:1.6"/>
+<text x="168" y="132" font-size="12.5" style="fill:var(--c-evals)">byte đầu tiên khác: mọi thứ phía sau phải prefill và ghi lại</text>
+<rect x="80" y="152" width="12" height="12" rx="2" style="fill:var(--accent);opacity:.35"/>
+<text x="98" y="162" font-size="12.5" class="dim">trúng</text>
+<rect x="143.0" y="152" width="12" height="12" rx="2" style="fill:var(--c-evals);opacity:.3"/>
+<text x="161.0" y="162" font-size="12.5" class="dim">trượt</text>
+<rect x="206.0" y="152" width="12" height="12" rx="2" style="fill:var(--num);opacity:.45"/>
+<text x="224.0" y="162" font-size="12.5" class="dim">nội dung mới</text>
+</svg>
+<figcaption><b>Hình 2.</b> Đồng hồ trong system prompt nhích một phút. Phần tools phía trước vẫn trúng, nhưng từ byte đầu tiên khác trở đi, mọi thứ đều trượt<span class="src">[1]</span>.</figcaption>
+</figure>
+
+<div class="check">
+<div class="check-h">✎ Tự kiểm tra: Phần 1</div>
+<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
+<ol>
+<li>Prompt caching và response caching khác nhau ở đâu? Với prompt caching, model có sinh lại câu trả lời không? <span class='muted small'>(câu hỏi thêm, từ mục Tự chấm điểm của bài gốc)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Hỏi thứ được lưu là gì: đầu ra, hay một phần việc tính toán của đầu vào?</div></details>
+<details><summary>đáp án</summary><div><strong>Response caching</strong> lưu <em>câu trả lời</em> và trả lại cho câu hỏi giống (hoặc gần giống). <strong>Prompt caching</strong> lưu phần việc đã tính cho <em>prefix của prompt</em>. Model vẫn sinh câu trả lời mới mỗi lần, chỉ khỏi tính lại phần đầu.</div></details>
+</li>
+<li>Agent để <code>time: 12:01</code> trong system prompt. Request sau giờ đổi thành 12:02. Phần nào còn trúng cache, phần nào trượt? <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Xếp các phần theo thứ tự chúng nằm trong request, rồi tìm byte đầu tiên khác nhau.</div></details>
+<details><summary>đáp án</summary><div>Phần nằm <em>trước</em> chỗ đổi (danh sách tool, theo thứ tự của Anthropic) vẫn trúng. Từ byte đầu tiên khác trở đi, tức phần còn lại của system, toàn bộ lịch sử và tin mới, đều trượt, phải prefill và ghi lại. Cách sửa: đưa giờ vào tin nhắn tiếp theo.</div></details>
+</li>
+</ol>
+</div>
+
+<p class="part">Phần 2</p>
+<h2 id="p2">Cái gì thật sự được cache: KV cache</h2>
+<p class="sublede">Từ level middle trở lên phải giải thích được thứ được cache là Key/Value của từng token, và từ đó suy ra các luật của prompt caching.</p>
+
+<h3 id="p2-kv">Attention, prefill, decode</h3>
+<p>LLM là transformer. Ở mỗi layer, mỗi token sinh ra ba vector: Query, Key, Value. Khi model sinh token mới, Query của token đó được so với Key của mọi token phía trước, rồi lấy tổng có trọng số các Value tương ứng. Đó là <code>attention</code><span class="src">[1]</span>.</p>
+<div class="cards">
+<div class="cardx"><div class="t">Pha 1</div><div class="h">Prefill</div><div class="b">Đọc cả prompt một lượt, tính Key/Value cho từng token ở từng layer. Nặng về tính toán, và quyết định bạn chờ bao lâu mới thấy token đầu tiên.</div></div>
+<div class="cardx"><div class="t">Pha 2</div><div class="h">Decode</div><div class="b">Sinh từng token một. Key/Value của các token trước được giữ trong bộ nhớ GPU để khỏi tính lại. Chỗ lưu đó là <strong>KV cache</strong>.</div></div>
+<div class="cardx"><div class="t">Prompt caching</div><div class="h">Giữ KV qua nhiều request</div><div class="b">Bình thường KV cache chỉ sống trong một request. Server chia prompt thành từng block token, băm mỗi block <em>cùng toàn bộ phần đứng trước nó</em>, lưu KV theo mã băm. Request mới dò từ đầu, block nào khớp thì lấy ra dùng.</div></div>
+</div>
+<figure>
+<svg viewBox="0 0 640 210" role="img" aria-label="Prefill tính Key và Value cho cả prompt, lưu vào KV cache; request sau dùng lại, bỏ qua prefill">
+<defs><marker id="arr-kv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
+<text x="0" y="22" font-size="13" class="dim">Request 1</text>
+<rect class="box" x="0" y="34" width="120" height="46" rx="6"/><text x="60" y="54" text-anchor="middle" font-size="13.5">Prompt</text><text x="60" y="71" text-anchor="middle" font-size="12" class="dim">50K token</text>
+<line class="ln" x1="120" y1="57" x2="156" y2="57" marker-end="url(#arr-kv)"/>
+<rect class="box" x="160" y="34" width="140" height="46" rx="6"/><text x="230" y="54" text-anchor="middle" font-size="13.5" font-weight="700">Prefill</text><text x="230" y="71" text-anchor="middle" font-size="12" class="dim">cả prompt, nặng</text>
+<line class="ln" x1="300" y1="57" x2="336" y2="57" marker-end="url(#arr-kv)"/>
+<rect class="box" x="340" y="34" width="140" height="46" rx="6"/><text x="410" y="54" text-anchor="middle" font-size="13.5" font-weight="700">Decode</text><text x="410" y="71" text-anchor="middle" font-size="12" class="dim">từng token một</text>
+<line class="ln" x1="480" y1="57" x2="516" y2="57" marker-end="url(#arr-kv)"/>
+<rect class="box" x="520" y="34" width="120" height="46" rx="6"/><text x="580" y="62" text-anchor="middle" font-size="13.5">Câu trả lời</text>
+<rect x="200" y="110" width="240" height="50" rx="6" style="fill:var(--accent-bg);stroke:var(--accent);stroke-width:1.6"/>
+<text x="320" y="131" text-anchor="middle" font-size="13.5" font-weight="700">KV cache</text><text x="320" y="149" text-anchor="middle" font-size="12" class="dim">K + V của mỗi token, mỗi layer</text>
+<line class="ln" x1="230" y1="80" x2="270" y2="108" marker-end="url(#arr-kv)"/><text x="240" y="100" font-size="11.5" class="dim" text-anchor="end">ghi K, V</text>
+<line class="ln" x1="370" y1="108" x2="405" y2="82" marker-end="url(#arr-kv)"/><text x="412" y="100" font-size="11.5" class="dim">đọc</text>
+<text x="0" y="192" font-size="13" class="dim">Request 2 (cùng prefix)</text>
+<line class="ln acc" x1="170" y1="187" x2="300" y2="166" marker-end="url(#arr-kv)" style="stroke-dasharray:4 3"/>
+<text x="640" y="192" text-anchor="end" font-size="12.5" class="acc-t">prompt caching = giữ hộp này lại</text>
+</svg>
+<figcaption><b>Hình 3.</b> Prefill tính Key/Value cho cả prompt và lưu vào KV cache để decode dùng. Thường hộp này mất khi request kết thúc. Prompt caching giữ nó lại, nên request sau có cùng prefix khỏi phải prefill phần đó<span class="src">[1]</span>.</figcaption>
+</figure>
+
+<h3 id="p2-luat">Ba luật "kỳ lạ" suy ra từ hình</h3>
+<details class="layer" open>
+<summary><span class="n" style="background:var(--c-context)">1</span><span class="name">Khớp từng byte</span><span class="q">Vì sao prefix phải giống hệt?</span><span class="chev">›</span></summary>
+<div class="body"><p>Attention là <em>causal</em>: Key/Value của token thứ 100 phụ thuộc vào cả 99 token đứng trước. Đổi token thứ 5 thì KV của mọi token phía sau đều sai, phải tính lại. Mã băm của mỗi block cũng gồm cả phần trước nó, nên một block khác là mọi block sau "không còn tên" trong cache.</p></div>
+</details>
+<details class="layer">
+<summary><span class="n" style="background:var(--c-gate)">2</span><span class="name">Hết hạn, phí ghi</span><span class="q">Vì sao cache có TTL và ghi cache tốn thêm tiền?</span><span class="chev">›</span></summary>
+<div class="body"><p>KV cache rất to. Với Llama 3 70B, mỗi token tốn khoảng 320 KB: 80 layer × 8 KV head × 128 chiều × 2 (K và V) × 2 byte = 327.680 byte. 100K token là khoảng 32 GB, nằm trên bộ nhớ GPU vốn rất đắt. Giữ lâu là tốn chỗ, nên provider tính phí ghi và cho hết hạn<span class="src">[1]</span>.</p></div>
+</details>
+<details class="layer">
+<summary><span class="n" style="background:var(--c-loop)">3</span><span class="name">Rẻ và nhanh</span><span class="q">Vì sao đọc cache vừa rẻ vừa nhanh?</span><span class="chev">›</span></summary>
+<div class="body"><p>Bỏ qua được prefill cho phần prefix, tức phần việc nặng nhất đã làm xong từ trước. Ít tính toán hơn nên rẻ hơn, và token đầu tiên ra sớm hơn.</p></div>
+</details>
+<p class="small muted" style="margin-top:12px">Bonus nếu biết thêm: vLLM quản lý KV bằng <code>PagedAttention</code>, SGLang dùng cây prefix (<code>RadixAttention</code>), các provider lớn đẩy KV xuống RAM hoặc SSD khi GPU đầy<span class="src">[1]</span>.</p>
+
+<div class="check">
+<div class="check-h">✎ Tự kiểm tra: Phần 2</div>
+<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
+<ol>
+<li>Giải thích bằng một câu: vì sao đổi một ký tự ở đầu prompt làm mất cache của cả phần sau, chứ không chỉ của ký tự đó? <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Key/Value của một token được tính từ những token nào?</div></details>
+<details><summary>đáp án</summary><div>Vì attention là causal: KV của mỗi token phụ thuộc vào mọi token đứng trước nó. Một token ở đầu đổi thì KV của tất cả token phía sau đều khác, không dùng lại được.</div></details>
+</li>
+<li>Prefill và decode: pha nào quyết định thời gian tới token đầu tiên, và prompt caching rút ngắn pha nào? <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Pha nào chạy trước khi có token output nào?</div></details>
+<details><summary>đáp án</summary><div><strong>Prefill</strong> quyết định thời gian tới token đầu tiên, và prompt caching bỏ được phần prefill của prefix. Decode thì vẫn chạy như cũ: output không được cache, cũng không được giảm giá.</div></details>
+</li>
+<li>Tính KV cache cho 100K token của một model có 80 layer, 8 KV head, 128 chiều, lưu 2 byte mỗi số. <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Nhân từng thừa số cho một token trước, nhớ có cả K và V.</div></details>
+<details><summary>đáp án</summary><div>80 × 8 × 128 × 2 × 2 = 327.680 byte ≈ 320 KB mỗi token. Nhân 100.000 ≈ 32,8 GB (≈ 30,5 GiB), tức khoảng 32 GB như bài gốc.</div></details>
+</li>
+</ol>
+</div>
+
+<p class="part">Phần 3</p>
+<h2 id="p3">"Khoan, 90% là của phần nào?"</h2>
+<p class="sublede">90% chỉ áp dụng cho token input đọc từ cache; ghi cache đắt hơn bình thường, output không được giảm, nên một bước agent tiết kiệm khoảng 71%.</p>
+
+<p>Middle thì không gật đầu với con số. Ba điều cần nói ra: 90% chỉ áp dụng cho <strong>token input đọc từ cache</strong>. <strong>Ghi vào cache</strong> còn đắt hơn bình thường: phần lớn provider tính 1.25× cho cache 5 phút và 2× cho cache 1 giờ. <strong>Output</strong> không được giảm gì, mà output lại đắt gấp khoảng 5 lần input<span class="src">[1]</span>.</p>
+
+<h3 id="p3-buoc">Tính một bước agent</h3>
+<p>Một bước có 50K token input, trong đó 45K đọc từ cache, 5K mới phải ghi vào cache, và 1K token output.</p>
+<table>
+<thead><tr><th></th><th>Không cache</th><th>Có cache</th></tr></thead>
+<tbody>
+<tr><td>45K đọc từ cache</td><td>45K</td><td>45K × 0.1 = 4.5K</td></tr>
+<tr><td>5K mới (ghi cache)</td><td>5K</td><td>5K × 1.25 = 6.25K</td></tr>
+<tr><td>1K output (×5)</td><td>5K</td><td>5K</td></tr>
+<tr class="hl"><td><strong>Tổng (tính theo giá input)</strong></td><td><strong>55K</strong></td><td><strong>15.75K</strong></td></tr>
+</tbody>
+</table>
+<figure>
+<svg viewBox="0 0 640 150" role="img" aria-label="Một bước agent: 55K không cache so với 15.75K có cache">
+<text x="110" y="34" text-anchor="end" font-size="13">Không cache</text>
+<rect x="120.0" y="14" width="360.0" height="30" style="fill:var(--faint);opacity:.35"/>
+<text x="300.0" y="34" text-anchor="middle" font-size="12">45K prefix</text>
+<rect x="480.0" y="14" width="40.0" height="30" style="fill:var(--faint);opacity:.35"/>
+<rect x="520.0" y="14" width="40.0" height="30" style="fill:var(--c-harness);opacity:.4"/>
+<text x="568.0" y="34" font-size="13" font-weight="700">55K</text>
+<text x="110" y="82" text-anchor="end" font-size="13">Có cache</text>
+<rect x="120.0" y="62" width="36.0" height="30" style="fill:var(--accent);opacity:.35"/>
+<rect x="156.0" y="62" width="50.0" height="30" style="fill:var(--num);opacity:.45"/>
+<rect x="206.0" y="62" width="40.0" height="30" style="fill:var(--c-harness);opacity:.4"/>
+<text x="254.0" y="82" font-size="13" font-weight="700">15.75K</text>
+<rect x="120" y="120" width="12" height="12" rx="2" style="fill:var(--accent);opacity:.35"/>
+<text x="138" y="130" font-size="12.5" class="dim">đọc cache (0.1×)</text>
+<rect x="255.6" y="120" width="12" height="12" rx="2" style="fill:var(--num);opacity:.45"/>
+<text x="273.6" y="130" font-size="12.5" class="dim">token mới (ghi 1.25×)</text>
+<rect x="424.2" y="120" width="12" height="12" rx="2" style="fill:var(--c-harness);opacity:.4"/>
+<text x="442.2" y="130" font-size="12.5" class="dim">output (5×)</text>
+</svg>
+<figcaption><b>Hình 4.</b> Một bước agent, tính theo giá input. Chỉ phần đọc co lại; phần ghi còn đắt hơn, output không được giảm. Kết quả: tiết kiệm 71%, không phải 90%<span class="src">[1]</span>.</figcaption>
+</figure>
+<div class="note warn"><p><strong>Và đó là khi trúng.</strong> Nếu trượt (cache hết hạn, đổi model, đổi tool), bước đó trả giá ghi 1.25× cho cả prefix, tức còn đắt hơn không dùng cache<span class="src">[1]</span>.</p></div>
+
+<h3 id="p3-hoavon">Điểm hoà vốn</h3>
+<p>Cache 5 phút (ghi 1.25×) chỉ cần đọc lại <strong>1 lần</strong> là có lời: 1.25 + 0.1 = 1.35, rẻ hơn 2 lần gửi thường. Cache 1 giờ (ghi 2×) phải đọc lại <strong>ít nhất 2 lần</strong>: với 1 lần là 2.1 so với 2, vẫn lỗ; với 2 lần là 2.2 so với 3, có lời. Gọi một lần rồi bỏ thì cache làm bạn lỗ<span class="src">[1]</span>.</p>
+<p>Ở level này, bạn còn hỏi ngược lại người phỏng vấn: "90% đó đo kiểu gì anh? Tỉ lệ trúng bao nhiêu? Flow nào?"</p>
+
+<div class="check">
+<div class="check-h">✎ Tự kiểm tra: Phần 3</div>
+<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
+<ol>
+<li>Làm lại phép tính cho một bước khác: 80K input, 76K đọc từ cache (0.05×), 4K mới ghi 1.25×, 500 token output (5×). Tiết kiệm bao nhiêu phần trăm? <span class='muted small'>(câu hỏi thêm, ví dụ song song với bảng trên)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Quy mọi thứ về "giá input" như bảng: đọc × 0.05, ghi × 1.25, output × 5. Rồi so với trường hợp không cache.</div></details>
+<details><summary>đáp án</summary><div>Không cache: 80K + 0.5K × 5 = 82.5K. Có cache: 76K × 0.05 = 3.8K, cộng 4K × 1.25 = 5K, cộng 2.5K output, tổng 11.3K. Tiết kiệm 1 − 11.3 / 82.5 ≈ <strong>86%</strong>. Cao hơn ví dụ trong bài vì output ít và phần mới nhỏ.</div></details>
+</li>
+<li>Vì sao một lần trượt cache có thể đắt hơn hẳn không dùng cache? <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Khi trượt, cả prefix bị tính theo giá nào?</div></details>
+<details><summary>đáp án</summary><div>Khi trượt, cả prefix phải prefill lại và <em>ghi</em> vào cache với giá 1.25× (hoặc 2×), thay vì 1× như khi không bật cache. Bước đó đắt hơn bình thường 25–100% cho phần prefix.</div></details>
+</li>
+<li>Cache 1 giờ ghi 2×, đọc 0.05×. Cần đọc lại tối thiểu mấy lần mới có lời? <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>So 2 + 0.05·n (có cache) với 1 + n (không cache, gửi n+1 lần).</div></details>
+<details><summary>đáp án</summary><div>2 + 0.05n &lt; 1 + n khi n &gt; 1/0.95 ≈ 1,05, nên cần <strong>2 lần</strong> đọc lại. Giá đọc rẻ hơn không đổi điểm hoà vốn này, vì phần lớn chi phí nằm ở phí ghi.</div></details>
+</li>
+</ol>
+</div>
+
+<p class="part">Phần 4</p>
+<h2 id="p4">Senior: hỏi lại baseline, biết cái gì làm cache "chết"</h2>
+<p class="sublede">"Tiết kiệm 90% là so với cái gì?" Agent gửi lại toàn bộ context mỗi bước, nên chạy càng dài cache càng lời; gọi một lần rồi thôi thì cache gần như vô dụng.</p>
+<p>Ví dụ: agent chạy 30 bước, mỗi bước thêm 3K token. Bước cuối context chỉ khoảng 90K, nhưng tổng input phải trả cho cả lượt chạy là khoảng <strong>1,4 triệu token</strong> (3K + 6K + … + 90K = 1.395K). Phần lớn trong đó là đọc lại thứ đã gửi<span class="src">[1]</span>.</p>
+<figure><svg viewBox="0 0 640 220" role="img" aria-label="Token input gửi ở mỗi bước, từ 3K tới 90K">
+<line x1="50" y1="180.0" x2="630" y2="180.0" style="stroke:var(--rule)"/>
+<text x="44" y="184.0" text-anchor="end" font-size="11.5" class="dim">0K</text>
+<line x1="50" y1="130.0" x2="630" y2="130.0" style="stroke:var(--rule)"/>
+<text x="44" y="134.0" text-anchor="end" font-size="11.5" class="dim">30K</text>
+<line x1="50" y1="80.0" x2="630" y2="80.0" style="stroke:var(--rule)"/>
+<text x="44" y="84.0" text-anchor="end" font-size="11.5" class="dim">60K</text>
+<line x1="50" y1="30.0" x2="630" y2="30.0" style="stroke:var(--rule)"/>
+<text x="44" y="34.0" text-anchor="end" font-size="11.5" class="dim">90K</text>
+<rect x="56" y="180.0" width="15" height="0.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="56" y="175.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<text x="63" y="195" text-anchor="middle" font-size="11.5" class="dim">1</text>
+<rect x="75" y="175.0" width="15" height="5.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="75" y="170.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="94" y="170.0" width="15" height="10.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="94" y="165.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="113" y="165.0" width="15" height="15.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="113" y="160.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="132" y="160.0" width="15" height="20.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="132" y="155.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="151" y="155.0" width="15" height="25.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="151" y="150.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="170" y="150.0" width="15" height="30.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="170" y="145.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="189" y="145.0" width="15" height="35.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="189" y="140.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="208" y="140.0" width="15" height="40.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="208" y="135.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="227" y="135.0" width="15" height="45.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="227" y="130.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<text x="234" y="195" text-anchor="middle" font-size="11.5" class="dim">10</text>
+<rect x="246" y="130.0" width="15" height="50.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="246" y="125.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="265" y="125.0" width="15" height="55.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="265" y="120.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="284" y="120.0" width="15" height="60.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="284" y="115.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="303" y="115.0" width="15" height="65.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="303" y="110.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="322" y="110.0" width="15" height="70.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="322" y="105.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="341" y="105.0" width="15" height="75.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="341" y="100.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="360" y="100.0" width="15" height="80.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="360" y="95.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="379" y="95.0" width="15" height="85.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="379" y="90.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="398" y="90.0" width="15" height="90.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="398" y="85.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="417" y="85.0" width="15" height="95.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="417" y="80.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<text x="424" y="195" text-anchor="middle" font-size="11.5" class="dim">20</text>
+<rect x="436" y="80.0" width="15" height="100.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="436" y="75.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="455" y="75.0" width="15" height="105.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="455" y="70.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="474" y="70.0" width="15" height="110.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="474" y="65.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="493" y="65.0" width="15" height="115.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="493" y="60.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="512" y="60.0" width="15" height="120.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="512" y="55.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="531" y="55.0" width="15" height="125.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="531" y="50.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="550" y="50.0" width="15" height="130.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="550" y="45.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="569" y="45.0" width="15" height="135.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="569" y="40.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="588" y="40.0" width="15" height="140.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="588" y="35.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<rect x="607" y="35.0" width="15" height="145.0" style="fill:var(--accent);opacity:.3"/>
+<rect x="607" y="30.0" width="15" height="5.0" style="fill:var(--num);opacity:.6"/>
+<text x="614" y="195" text-anchor="middle" font-size="11.5" class="dim">30</text>
+<text x="340" y="214" text-anchor="middle" font-size="12" class="dim">bước của agent</text>
+<text x="70" y="40" font-size="13" font-weight="700">Cả lượt chạy: ~1,4 triệu token input</text>
+<text x="70" y="57" font-size="12.5" class="dim">(cộng tất cả các cột lại)</text>
+<rect x="70" y="74" width="12" height="12" rx="2" style="fill:var(--accent);opacity:.35"/>
+<text x="88" y="84" font-size="12.5" class="dim">đã gửi trước đó: đọc được từ cache</text>
+<rect x="70" y="92" width="12" height="12" rx="2" style="fill:var(--num);opacity:.45"/>
+<text x="88" y="102" font-size="12.5" class="dim">mới ở bước này (3K)</text>
+</svg>
+<figcaption><b>Hình 5.</b> Mỗi bước gửi lại toàn bộ context. Bước cuối chỉ có 90K token, nhưng cả lượt chạy phải trả cho khoảng 1,4 triệu token, phần lớn là đọc lại thứ đã gửi. Agent chạy càng dài thì cache càng lời<span class="src">[1]</span>.</figcaption></figure>
+
+<h3 id="p4-chet">Năm thứ giết cache giữa session</h3>
+<div class="cards">
+<div class="cardx"><div class="t">1</div><div class="h">Đổi model giữa chừng</div><div class="b">Đang chạy Opus ở 100K token mà chuyển sang Haiku cho "rẻ" thì có khi còn đắt hơn, vì model mới phải ghi cache lại từ đầu. Muốn dùng model khác thì tách ra subagent.</div></div>
+<div class="cardx"><div class="t">2</div><div class="h">Thêm hoặc bớt tool</div><div class="b">Danh sách tool nằm ngay đầu prompt. User vừa connect thêm một tool là toàn bộ prefix phía sau trượt.</div></div>
+<div class="cardx"><div class="t">3</div><div class="h">Sửa system prompt để cập nhật trạng thái</div><div class="b">Nhét giờ hiện tại vào system prompt thì mỗi request là một prefix mới. Thông tin mới nên đi vào message tiếp theo.</div></div>
+<div class="cardx"><div class="t">4</div><div class="h">TTL và con người</div><div class="b">Agent chờ user bấm approve 6 phút, cache 5 phút đã hết hạn.</div></div>
+<div class="cardx"><div class="t">5</div><div class="h">Fan-out song song</div><div class="b">Bắn 5 subagent cùng lúc với cùng prefix: cả 5 đều trượt, vì chưa ai kịp ghi cache. Gọi một cái trước để "làm ấm" cache rồi mới fan-out.</div></div>
+</div>
+<p>Senior còn nhắc tới <strong>latency</strong>: trúng cache thì token đầu tiên ra nhanh hơn hẳn. Với agent chat, user cảm nhận điều này còn rõ hơn tiền<span class="src">[1]</span>.</p>
+
+<div class="check">
+<div class="check-h">✎ Tự kiểm tra: Phần 4</div>
+<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
+<ol>
+<li>Kể ít nhất 3 thứ làm cache chết giữa một session của agent, và cách tránh từng cái. <span class='muted small'>(câu hỏi thêm, từ mục Tự chấm điểm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Nghĩ theo từng phần của request (model, tools, system, lịch sử) và theo thời gian (TTL, chạy song song).</div></details>
+<details><summary>đáp án</summary><div>Đổi model (tách sang subagent); thêm/bớt tool (giữ danh sách cố định, chặn thay vì bỏ); sửa system prompt theo trạng thái (đưa vào tin nhắn sau); chờ người quá TTL (chọn TTL dài hơn nếu đáng); fan-out cùng lúc (gọi một cái trước để làm ấm).</div></details>
+</li>
+<li>Agent 30 bước, mỗi bước thêm 3K token. Vì sao nói "chạy càng dài cache càng lời"? <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>So phần mới ở mỗi bước với phần đã gửi trước đó, khi số bước tăng.</div></details>
+<details><summary>đáp án</summary><div>Ở bước n, phần mới luôn là 3K, còn phần gửi lại là 3K·(n−1), tăng dần. Tỉ lệ đọc được từ cache tăng theo số bước: tổng 1,4 triệu token mà chỉ 90K là mới. Một call đơn lẻ thì không có phần gửi lại, chỉ có phí ghi.</div></details>
+</li>
+</ol>
+</div>
+
+<p class="part">Phần 5</p>
+<h2 id="p5">Staff: cập nhật giá mới, biến câu nói thành metric</h2>
+<p class="sublede">Con số 90% đã cũ vì giá đọc cache giảm xuống 0.05×; nhưng câu trả lời tốt nhất là không quote con số nào, mà đo.</p>
+<p>Theo bài gốc, mấy tháng gần đây các provider giảm giá đọc cache từ 0.1× xuống <strong>0.05×</strong> giá input: Anthropic làm với Opus 5.5 rồi Sonnet 5.5, Gemini 4 chuyển sang 0.05× từ tháng 1/2027. Tính lại bước agent ở trên: 45K × 0.05 = 2.25K, tổng còn 13.5K, tiết kiệm khoảng <strong>75%</strong>. Anthropic nói Sonnet 5.5 chạy agentic work rẻ hơn khoảng 20% chỉ nhờ thay đổi này; dữ liệu của Artificial Analysis trên Terminal-Bench thấy rẻ hơn khoảng 31%. Quy tắc nhẩm: hoá đơn giảm đúng một nửa phần tiền đọc cache cũ<span class="src">[1]</span>.</p>
+<p class="small muted">Đối chiếu (thêm, không có trong bài gốc): bảng giá Anthropic tháng 12/2026 khớp với điều này. Opus 5.5 có input $4, đọc cache $0.20 mỗi triệu token; Sonnet 5.5 có input $2, đọc cache $0.10, đều là 0.05×. Phần về Gemini 4 chỉ là trích theo bài gốc, chưa kiểm.</p>
+<div class="note"><p><strong>Metric thay cho câu nói:</strong> <code>effective cost ratio = chi phí thực tế ÷ chi phí nếu không có cache</code>, đo theo từng flow, có alert khi nó tăng. Cache hỏng thì không có lỗi nào bắn ra, hoá đơn chỉ âm thầm tăng. Việc thật sự cần làm là thiết kế agent để prefix luôn ổn định ngay từ đầu<span class="src">[1]</span>.</p></div>
+
+<div class="check">
+<div class="check-h">✎ Tự kiểm tra: Phần 5</div>
+<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
+<ol>
+<li>Level ∞ của bài gốc: vì sao các provider đồng loạt giảm giá đọc cache (90% → 95%), trong khi giữ hoặc tăng phí ghi? <span class='muted small'>(câu hỏi của bài gốc; bài không có đáp án)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Bài gốc gợi ý: nghĩ xem một lần trúng cache giúp <em>phía provider</em> tiết kiệm được gì, và họ muốn bạn viết prompt như thế nào.</div></details>
+<details><summary>đáp án</summary><div><em>Một hướng trả lời, của Claude, bài gốc không đưa đáp án:</em> một lần trúng cache giúp provider bỏ được prefill, tức phần tốn GPU nhất, nên phục vụ được nhiều request hơn trên cùng phần cứng. Giảm giá đọc là thưởng cho thói quen họ muốn: prefix ổn định, đọc lại nhiều lần. Phí ghi thì trả cho bộ nhớ giữ KV, và làm nản kiểu prefix đổi liên tục, ghi xong không ai đọc lại.</div></details>
+</li>
+<li>Vì sao "hoá đơn giảm đúng một nửa phần tiền đọc cache cũ" khi giá đọc đi từ 0.1× xuống 0.05×? <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Những khoản nào trong hoá đơn phụ thuộc vào giá đọc cache?</div></details>
+<details><summary>đáp án</summary><div>Chỉ khoản đọc cache phụ thuộc giá đọc; ghi và output giữ nguyên. Giá đọc giảm một nửa nên khoản đó giảm một nửa. Ví dụ: 4.5K → 2.25K, tổng 15.75K → 13.5K.</div></details>
+</li>
+</ol>
+</div>
+
+<p class="part">Phần 6</p>
+<h2 id="p6">Một ví dụ: thật ra tiết kiệm được bao nhiêu?</h2>
+<p class="sublede">Kể cả trúng cache 100%, hoá đơn cũng chỉ giảm khoảng 86%, vì output không bao giờ được cache.</p>
+<p>Giả định của bài gốc: token input nào không đọc từ cache thì được ghi với giá 1.25×; cứ 100 token input thì agent viết ra 2 token output, giá gấp 5 lần input. Cho tỉ lệ trúng cache chạy từ 50% tới 100%<span class="src">[1]</span>:</p>
+<figure><svg viewBox="0 0 640 280" role="img" aria-label="Phần trăm hoá đơn tiết kiệm theo tỉ lệ trúng cache">
+<line x1="56" y1="220.0" x2="616" y2="220.0" style="stroke:var(--rule)"/>
+<text x="50" y="224.0" text-anchor="end" font-size="11.5" class="dim">0%</text>
+<line x1="56" y1="182.0" x2="616" y2="182.0" style="stroke:var(--rule)"/>
+<text x="50" y="186.0" text-anchor="end" font-size="11.5" class="dim">20%</text>
+<line x1="56" y1="144.0" x2="616" y2="144.0" style="stroke:var(--rule)"/>
+<text x="50" y="148.0" text-anchor="end" font-size="11.5" class="dim">40%</text>
+<line x1="56" y1="106.0" x2="616" y2="106.0" style="stroke:var(--rule)"/>
+<text x="50" y="110.0" text-anchor="end" font-size="11.5" class="dim">60%</text>
+<line x1="56" y1="68.0" x2="616" y2="68.0" style="stroke:var(--rule)"/>
+<text x="50" y="72.0" text-anchor="end" font-size="11.5" class="dim">80%</text>
+<line x1="56" y1="30.0" x2="616" y2="30.0" style="stroke:var(--rule)"/>
+<text x="50" y="34.0" text-anchor="end" font-size="11.5" class="dim">100%</text>
+<text x="56.0" y="236" text-anchor="middle" font-size="11.5" class="dim">50%</text>
+<text x="168.0" y="236" text-anchor="middle" font-size="11.5" class="dim">60%</text>
+<text x="280.0" y="236" text-anchor="middle" font-size="11.5" class="dim">70%</text>
+<text x="392.0" y="236" text-anchor="middle" font-size="11.5" class="dim">80%</text>
+<text x="504.0" y="236" text-anchor="middle" font-size="11.5" class="dim">90%</text>
+<text x="616.0" y="236" text-anchor="middle" font-size="11.5" class="dim">100%</text>
+<text x="336.0" y="254" text-anchor="middle" font-size="12" class="dim">tỉ lệ trúng cache (phần token input đọc từ cache)</text>
+<line x1="56" y1="49.0" x2="616" y2="49.0" style="stroke:var(--c-evals);stroke-dasharray:5 4;stroke-width:1.4"/>
+<text x="62" y="43.0" font-size="12" style="fill:var(--c-evals)">"tiết kiệm 90%"</text>
+<polyline points="56.0,163.9 67.2,161.9 78.4,159.9 89.6,157.9 100.8,155.9 112.0,153.9 123.2,151.9 134.4,150.0 145.6,148.0 156.8,146.0 168.0,144.0 179.2,142.0 190.4,140.0 201.6,138.0 212.8,136.1 224.0,134.1 235.2,132.1 246.4,130.1 257.6,128.1 268.8,126.1 280.0,124.1 291.2,122.2 302.4,120.2 313.6,118.2 324.8,116.2 336.0,114.2 347.2,112.2 358.4,110.2 369.6,108.2 380.8,106.3 392.0,104.3 403.2,102.3 414.4,100.3 425.6,98.3 436.8,96.3 448.0,94.3 459.2,92.4 470.4,90.4 481.6,88.4 492.8,86.4 504.0,84.4 515.2,82.4 526.4,80.4 537.6,78.4 548.8,76.5 560.0,74.5 571.2,72.5 582.4,70.5 593.6,68.5 604.8,66.5 616.0,64.5" style="fill:none;stroke:var(--faint);stroke-width:2;stroke-dasharray:3 3"/>
+<polyline points="56.0,159.5 67.2,157.5 78.4,155.4 89.6,153.3 100.8,151.3 112.0,149.2 123.2,147.1 134.4,145.0 145.6,143.0 156.8,140.9 168.0,138.8 179.2,136.7 190.4,134.7 201.6,132.6 212.8,130.5 224.0,128.5 235.2,126.4 246.4,124.3 257.6,122.2 268.8,120.2 280.0,118.1 291.2,116.0 302.4,113.9 313.6,111.9 324.8,109.8 336.0,107.7 347.2,105.7 358.4,103.6 369.6,101.5 380.8,99.4 392.0,97.4 403.2,95.3 414.4,93.2 425.6,91.1 436.8,89.1 448.0,87.0 459.2,84.9 470.4,82.9 481.6,80.8 492.8,78.7 504.0,76.6 515.2,74.6 526.4,72.5 537.6,70.4 548.8,68.3 560.0,66.3 571.2,64.2 582.4,62.1 593.6,60.1 604.8,58.0 616.0,55.9" style="fill:none;stroke:var(--accent);stroke-width:2.4"/>
+<circle cx="168.0" cy="138.8" r="3.2" class="acc-t"/>
+<text x="164.0" y="130.8" text-anchor="end" font-size="11.5" class="acc-t">43%</text>
+<circle cx="280.0" cy="118.1" r="3.2" class="acc-t"/>
+<text x="276.0" y="110.1" text-anchor="end" font-size="11.5" class="acc-t">54%</text>
+<circle cx="448.0" cy="87.0" r="3.2" class="acc-t"/>
+<text x="444.0" y="79.0" text-anchor="end" font-size="11.5" class="acc-t">70%</text>
+<circle cx="560.0" cy="66.3" r="3.2" class="acc-t"/>
+<text x="556.0" y="58.3" text-anchor="end" font-size="11.5" class="acc-t">81%</text>
+<circle cx="604.8" cy="58.0" r="3.2" class="acc-t"/>
+<text x="600.8" y="50.0" text-anchor="end" font-size="11.5" class="acc-t">85%</text>
+<line x1="386" y1="159.2" x2="412" y2="159.2" style="stroke:var(--accent);stroke-width:2.4"/>
+<text x="418" y="163.2" font-size="12">đọc cache 0.05× (bây giờ)</text>
+<line x1="386" y1="178.2" x2="412" y2="178.2" style="stroke:var(--faint);stroke-width:2;stroke-dasharray:3 3"/>
+<text x="418" y="182.2" font-size="12">đọc cache 0.1× (trước)</text>
+</svg>
+<figcaption><b>Hình 6.</b> Phần trăm hoá đơn tiết kiệm được so với không cache. Giả định: token không đọc từ cache thì được ghi với giá 1.25×; cứ 100 token input có 2 token output, giá 5×. Đường cong không bao giờ chạm vạch 90%<span class="src">[1]</span>.</figcaption></figure>
+<table>
+<thead><tr><th>Tỉ lệ trúng</th><th>Input tiết kiệm</th><th>Hoá đơn tiết kiệm</th><th>Rẻ hơn nhờ 0.1× → 0.05×</th></tr></thead>
+<tbody>
+<tr><td>50%</td><td>~35%</td><td>~32%</td><td>~3%</td></tr>
+<tr><td>70%</td><td>~59%</td><td>~54%</td><td>~6%</td></tr>
+<tr class="hl"><td>85%</td><td>~77%</td><td>~70%</td><td>~11%</td></tr>
+<tr><td>95%</td><td>~89%</td><td>~81%</td><td>~18%</td></tr>
+<tr><td>99%</td><td>~94%</td><td>~85%</td><td>~23%</td></tr>
+<tr><td>100% (lý thuyết)</td><td>95%</td><td>~86%</td><td>~25%</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Không bao giờ chạm 90%.</strong> Output không bao giờ được cache. Agent viết càng ít thì càng gần con số trên bảng giá.</li>
+<li><strong>Sau khi có cache, tiền ghi là khoản lớn nhất.</strong> Ở 85%: ghi chiếm hơn một nửa phần hoá đơn còn lại (57%), output khoảng 30%, đọc chỉ khoảng 13%. Muốn tối ưu tiếp thì phải giảm lượng nội dung mới mỗi bước thêm vào.</li>
+<li><strong>Giảm giá đọc có lợi nhất khi tỉ lệ trúng cao:</strong> rẻ hơn khoảng 11% ở 85%, khoảng 23% ở 99%.</li>
+</ul>
+<div class="note plain" id="calc">
+<p><strong>Tự kéo thử</strong> <span class="muted small">(phần thêm, không có trong bài gốc; dùng đúng công thức của bảng trên)</span>. Trước khi kéo, đoán xem: nếu output tăng lên 10 token trên mỗi 100 token input, đường cong ở Hình 6 dịch lên hay xuống?</p>
+<p class="small">Tỉ lệ trúng cache: <input type="range" id="c-h" min="0" max="100" value="85"> <b id="c-hv"></b><br>
+Giá đọc cache: <select id="c-r"><option value="0.05">0.05× (bây giờ)</option><option value="0.1">0.1× (trước)</option></select>
+&nbsp; Giá ghi cache: <select id="c-w"><option value="1.25">1.25× (TTL 5 phút)</option><option value="2">2× (TTL 1 giờ)</option><option value="1">1× (không tính phí ghi)</option></select><br>
+Token output trên 100 token input: <input type="range" id="c-o" min="0" max="20" value="2"> <b id="c-ov"></b> (giá output 5×)</p>
+<p class="small" id="c-out" style="margin-bottom:0"></p>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function pct(x){return (x*100).toFixed(0)+'%'}
+  function upd(){
+    var h=$('c-h').value/100,r=+$('c-r').value,w=+$('c-w').value,o=$('c-o').value/100*5;
+    var read=h*r,write=(1-h)*w,inSaved=1-(read+write),cost=read+write+o,base=1+o;
+    $('c-hv').textContent=pct(h);$('c-ov').textContent=$('c-o').value;
+    $('c-out').innerHTML='Input tiết kiệm: <b>'+pct(inSaved)+'</b> · Hoá đơn tiết kiệm: <b>'+pct(1-cost/base)+'</b><br>Phần hoá đơn còn lại gồm: ghi cache '+pct(write/cost)+', output '+pct(o/cost)+', đọc cache '+pct(read/cost)+'.';
+  }
+  ['c-h','c-r','c-w','c-o'].forEach(function(i){$(i).addEventListener('input',upd)});upd();
+})();
+</script>
+
+<div class="check">
+<div class="check-h">✎ Tự kiểm tra: Phần 6</div>
+<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
+<ol>
+<li>Ở tỉ lệ trúng 85%, muốn giảm hoá đơn tiếp thì nên nhắm vào khoản nào, và vì sao không phải giá đọc? <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Mở công cụ kéo thử ở trên, để 85%, xem cơ cấu phần hoá đơn còn lại.</div></details>
+<details><summary>đáp án</summary><div>Nhắm vào <strong>lượng nội dung mới</strong> mỗi bước (phần bị ghi 1.25×, chiếm ~57%) và output (~30%). Đọc cache chỉ ~13%, có giảm giá nữa cũng không được bao nhiêu. Cụ thể: kết quả tool gọn hơn, không nhét cả trang vào lịch sử (đúng chỗ "disk" của bài Four places).</div></details>
+</li>
+</ol>
+</div>
+
+<p class="part">Phần 7</p>
+<h2 id="p7">Mấy bài học xương máu của CloudThinker</h2>
+<p class="sublede">Ba sự cố thật: cache hỏng không báo lỗi, chỉ có hoá đơn tăng.</p>
+<details class="layer" open>
+<summary><span class="n" style="background:var(--c-evals)">1</span><span class="name">Message "ma"</span><span class="q">Điểm đánh dấu cache di chuyển giữa các bước</span><span class="chev">›</span></summary>
+<div class="body"><p>Code cache từng chèn một message giả làm điểm đánh dấu cache, và dời nó qua lại giữa các bước. Khi bật thinking, bước 2 vô tình sửa nội dung mà provider đã ký: API trả lỗi 400, và cache đọc được đúng 0 token. Cách sửa: đặt điểm đánh dấu lên block cuối của một message <em>đã có sẵn</em> trong lịch sử, không tạo message mới. Sau khi sửa, mỗi bước đọc lại hơn 13K token từ cache<span class="src">[1]</span>.</p></div>
+</details>
+<details class="layer">
+<summary><span class="n" style="background:var(--c-evals)">2</span><span class="name">Vách đá 5 phút</span><span class="q">User đi pha cà phê, cache hết hạn</span><span class="chev">›</span></summary>
+<div class="body"><p>Cache sống 5 phút. User đọc kết quả, suy nghĩ, đi pha cà phê rồi quay lại hỏi tiếp: request đó phải ghi lại khoảng 57K token với giá 1.25×. Đúng lúc tưởng "tiết kiệm 90%" thì lại trả nhiều hơn không cache<span class="src">[1]</span>.</p></div>
+</details>
+<details class="layer">
+<summary><span class="n" style="background:var(--c-evals)">3</span><span class="name">Classifier không bao giờ trúng</span><span class="q">2.5K token, gọi hàng nghìn lần mỗi ngày, cache_read luôn bằng 0</span><span class="chev">›</span></summary>
+<div class="body"><p>Không lỗi, không cảnh báo, chỉ tốn tiền âm thầm. Bài gốc để lại câu hỏi cho bạn, ở phần tự kiểm tra dưới đây<span class="src">[1]</span>.</p></div>
+</details>
+
+<div class="check">
+<div class="check-h">✎ Tự kiểm tra: Phần 7</div>
+<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
+<ol>
+<li>Câu hỏi của bài gốc: một prompt classifier ~2.5K token, gọi hàng nghìn lần mỗi ngày, <code>cache_read</code> luôn bằng 0. Kể ra 3 lý do có thể gây ra chuyện này.
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Bài gốc gợi ý ba hướng: độ dài tối thiểu để cache, chỗ đặt điểm đánh dấu, và thứ gì đó thay đổi ở đầu prompt.</div></details>
+<details><summary>đáp án</summary><div><em>Một hướng trả lời, của Claude:</em> (1) <strong>Dưới ngưỡng tối thiểu</strong>: 2.5K token chưa đủ ngưỡng cache của model đó, ví dụ model cũ cần 4.096 token. (2) <strong>Điểm đánh dấu đặt sai</strong>: với cache tường minh (như <code>cache_control</code> của Anthropic), đặt breakpoint sau phần thay đổi theo từng input, hoặc không đặt, thì không có prefix nào được lưu. (3) <strong>Đầu prompt thay đổi</strong>: ngày giờ, request id, tên user, hay chính văn bản cần phân loại nằm <em>trước</em> phần hướng dẫn cố định, nên mỗi request là một prefix mới. (Thêm: nhiều phiên bản prompt chạy xen kẽ, hoặc gọi thưa hơn TTL.)</div></details>
+</li>
+</ol>
+</div>
+
+<p class="part">Phần 8</p>
+<h2 id="p8">Đối chiếu với lab của bạn</h2>
+<p class="sublede">Phần thêm, không có trong bài gốc: những gì bạn đã tự đo ở Lab 2 và Lab 3, trên <code>gemini-3.5-flash-lite</code>, ứng với từng ý của bài.</p>
+<table>
+<thead><tr><th>Ý trong bài</th><th>Bạn đã đo được</th></tr></thead>
+<tbody>
+<tr><td>Cache theo block, phần đuôi không tính</td><td>Gửi cùng một request 8,663 token nhiều lần: <code>cached</code> luôn dừng ở ~6,616 (76%), không bao giờ gần 100% (Lab 3, cache_probe).</td></tr>
+<tr><td>Dấu thời gian trong system phá cache</td><td>Ở đầu system: 0/5 lần trúng. Ở <em>cuối</em> system cũng 0/5. Ở tin user duy nhất 0/5. Chỉ khi đặt sau một tin nhắn đầu cố định mới trúng 3/3. "Đưa vào message tiếp theo" là đúng, nhưng trên Gemini phải là tin <em>sau</em> một tin đầu không đổi.</td></tr>
+<tr><td>Độ dài tối thiểu (lý do 1 của classifier)</td><td>Prefix 699 token: 0/3 lần trúng (Lab 3, bước 2c).</td></tr>
+<tr><td>Thêm/bớt tool làm trượt cache</td><td>Lab 2 giữ danh sách tool cố định và <em>chặn</em> search trong <code>run_tool</code> thay vì bỏ tool; prefix giữ nguyên 100% giữa các lượt.</td></tr>
+<tr><td>Agent chạy dài thì cache càng lời; tối ưu tiếp phải giảm nội dung mới</td><td>Lab 1 gửi tổng ~291K token input mỗi run vì cả 9 trang nằm lại trong lịch sử. Lab 2 đưa trang ra đĩa (grep/read_file) nên còn ~54K, và phần không cache còn ~27K (−91%). Đó chính là "giảm lượng nội dung mới mỗi bước", việc bảng ở Phần 6 nói là đáng làm nhất.</td></tr>
+<tr><td>Phí ghi cache</td><td>Endpoint OpenAI-compatible của Gemini không trả trường ghi cache, cũng không trả chi phí, nên các lab chưa kiểm được phần "ghi 1.25×". Khi tính tiền thật, xem bảng giá của đúng model đó.</td></tr>
+</tbody>
+</table>
+
+<div class="check">
+<div class="check-h">✎ Tự kiểm tra: Phần 8</div>
+<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
+<ol>
+<li>Ở Lab 3, <code>ts_user</code> có system giống hệt <code>same</code> từng byte mà vẫn trượt 5/5. Theo bạn, điều đó có mâu thuẫn với mô tả "băm từng block cùng toàn bộ phần đứng trước" của bài không? <span class='muted small'>(câu hỏi thêm)</span>
+<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+<details><summary>gợi ý</summary><div>Mô tả của bài nói gì về <em>block nào</em> được lưu và tra? Nó có hứa rằng system đứng riêng là một điểm tra không?</div></details>
+<details><summary>đáp án</summary><div>Không nhất thiết mâu thuẫn. Bài chỉ nói KV được lưu theo block có băm cả phần trước, không nói provider lưu điểm tra ở đâu. Số đo cho thấy Gemini không coi "hết system" là một điểm tra: phải khớp thêm phần đầu chuỗi tin nhắn. Đây vẫn là giả thuyết từ 29 request, chưa có tài liệu xác nhận.</div></details>
+</li>
+</ol>
+</div>
+
+<h2 id="tu-cham">Tự chấm điểm</h2>
+<p>Danh sách của bài gốc. Tick được 6/8 trở lên thì, theo lời bài, "bọn mình đang tuyển nha"<span class="src">[1]</span>.</p>
+<ul style="list-style:none;margin-left:0">
+<li><label><input type="checkbox"> Phân biệt được prompt caching với response caching</label></li>
+<li><label><input type="checkbox"> Giải thích được KV cache, prefill và decode</label></li>
+<li><label><input type="checkbox"> Biết vì sao prefix phải khớp từng byte</label></li>
+<li><label><input type="checkbox"> Biết ghi cache đắt hơn, và output không được giảm</label></li>
+<li><label><input type="checkbox"> Tự tính được mức tiết kiệm thật cho một bước agent</label></li>
+<li><label><input type="checkbox"> Kể được ít nhất 3 thứ làm cache chết giữa session</label></li>
+<li><label><input type="checkbox"> Biết giá đọc cache vừa giảm từ 0.1× xuống 0.05×</label></li>
+<li><label><input type="checkbox"> Biết vì sao provider làm vậy</label></li>
+</ul>
+
+<h2 id="on-tap">Ôn tập: flashcard</h2>
+<p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+<div class="fbar">
+<button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
+<button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>
+</div>
+<div class="flash-wrap" id="flashWrap"></div>
+
+<h2 id="nguon">Nguồn</h2>
+<ol>
+<li>CloudThinker Engineering, <em>Prompt caching tiết kiệm 90%. Bạn có đồng ý không?</em> (Interview questions, entry 1 of 2), 12/12/2026. <a class="ext" href="https://engineering.cloudthinker.io/journeys/interview-questions/01/" target="_blank" rel="noopener">engineering.cloudthinker.io/journeys/interview-questions/01/</a>. Các nguồn về thay đổi giá mà bài dẫn (Anthropic về Sonnet 5.5, Artificial Analysis về Opus 5.5, bảng giá caching của Gemini 4) không được trích link ở đây.</li>
+<li>Số đo của chính bạn: <a href="../../src/lab3_experiments/RESULT.md">context/src/lab3_experiments/RESULT.md</a> và <a href="../../src/lab2_good_agent/RESULT.md">context/src/lab2_good_agent/RESULT.md</a>; trang ghi lại phần lab: <a href="../lab/index.html">context/noi-dung/lab/</a>.</li>
+</ol>
+    </article>
+  </main>
+</div>
+
+<script>
+  const PAGE_ID = 'm1-doc-cache90';
+
+  // ---- Sáng / tối: mặc định theo hệ thống, bấm để đổi, nhớ lựa chọn (dùng chung cho mọi trang) ----
+  const root = document.documentElement, themeBtn = document.getElementById('btn-theme');
+  function isDark() {
+    return root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function syncIcon() { themeBtn.textContent = isDark() ? '☀' : '☾'; }
+  syncIcon();
+  themeBtn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    localStorage.setItem('m0-theme', root.dataset.theme);
+    syncIcon();
+  });
+
+  // ---- Mục lục: mở/đóng trên màn hình hẹp, đánh dấu mục đang đọc ----
+  const toc = document.getElementById('toc'), tocBtn = document.getElementById('btn-toc');
+  tocBtn.addEventListener('click', () => {
+    const open = toc.classList.toggle('open');
+    tocBtn.setAttribute('aria-expanded', open);
+  });
+  toc.addEventListener('click', e => { if (e.target.tagName === 'A') { toc.classList.remove('open'); tocBtn.setAttribute('aria-expanded', false); } });
+  const links = [...toc.querySelectorAll('a')];
+  const targets = links.map(a => document.querySelector(a.getAttribute('href')));
+  function onScroll() {
+    let idx = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 110) idx = i; });
+    links.forEach((a, i) => a.classList.toggle('active', i === idx));
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---- Lưu nháp câu trả lời tự kiểm tra (theo từng trang) ----
+  document.querySelectorAll('textarea.scratch').forEach((ta, i) => {
+    const key = PAGE_ID + '-scratch-' + i;
+    ta.value = localStorage.getItem(key) || '';
+    ta.addEventListener('input', () => localStorage.setItem(key, ta.value));
+  });
+
+  // ---- Flashcards ----
+  const CARDS = [
+    ["Prompt caching lưu cái gì?", "KV cache (Key/Value) của prefix prompt. Không lưu câu trả lời; model vẫn sinh câu trả lời mới."],
+    ["Response caching khác gì?", "Lưu câu trả lời và trả lại cho câu hỏi giống/gần giống. Một kỹ thuật khác hẳn."],
+    ["Prefill vs decode", "Prefill: đọc cả prompt một lượt, tính K/V, quyết định thời gian tới token đầu. Decode: sinh từng token, dùng KV cache."],
+    ["Vì sao phải khớp từng byte?", "Attention là causal: KV của mỗi token phụ thuộc mọi token trước. Đổi token đầu là KV phía sau sai hết."],
+    ["KV mỗi token của Llama 3 70B", "~320 KB (80 layer × 8 KV head × 128 × 2 × 2 byte). 100K token ≈ 32 GB."],
+    ["Giá ghi cache điển hình", "1.25× (TTL 5 phút), 2× (TTL 1 giờ). Output không được giảm, và đắt ~5× input."],
+    ["Bước agent 45K đọc + 5K mới + 1K output", "55K → 15.75K theo giá input: tiết kiệm ~71% (đọc 0.1×), ~75% (đọc 0.05×)."],
+    ["Điểm hoà vốn", "TTL 5 phút (ghi 1.25×): đọc lại 1 lần là lời. TTL 1 giờ (ghi 2×): cần đọc lại ≥ 2 lần."],
+    ["Trúng cache 100% thì hoá đơn giảm bao nhiêu?", "~86% (với 2 token output trên 100 input). Không bao giờ chạm 90% vì output không được cache."],
+    ["Ở 85% trúng, khoản nào lớn nhất?", "Ghi cache (~57%), rồi output (~30%), đọc chỉ ~13%. Tối ưu tiếp = giảm nội dung mới mỗi bước."],
+    ["Năm thứ giết cache giữa session", "Đổi model, thêm/bớt tool, sửa system prompt, quá TTL (chờ người), fan-out cùng lúc chưa làm ấm."],
+    ["Metric thay cho \"tiết kiệm 90%\"", "Effective cost ratio = chi phí thực ÷ chi phí nếu không cache, theo từng flow, có alert khi tăng."],
+    ["Giá đọc cache 12/2026", "0.05× input (Opus 5.5: $0.20 so với $4; Sonnet 5.5: $0.10 so với $2). Trước đây 0.1×."],
+    ["Classifier 2.5K token không bao giờ trúng: 3 lý do", "Dưới ngưỡng tối thiểu; điểm đánh dấu cache đặt sai; có thứ thay đổi ở đầu prompt."],
+    ["Lab 3 trên Gemini: đặt giá trị động ở đâu?", "Sau một tin nhắn đầu cố định. Cuối system hay tin user duy nhất đều trượt (0/5)."],
+  ];
+  const wrap = document.getElementById('flashWrap');
+  function renderCards(list) {
+    wrap.innerHTML = list.map(([q, a]) => `
+      <div class="flash" tabindex="0" role="button" aria-label="Flashcard: bấm để lật">
+        <div class="flash-inner">
+          <div class="flash-face flash-front">${q}</div>
+          <div class="flash-face flash-back">${a}</div>
+        </div>
+      </div>`).join('');
+  }
+  renderCards(CARDS);
+  wrap.addEventListener('click', e => { const c = e.target.closest('.flash'); if (c) c.classList.toggle('flipped'); });
+  wrap.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('flash')) { e.preventDefault(); e.target.classList.toggle('flipped'); } });
+  document.getElementById('shuffleBtn').addEventListener('click', () => {
+    const s = [...CARDS];
+    for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    renderCards(s);
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => wrap.querySelectorAll('.flash').forEach(c => c.classList.remove('flipped')));
+</script>
+</body>
+</html>
