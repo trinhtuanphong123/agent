@@ -28,7 +28,7 @@ Code dùng thư viện chuẩn của Python (không cần `pip install`) và g�
 | 1 | Chạy một "agent tồi" cố tình đặt sai cả bốn chỗ, rồi audit theo 7 bước | Claude dựng agent; **bạn** audit | **Đã có** agent (`lab1_bad_agent/`) |
 | 2 | Sửa agent tồi thành agent đúng bốn chỗ, rồi audit lại | **Bạn** | **Xong** (22/12/2026, xem `lab2_good_agent/RESULT.md`) |
 | 3 | Ba thí nghiệm "Prove it to yourself" | Claude dựng khung; **bạn** chạy và ghi kết quả | **Xong** (22/12/2026, xem `lab3_experiments/RESULT.md`) |
-| 4 | (Tuỳ chọn, để sau) Quá nhiều tool | Để dành cho Module 4 (harness) | Để sau |
+| 4 | Agent có 1.000 tool: nhét hết, tự search, gọi qua `call_tool`, Code Mode | Claude dựng khung; **bạn** chạy và ghi kết quả | **Xong** (23/12/2026, xem `lab4_tools/RESULT.md`) |
 
 **Vì sao chia như vậy:** dụng cụ đo và agent tồi chỉ là giàn giáo, không phải thứ cần học, nên Claude dựng sẵn. Phần phải tự tay làm là **audit và sửa** (Lab 1–2). Đó chính là kỹ năng của module này; nếu để Claude sửa hộ thì bạn chỉ đọc lại được lời giải.
 
@@ -133,10 +133,41 @@ Lưu ý khi làm:
 - **`needle.py`:** model mới có thể trả lời đúng cả hai lần. Bài học đã nói model mới làm phẳng đường cong chữ U nhưng chưa xoá được nó. Nếu vậy, tăng độ dài transcript, thêm vài fact gây nhiễu gần giống fact thật, hoặc thử một model nhỏ hơn. Ghi lại cả kết quả "không thấy hiệu ứng": đó cũng là dữ liệu.
 - **`cache_probe.py`:** prefix phải đủ dài thì mới được cache: **512 token** trên Opus 5.5, Sonnet 5.5 và Haiku 5.5; 1.024–4.096 trên model cũ hơn hoặc model nhà khác (OpenAI và Gemini Flash từ 1.024). Nếu ngắn hơn, `cached` luôn bằng 0 dù không có dấu thời gian. Đây chính là câu tự kiểm tra số 4 của Bài 1.
 
-### Lab 4 — Quá nhiều tool (để sau)
-
-Tạo khoảng 40 tool giả, đo `prompt_tokens` khi nạp hết định nghĩa so với khi chỉ nạp vài tool. Cơ chế tool search của bài (`defer_loading`) là tính năng của API Anthropic gọi trực tiếp, không có khi đi qua OpenRouter, nên ở đây chỉ đo được chi phí của việc nạp nhiều tool, rồi tự viết một tool `find_tool` đơn giản. Để lab này tới Module 4 (harness).
-
+### Lab 4 — Agent có 1.000 tool (`lab4_tools/`)
+
+Theo bài đọc thêm *AI agent của bạn có 1.000 tools. Giờ làm sao?* (CloudThinker). Mỗi level của bài là một thí nghiệm, cùng một sự cố thanh toán (payment lên bản mới 14:02, lỗi từ 14:07, rollback 14:12), trên một catalog giả 1.000 tool (`world.py`).
+
+| Thí nghiệm | Level của bài | Đo gì |
+|---|---|---|
+| `catalog_size.py tokens` / `choose` | 0: nhét hết vào | Token thật mỗi tool (chỉ tên / tên + mô tả / đủ schema); điểm chọn đúng tool khi có 10 → 500 tool |
+| `search_offline.py` | 1: app search bằng câu user | Hạng của tool đáp án khi query là câu user cuối hoặc cả đoạn chat (BM25, miễn phí) |
+| `tool_search.py` | 2–3: agent tự search, lấy schema, gọi qua `call_tool` | Tìm đúng không, args sai bao nhiêu, model thấy gì về catalog thì tốt nhất, `call_tool` vs thêm thẳng vào `tools[]` (cache) |
+| `code_mode.py` | 4 và ∞: Code Mode, canary | Số lượt model, token, và bẫy rollback / deploy hỏng / 403 khi gọi từng tool so với viết một script |
+
+Cách chạy (từ `context/src`; thêm `LLM_PROVIDER=mock` phía trước để chạy thử miễn phí):
+
+```
+python lab4_tools/world.py                         # xem catalog: số tool, số tên chứa "log", "deployment"
+python lab4_tools/catalog_size.py tokens
+python lab4_tools/catalog_size.py choose
+python lab4_tools/search_offline.py
+python lab4_tools/tool_search.py
+python lab4_tools/tool_search.py --desc names --expose dynamic
+python lab4_tools/code_mode.py
+python lab4_tools/code_mode.py --canary
+
+# chạy thêm sau khi có kết quả đầu (xem phần "Chạy thêm" trong RESULT.md)
+python lab4_tools/tool_search.py --scenarios S1,S5 --guide          # luật dừng trong system prompt
+python lab4_tools/tool_search.py --scenarios S5 --force-answer      # hết bước thì bắt trả lời
+python lab4_tools/code_mode.py --guide --trials 2                   # 403 = lookup failed, rỗng = none, đủ thì dừng
+```
+
+Kế hoạch, câu hỏi dự đoán Q1–Q14 và ngân sách token: `lab4_tools/PLAN.md`. Chỗ ghi kết quả: `lab4_tools/RESULT.md`.
+
+Lưu ý:
+- Tool search có sẵn của nhà cung cấp (như `defer_loading` của API Anthropic) không dùng được qua endpoint OpenAI-compatible của Gemini. Lab tự làm phần đó trong app: `tool_search` + `call_tool`, đúng cách đầu tiên trong ba cách bài kể ("app của bạn chạy phần search").
+- `code_mode.py` chạy code do model viết, trong một tiến trình riêng: giới hạn 30 giây, chỉ cho import vài module, bỏ `open`/`eval`/`exec`, SDK chỉ đọc dữ liệu giả. **Không phải sandbox thật.** Code được lưu ở `runs/<run>/exec_NN.py`.
+
 ## Ước tính chi phí
 
 Đo từ lần chạy thử bằng model giả: Lab 1 có khoảng 12 lượt, tổng khoảng **320K token input** (vì cả 9 trang cứ nằm lại trong lịch sử và bị gửi lại ở mọi lượt). Ước tính thô, chưa tính token output và suy nghĩ của model:
