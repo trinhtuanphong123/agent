@@ -71,7 +71,7 @@ Dự kiến, xem lại khi đọc tới từng module:
 | Module | Thêm gì vào hệ |
 |---|---|
 | Loop | Bộ lọc, vòng lặp có phanh, fallback |
-| Gate | Hành động nguy hiểm phải qua duyệt |
+| Gate | Lớp quyết định rẻ đứng trước loop: luật, rồi classifier, không chắc thì đẩy lên model |
 | Harness | Chạy dài, giữ trạng thái, tiếp tục sau khi đứt |
 | Evals | Bộ ca kiểm và cách chấm có hệ thống |
 | Production | Theo dõi khi chạy lâu, phát hiện chất lượng đi xuống |

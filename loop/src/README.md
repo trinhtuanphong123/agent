@@ -2,7 +2,7 @@
 
 Làm theo `huong-dan-lab.md` ở gốc repo. Bài gốc cho phần này là *Loop practice: filter, loop, fall back*.
 
-**Trạng thái:** xong bước 1 (`pha/`, kết quả ở `pha/RESULT.md`). Trang đọc: `noi-dung/lab/lab1.html`, đã link từ trang lý thuyết. **Việc kế tiếp:** bước 2, Xây, ở phiên mới: dựng dữ liệu và tool giả, rồi chạy bản đầu với các lỗ hổng 2–8 đã vá, checker (lỗ hổng 1) giữ nguyên.
+**Trạng thái:** xong bước 1 (`pha/`, trang `noi-dung/lab/lab1.html`) và bước 2 (`triage/`, trang `noi-dung/lab/lab2.html`). Số đo ở `RESULT.md` của từng thư mục. **Việc kế tiếp:** bước 3, Đo, ở phiên mới. 3a dùng lại 48 bài nộp của bản đầu trên lô chấm (23 sai, 25 đúng; file `runs/*-m2-ban1-G-tong.json`) và cách dựng lại bằng chứng trong `triage/cham_lai.py`. Lô chấm đã bị nhìn ở bước 2, nên không sửa checker thêm dựa trên nó.
 
 Bài toán là xử lý cảnh báo, mỗi cảnh báo đi qua tối đa ba lớp:
 
@@ -24,8 +24,8 @@ Bộ lọc và fallback là code thường. Chỉ loop gọi model.
 |---|---|---|---|---|
 | 1 | Mọi lối ra không phải "checker cho qua" đều về fallback, không ca nào tay không | Cơ chế | Bước 1 | Đúng có điều kiện: sai khi model hoặc dữ liệu gây exception |
 | 2 | Lặp lại y hệt thì thoát ở lượt 2 | Cơ chế | Bước 1 | Đúng có điều kiện: chỉ khi checker từ chối; sai mà đủ ô thì qua ngay lượt 1 |
-| 3 | Trần tiền chặn được thiệt hại | Cơ chế | Bước 1, 2 | Bước 1: chỉ khi cộng chi phí thật, và vẫn lố được một lượt. Chờ giá thật ở bước 2 |
-| 4 | Checker là phần model không lách qua được | Thiết kế | Bước 2 | |
+| 3 | Trần tiền chặn được thiệt hại | Cơ chế | Bước 1, 2 | Đúng có điều kiện: chỉ khi cộng chi phí thật, và vẫn lố được một lượt. Với model thật, ca đắt nhất $0.0085 dưới trần $0.01 nên trần chưa từng chạm; trần lượt tới trước |
+| 4 | Checker là phần model không lách qua được | Thiết kế | Bước 2 | Đúng có điều kiện: checker chỉ xem đủ ô cho qua 48/48, sai 23. Đòi chứng cứ theo loại kết luận: cho qua 23, sai 1, đổi lại 10 ca chuyển người thừa |
 | 5 | Model tự chấm không thay được checker ngoài | So sánh | Bước 3a | |
 | 6 | Lọc, loop ngắn, fallback rẻ hơn chạy agent cho mọi thứ mà vẫn không bỏ sót | So sánh | Bước 3b | |
 | 7 | Loop tốn khoảng 4 lần một lượt chat | So sánh | Bước 3b, chỉ để tham khảo | |
@@ -111,10 +111,12 @@ Hai chỗ phải bù trong module này:
 
 ## Chi phí
 
-Chưa đo. Trước khi chạy cả lô ở bước 2, chạy 3 cảnh báo để biết token thật mỗi cảnh báo, rồi nhân lên và ghi vào đây.
+Đo ở bước 2: một cảnh báo vào loop tốn khoảng 6.000–8.000 token, $0.002–0.003 quy đổi. Một lô 20 cảnh báo khoảng $0.04–0.05, chạy 3 lần mất chừng 80 giây (4 luồng, giữ dưới 200K token mỗi phút). Cả bước 2 khoảng $0.52.
 
 ## Để sau
 
+- **Fallback kèm những gì đã tìm được.** Hiện người trực chỉ nhận cảnh báo gốc, trong khi loop đã đọc xong bằng chứng. Nhiều ca chuyển thừa ở bước 2 đã có gần đủ câu trả lời.
+- **Thử checker trên dữ liệu do người khác viết.** Luật "nhắc chung một từ riêng" mới chỉ thử trên dữ liệu mình tự viết.
 - **Nuôi bộ lọc:** chẩn đoán nào loop đưa ra từ hai lần trở lên thì viết thành luật lọc, rồi thử trên một lô mới. Đáng làm nếu bước 3b cho thấy bộ lọc quyết định phần lớn chi phí.
 - Loop sửa code tới khi test qua, thuộc phần *loop handbook* của khoá.
 - So checker tự viết với skill `/agents-course:goal-test` và agent `loop-critic` của khoá. Hai thứ này gọi Claude, nên hỏi người học trước.

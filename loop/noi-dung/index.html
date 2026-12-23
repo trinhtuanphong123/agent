@@ -282,15 +282,18 @@
       <p>Nhưng model giờ giỏi vậy, bảo nó tự xem lại bài thì có sao đâu?</p>
       <p>Nghĩ thử xem ai đang chấm bài. Vẫn là model vừa làm sai. Nếu nó hiểu nhầm đề lúc làm, thì lúc xem lại nó vẫn mang theo đúng cách hiểu nhầm ấy, chỉ khác là giờ nó tự tin hơn. Huang và cộng sự<span class="src">[4]</span> đã thử chuyện này trên các model thời đó: khi không có phản hồi từ bên ngoài, model khó tự sửa được lập luận của mình, và có lúc sửa xong còn sai nhiều hơn.</p>
       <p>Nên thứ kéo loop về đích không phải là model nghĩ thêm một lần nữa. Đó là một tín hiệu mới từ bên ngoài, kiểu "test số 7 vẫn hỏng, đây là dòng lỗi". Cũng vì vậy mà loop chạy tốt nhất ở việc viết code: compiler và bộ test đã có sẵn, chấm nhanh, và không nể nang ai.</p>
+      <p>Nằm ngoài model thôi thì chưa đủ, còn phải xem checker kiểm cái gì. Trong <a href="lab/lab2.html">Lab 2</a>, một checker bằng code chỉ xem câu trả lời có điền đủ ô hay không đã cho qua cả 48 lượt chẩn đoán của Gemini 3.5 Flash-Lite, và 23 lượt trong đó sai.</p>
 
       <h3 id="p2-stop">Nếu mãi không xong?</h3>
       <p>Checker cho qua thì dừng, dễ rồi. Nhưng có những việc model không làm nổi, và checker sẽ không bao giờ gật đầu. Loop cần biết bỏ cuộc.</p>
       <p>Cách đơn giản nhất là đặt trần số lượt, chẳng hạn 20 lượt rồi thôi. Có điều, hãy tưởng tượng từ lượt 3 trở đi model cứ gửi lại y nguyên một bản sửa, và vẫn đúng test đó hỏng. Còn 17 lượt nữa mới chạm trần, và 17 lượt đó chỉ để đốt tiền. Kiểu hỏng này gọi là quay tại chỗ (spinning). Nó rất dễ bị bỏ qua, vì không có lỗi nào nổ ra cả, nhìn từ ngoài vẫn thấy agent đang "làm việc" chăm chỉ.</p>
       <p>Thế nên luật dừng, phần thứ ba, có ba lối ra: checker cho qua, hết lượt, hoặc <strong>hai lần thử liền nhau giống hệt nhau</strong>.</p>
+      <p>Lối ra thứ ba có một điều kiện dễ quên: nó chỉ có việc để làm khi checker đã từ chối. Trong <a href="lab/lab1.html#sai-y-het">Lab 1</a>, mình cho model giả lặp mãi một câu sai nhưng đúng định dạng, và checker dễ tính cho nó qua ngay lượt 1.</p>
 
       <h3 id="p2-budget">Chặn lượt rồi, sao còn chặn tiền?</h3>
       <p>Vì các lượt không tốn như nhau. Đa số lượt rẻ. Rồi có một lượt model gọi tool đọc file, và file đó hoá ra là một cục log khổng lồ. Riêng lượt đó có thể đắt hơn mười lượt bình thường cộng lại, trong khi bộ đếm chỉ nhích lên một.</p>
       <p>Trần số lượt chặn việc thử mãi. Trần tiền chặn thiệt hại khi một lượt bất ngờ phình to. Phần thứ tư, <strong>ngân sách</strong>, cần cả hai. Chỉ có trần lượt thì bạn biết loop sẽ dừng, nhưng không biết lúc dừng hoá đơn là bao nhiêu.</p>
+      <p>Trần tiền cũng phải cộng chi phí thật. <a href="lab/lab1.html#tien">Lab 1</a> thử với giá giả định: loop cộng một hằng số mỗi lượt thì tiêu tới $1.50 mà vẫn tưởng mình ở dưới trần $0.10.</p>
 
       <h3 id="p2-skeleton">Ghép lại thành một loop</h3>
       <p>Bốn phần đứng cạnh nhau thì trông như sau. Đi theo mũi tên từ trên xuống là một lượt, còn mỗi mũi tên sang phải là một lối ra.</p>
@@ -339,6 +342,7 @@
     if repeated(history, 2) or spent() &gt; BUDGET:
         break
 return fallback_workflow(goal)         # mọi lối ra còn lại đều về đây</code></pre>
+      <p>"Mọi lối ra" ở đây là mọi lối ra có người viết sẵn. Khi thử phá một khung cùng kiểu trong <a href="lab/lab1.html#exception">Lab 1</a>, mình thấy model ném lỗi mạng hay trả về rỗng thì chương trình chết luôn, không về fallback.</p>
       <details class="layer" style="margin-bottom:20px"><summary><span class="name">Xem code gốc của bài</span><span class="q">để so với bản trên</span><span class="chev">›</span></summary><div class="body">
 <pre><code>for turn in range(MAX_TURNS):
     action = model.next_step(goal, history)
