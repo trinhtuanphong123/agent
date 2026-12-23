@@ -29,9 +29,10 @@ Coi điều bài gốc nói là nhận định cần kiểm, không phải sự 
 
 ## Lab
 
-- Trừ việc chọn model (xem mục dưới), Claude tự quyết thiết kế, viết code, chạy và kết luận, kể cả các mục "cần bạn chốt" trong README. Ghi lựa chọn và lý do vào `PLAN.md`. Chỉ hỏi khi câu trả lời làm đổi hẳn mục tiêu của lab.
-- Người học tham gia khi muốn, không phải điều kiện để làm tiếp. Trước khi chạy, ghi dự đoán của Claude vào `RESULT.md`; nếu có chỗ đáng tự đoán hoặc tự thử, chỉ ra một chỗ kèm lệnh chạy.
-- Kết thúc lab bằng phần "Mang sang dự án khác": dấu hiệu nhận ra vấn đề, cách làm, cách đo xem có hiệu quả không, và khi nào không nên dùng.
+Trước khi lập kế hoạch hay làm lab, đọc `huong-dan-lab.md` ở gốc repo: chọn thực hành cái gì, bốn bước Phá, Xây, Đo, Mang đi, thế nào là đủ, và cách đo cho đáng tin.
+
+- Trừ việc chọn model (xem mục dưới), Claude tự quyết thiết kế, viết code, chạy và kết luận. Ghi lựa chọn và lý do vào `PLAN.md`. Chỉ hỏi khi câu trả lời làm đổi hẳn mục tiêu của lab.
+- Người học tham gia khi muốn, không phải điều kiện để làm tiếp.
 - `lab1_bad_agent/agent.py` cố tình sai để làm mốc so sánh, nên giữ nguyên.
 - Module sau import lại `context/src/llm.py` và `context/src/tools/`, không copy.
 
