@@ -88,4 +88,24 @@ Nếu bài của module không hợp với hệ này thì dùng ví dụ riêng,
 
 `RESULT.md` của mỗi lần chạy: câu hỏi → dự đoán → số đo → lệch ở đâu → vì sao, và đó là giả thuyết hay đã có số chứng minh.
 
-Mỗi bước một phiên. Bài viết cho trang `noi-dung/lab/` là một phiên riêng, làm sau khi các bước đã xong.
+`RESULT.md` là ghi chép để Claude và phiên sau tra lại. Người học đọc trang HTML, không phải đọc file này.
+
+Mỗi bước Phá, Xây, Đo là một phiên, và chỉ tính là xong khi có đủ:
+
+1. Code chạy được và `RESULT.md`.
+2. Trang `noi-dung/lab/lab<N>.html` kể lại bước đó theo `huong-dan-viet.md` mục 8, có link từ trang lý thuyết. Bước quá nhỏ, không đủ thành một câu chuyện, thì gộp vào trang của bước sau và nói rõ.
+3. Trạng thái và việc kế tiếp trong `src/README.md`.
+4. Lời báo trong chat, bằng lời thường: câu hỏi là gì, thấy gì, điều đó đổi cách làm thế nào, và chỗ nào còn chưa chắc. Kèm đường dẫn trang để đọc.
+
+Bước Mang đi chỉ thêm một mục vào `mang-di.md`, không cần trang riêng.
+
+## 8. Một module đi qua những phiên nào
+
+Các câu dưới đây để người học chép và dùng. Thay phần trong ngoặc.
+
+| Phiên | Câu để gõ |
+|---|---|
+| Lý thuyết | Viết trang lý thuyết cho module [tên] từ bài gốc dưới đây: [dán bài] |
+| Kế hoạch lab | Lập kế hoạch lab cho module [tên] từ bài thực hành dưới đây. Chưa code. Nói ngắn gọn sẽ kiểm ý nào và vì sao: [dán bài] |
+| Từng bước lab | Làm bước kế tiếp của module [tên] theo `src/README.md`, viết luôn trang để mình đọc |
+| Khép lại | Khép lại module [tên]: viết mục trong `mang-di.md`, rồi hỏi mình 5 câu để xem mình đã nắm chưa |

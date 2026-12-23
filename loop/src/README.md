@@ -2,7 +2,7 @@
 
 Làm theo `huong-dan-lab.md` ở gốc repo. Bài gốc cho phần này là *Loop practice: filter, loop, fall back*.
 
-**Trạng thái:** đã có kế hoạch, chưa có code. **Việc kế tiếp:** bước 1, Phá.
+**Trạng thái:** xong bước 1 (`pha/`, kết quả ở `pha/RESULT.md`). Trang đọc: `noi-dung/lab/lab1.html`, đã link từ trang lý thuyết. **Việc kế tiếp:** bước 2, Xây, ở phiên mới: dựng dữ liệu và tool giả, rồi chạy bản đầu với các lỗ hổng 2–8 đã vá, checker (lỗ hổng 1) giữ nguyên.
 
 Bài toán là xử lý cảnh báo, mỗi cảnh báo đi qua tối đa ba lớp:
 
@@ -22,9 +22,9 @@ Bộ lọc và fallback là code thường. Chỉ loop gọi model.
 
 | # | Ý trong bài | Loại | Kiểm ở | Kết luận |
 |---|---|---|---|---|
-| 1 | Mọi lối ra không phải "checker cho qua" đều về fallback, không ca nào tay không | Cơ chế | Bước 1 | |
-| 2 | Lặp lại y hệt thì thoát ở lượt 2 | Cơ chế | Bước 1 | |
-| 3 | Trần tiền chặn được thiệt hại | Cơ chế | Bước 1, 2 | |
+| 1 | Mọi lối ra không phải "checker cho qua" đều về fallback, không ca nào tay không | Cơ chế | Bước 1 | Đúng có điều kiện: sai khi model hoặc dữ liệu gây exception |
+| 2 | Lặp lại y hệt thì thoát ở lượt 2 | Cơ chế | Bước 1 | Đúng có điều kiện: chỉ khi checker từ chối; sai mà đủ ô thì qua ngay lượt 1 |
+| 3 | Trần tiền chặn được thiệt hại | Cơ chế | Bước 1, 2 | Bước 1: chỉ khi cộng chi phí thật, và vẫn lố được một lượt. Chờ giá thật ở bước 2 |
 | 4 | Checker là phần model không lách qua được | Thiết kế | Bước 2 | |
 | 5 | Model tự chấm không thay được checker ngoài | So sánh | Bước 3a | |
 | 6 | Lọc, loop ngắn, fallback rẻ hơn chạy agent cho mọi thứ mà vẫn không bỏ sót | So sánh | Bước 3b | |
@@ -48,7 +48,7 @@ Bộ lọc và fallback là code thường. Chỉ loop gọi model.
 
 **Mời bạn phá:** viết một cảnh báo thật sự nguy hiểm mà bộ lọc của bài vẫn đóng lại.
 
-**Xong khi:** có danh sách lỗ hổng, mỗi cái kèm một ca tái hiện. Các ca này thành test cho bước 2.
+**Xong khi:** có danh sách lỗ hổng, mỗi cái kèm một ca tái hiện. Các ca này thành test cho bước 2: import `CAC_CA` từ `pha/pha.py`, dùng `muon` của từng ca.
 
 ## Bước 2 — Xây hệ thật (`triage/`)
 
@@ -92,7 +92,7 @@ Checker của bài chỉ xem đã điền đủ ô chưa. Với model thật, c�
 
 ## Bước 4 — Mang đi
 
-Viết mục "Loop" trong `mang-di.md`, rồi viết bài lab cho `noi-dung/lab/` ở một phiên riêng.
+Viết mục "Loop" trong `mang-di.md`. Trang lab thì viết ngay khi xong từng bước: `lab1.html` cho Phá, `lab2.html` cho Xây, `lab3.html` cho Đo.
 
 ## Dùng lại từ Module 1
 

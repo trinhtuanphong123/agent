@@ -114,7 +114,7 @@ Flashcard 10–12 thẻ, dành cho điều cần nhớ nhanh. Mỗi thẻ một 
 
 ## 8. Viết bài lab
 
-Viết sau khi lab đã xong. Giọng văn như trên, nhưng mạch là câu chuyện theo thời gian:
+Viết ngay khi xong một bước lab (xem `huong-dan-lab.md` mục 7). Giọng văn như trên, nhưng mạch là câu chuyện theo thời gian:
 
 1. **Vấn đề và câu hỏi lớn.** Nó xuất hiện thế nào ngoài đời. Chưa đưa kết quả.
 2. **Chuẩn bị.** Bài toán, dữ liệu giả, cách đo. Người không xem code vẫn hình dung được.
