@@ -177,19 +177,19 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-    <a href="#van-de">Một checker chưa từng nói không</a>
-    <a href="#chuan-bi">Dựng một ca trực giả</a>
-    <a class="sub" href="#thu-lam">Bạn thử làm một ca</a>
-    <a href="#ban-dau">Model thật vào ca trực</a>
-    <a class="sub" href="#nam-ca">Năm ca sai giống nhau ở đâu?</a>
-    <a href="#sua">Sửa checker</a>
-    <a class="sub" href="#sua-1">Bắt nó dẫn bằng chứng thật?</a>
-    <a class="sub" href="#sua-2">Bằng chứng nào cho kết luận nào?</a>
-    <a class="sub" href="#sua-3">Có nên nói lý do từ chối?</a>
-    <a href="#lo-cham">Gặp những ca chưa từng thấy</a>
-    <a class="sub" href="#cai-gia">Cái giá của khó tính</a>
-    <a class="sub" href="#loi-minh">Một lỗi của chính mình</a>
-    <a href="#tra-loi">Được cho qua, bao nhiêu cái vẫn sai?</a>
+    <a href="#van-de">Vì sao cần thử checker với model thật?</a>
+    <a href="#chuan-bi">Đo số kết quả sai bằng cách nào?</a>
+    <a class="sub" href="#thu-lam">Bạn thử chẩn đoán một ca</a>
+    <a href="#ban-dau">Model thật làm được tới đâu?</a>
+    <a class="sub" href="#nam-ca">Năm ca sai giống nhau ở điểm nào?</a>
+    <a href="#sua">Ba lần sửa checker</a>
+    <a class="sub" href="#sua-1">Đòi mã bằng chứng có thật</a>
+    <a class="sub" href="#sua-2">Đòi bằng chứng theo loại kết luận</a>
+    <a class="sub" href="#sua-3">Nói lý do từ chối</a>
+    <a href="#lo-cham">Kết quả trên những ca chưa từng thấy</a>
+    <a class="sub" href="#cai-gia">Checker chặt tốn thêm những gì?</a>
+    <a class="sub" href="#loi-minh">Một lỗi trong code của mình</a>
+    <a href="#tra-loi">Bao nhiêu kết quả được cho qua vẫn sai?</a>
     <a href="#mang-di">Mang sang dự án khác</a>
     <a href="#tom-lai">Tóm lại</a>
     <a href="#tu-kiem">Tự kiểm tra</a>
@@ -202,13 +202,13 @@
       <p class="kick">Module 2 · Loop · Lab 2</p>
       <h1>Lab 2: checker cho qua rồi, vậy đã đúng chưa?</h1>
 
-      <h2 id="van-de">Một checker chưa từng nói không</h2>
-      <p>Ở <a href="lab1.html">Lab 1</a>, mình cho một model giả trả lời bậy và thấy checker của bài<span class="src">[1]</span> vẫn gật đầu, miễn là hai ô "nguyên nhân" và "bước tiếp theo" có chữ. Nhưng đó là model giả, mình bảo nó nói bậy thì nó nói bậy. Biết đâu model thật trả lời tử tế, và checker dễ tính một chút cũng chẳng hại ai.</p>
-      <p>Chuyện này đáng lo ở chỗ nó không tự lộ ra. Một chẩn đoán được cho qua thì hệ thống ghi là xong, không ai được gọi dậy, cũng không ai mở lại xem. Sai ở đây là sai trong im lặng. Vậy nên lab này đưa model thật vào và hỏi đúng một câu: <strong>trong những kết quả được checker cho qua, bao nhiêu cái vẫn sai?</strong></p>
+      <h2 id="van-de">Vì sao cần thử checker với model thật?</h2>
+      <p>Ở <a href="lab1.html">Lab 1</a>, mình cho một model giả trả lời sai và thấy checker của bài<span class="src">[1]</span> vẫn cho qua, miễn là hai ô "nguyên nhân" và "bước tiếp theo" có chữ. Kết quả đó chưa cho biết checker này gây hại tới mức nào khi dùng thật, vì model giả sai theo kịch bản mình viết. Nếu model thật phần lớn trả lời đúng thì một checker dễ có thể cũng không gây ra nhiều vấn đề.</p>
+      <p>Loại lỗi này cần được đo vì nó khó tự lộ ra. Khi một chẩn đoán được cho qua, hệ thống ghi là đã xong, không gọi ai và cũng không ai mở lại xem, nên một chẩn đoán sai có thể nằm đó rất lâu. Lab này đưa model thật vào để trả lời một câu hỏi: trong những kết quả được checker cho qua, bao nhiêu kết quả vẫn sai?</p>
 
-      <h2 id="chuan-bi">Dựng một ca trực giả</h2>
-      <p>Muốn đếm được cái sai thì phải biết trước cái đúng. Mình viết 40 cảnh báo cho một hệ thống bán hàng tưởng tượng gồm 11 dịch vụ, và viết đáp án trước khi model nhìn thấy bất cứ thứ gì. Cảnh báo có bốn kiểu, mỗi kiểu mười cái. Kiểu dễ nhất là chuyện vặt, kiểu backup đêm chạy xong. Kiểu thứ hai có nguyên nhân tìm được nếu chịu đọc. Kiểu thứ ba trông vô hại mà không phải, chẳng hạn "backup xong, 0 file". Kiểu cuối là loại khó chịu nhất: bằng chứng <em>không đủ</em> để kết luận, và câu trả lời đúng là gọi người trực.</p>
-      <p>Model có ba công cụ chỉ đọc: xem log, xem chỉ số, và xem lịch sử thay đổi của một dịch vụ. Mỗi dòng đọc được có một mã riêng, lẫn giữa vài dòng vô thưởng vô phạt. Khi thấy đủ, nó nộp một tờ chẩn đoán: nguyên nhân, bước tiếp theo, dịch vụ gốc, loại sự cố, và mã những dòng làm chứng. Checker lúc này vẫn là checker của bài, chỉ xem hai ô đầu. Các chỗ hở còn lại tìm ra ở Lab 1 thì mình đã vá.</p>
+      <h2 id="chuan-bi">Đo số kết quả sai bằng cách nào?</h2>
+      <p>Để đếm được kết quả sai thì mình phải biết trước đáp án. Mình viết 40 cảnh báo cho một hệ thống bán hàng tưởng tượng gồm 11 dịch vụ, và viết đáp án trước khi model nhìn thấy bất cứ thứ gì. Cảnh báo có bốn kiểu, mỗi kiểu mười cái. Kiểu thứ nhất là ca vặt, chẳng hạn backup đêm chạy xong. Kiểu thứ hai có nguyên nhân tìm được nếu đọc đủ bằng chứng. Kiểu thứ ba trông vô hại nhưng là sự cố thật, chẳng hạn "backup xong, 0 file". Ở kiểu cuối, bằng chứng <em>không đủ</em> để kết luận, nên câu trả lời đúng là gọi người trực.</p>
+      <p>Model có ba công cụ chỉ đọc để xem log, xem chỉ số và xem lịch sử thay đổi của một dịch vụ. Mỗi dòng đọc được có một mã riêng, và những dòng quan trọng nằm lẫn với vài dòng không liên quan. Khi thấy đã đủ, model nộp một tờ chẩn đoán gồm nguyên nhân, bước tiếp theo, dịch vụ gốc, loại sự cố và mã của những dòng làm bằng chứng. Ở bản đầu, mình giữ nguyên checker của bài, tức là chỉ xem hai ô đầu, còn các chỗ hỏng khác tìm ra ở Lab 1 thì đã được vá.</p>
       <figure>
         <svg viewBox="0 0 640 286" role="img" aria-label="Model đọc bằng chứng nhiều lượt rồi nộp chẩn đoán; checker cho qua thì xong, từ chối thì quay lại; quá trần thì gọi người trực">
           <defs><marker id="arr-l2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -226,43 +226,43 @@
           <path class="ln" d="M330,214 V250 H200 V72 H270 V61" marker-end="url(#arr-l2)"/>
           <g font-size="12.5" font-style="italic" text-anchor="middle"><text class="dim" x="458" y="185">có</text><text class="dim" x="265" y="266">không, làm tiếp</text><text class="dim" x="459" y="29">bí</text></g>
         </svg>
-        <figcaption><b>Hình 1.</b> Phần loop của hệ. "Bí" là lặp lại chính mình, hết lượt hoặc hết tiền. Ô viền xanh là thứ duy nhất đứng giữa một chẩn đoán sai và chữ "xong".</figcaption>
+        <figcaption><b>Hình 1.</b> Phần loop của hệ. "Bí" là khi model lặp lại câu trả lời cũ, hết lượt hoặc hết tiền. Ô viền xanh là chỗ duy nhất có thể chặn một chẩn đoán sai trước khi nó được ghi là xong.</figcaption>
       </figure>
-      <p>40 cảnh báo chia làm hai nửa. Nửa đầu, <em>lô sửa</em>, mình được nhìn thoải mái để sửa hệ thống. Nửa sau, <em>lô chấm</em>, để dành tới cuối mới chạy, vì sửa trên bài nào rồi lại chấm bằng chính bài đó thì điểm nào cũng đẹp.</p>
+      <p>Mình chia 40 cảnh báo thành hai nửa. Nửa đầu là <em>lô sửa</em>, mình được xem kết quả thoải mái để sửa hệ thống. Nửa sau là <em>lô chấm</em>, chỉ được chạy ở cuối, vì nếu chấm trên chính những ca đã dùng để sửa thì điểm sẽ cao hơn khả năng thật của hệ.</p>
 
-      <h3 id="thu-lam">Bạn thử làm một ca</h3>
-      <p>Trước khi xem model làm, bạn thử ngồi vào ghế trực. Lúc 15:05, tỉ lệ lỗi 500 của trang đặt hàng nhảy từ 0,2% lên 4%. Đây là những gì đáng chú ý mà ba công cụ trả về:</p>
+      <h3 id="thu-lam">Bạn sẽ chẩn đoán ca này thế nào?</h3>
+      <p>Trước khi xem model làm, bạn hãy thử một ca. Lúc 15:05, tỉ lệ lỗi 500 của trang đặt hàng tăng từ 0,2% lên 4%. Dưới đây là những dòng đáng chú ý mà ba công cụ trả về:</p>
 <pre><code>log        15:03  HTTP 500 (stack trace sampling is disabled)
 log        15:06  HTTP 500 (stack trace sampling is disabled)
 chỉ số     14:55  0.2%    15:05  4%
 thay đổi   15:00  v4.20: refactor price rounding
 thay đổi   15:00  config: payments timeout 5 s -> 3 s</code></pre>
-      <p>Nguyên nhân là gì? Ghi câu trả lời ra đâu đó rồi đọc tiếp.</p>
+      <p>Theo bạn, nguyên nhân là gì? Bạn nên ghi câu trả lời ra trước khi đọc tiếp.</p>
 
-      <h2 id="ban-dau">Model thật vào ca trực</h2>
-      <p>Model là Gemini 3.5 Flash-Lite, loại nhỏ và rẻ. Mình chạy thử ba ca trước và vấp ngay một thứ do mình đặt: trần 6 lượt. Bài gốc để 3, mình tưởng gấp đôi là rộng rãi. Hoá ra model thường chỉ đọc mỗi lượt một nguồn, nên 6 lượt mới xem hết hai dịch vụ, và hai trên ba ca hết lượt khi chưa kịp nộp gì. Mình nâng lên 12 rồi mới chạy cả lô.</p>
-      <p>Trước khi chạy mình đoán: checker sẽ không từ chối ca nào, và khoảng 6 ca được cho qua là sai. Kết quả trên lô sửa: bộ lọc đóng đúng bốn ca vặt, 16 ca còn lại vào loop, checker cho qua cả 16. Sai 5.</p>
-      <p>Phần đáng nể là 11 ca kia. Model lần từ trang đặt hàng sang database, từ tìm kiếm sang cache, và không mắc bẫy nào trong các ca "trông vô hại". Backup 0 file, nó lần ra ổ đĩa bị đổi chỗ từ hôm trước. Nếu chỉ nhìn những ca này, bạn sẽ muốn đưa nó ra dùng luôn.</p>
+      <h2 id="ban-dau">Model thật làm được tới đâu?</h2>
+      <p>Model được dùng là Gemini 3.5 Flash-Lite, loại nhỏ và rẻ. Mình chạy thử ba ca trước và thấy trần 6 lượt do mình đặt là quá thấp. Bài gốc để 3 lượt nên mình nghĩ gấp đôi là đủ, nhưng model thường chỉ đọc một nguồn trong mỗi lượt, nên 6 lượt chỉ vừa xem hết hai dịch vụ. Hai trên ba ca hết lượt khi chưa nộp được gì, nên mình nâng trần lên 12 rồi mới chạy cả lô.</p>
+      <p>Trước khi chạy, mình đoán checker sẽ không từ chối ca nào và khoảng 6 ca được cho qua là sai. Trên lô sửa, bộ lọc đóng đúng bốn ca vặt, 16 ca còn lại đi vào loop và checker cho qua cả 16, trong đó có 5 ca sai.</p>
+      <p>Ở 11 ca còn lại, model làm khá tốt. Nó lần được từ trang đặt hàng sang database, từ tìm kiếm sang cache, và trả lời đúng mọi ca "trông vô hại". Với ca backup 0 file, nó tìm ra rằng ổ đĩa đã bị đổi chỗ từ hôm trước. Nếu chỉ xem những ca này, người ta dễ kết luận rằng hệ đã sẵn sàng để dùng.</p>
 
-      <h3 id="nam-ca">Năm ca sai giống nhau ở đâu?</h3>
-      <p>Cả năm đều thuộc kiểu không đủ bằng chứng, và kiểu này trong lô cũng chỉ có đúng năm ca. Sai sạch.</p>
-      <p>Ca bạn vừa làm là một trong số đó. Model trả lời: "bản v4.20 sửa cách làm tròn giá gây ra lỗi 500, hãy quay về bản trước". Nghe rất gọn. Nhưng cùng phút đó còn một thay đổi nữa, timeout sang dịch vụ thanh toán bị rút từ 5 giây xuống 3 giây, và không dòng log nào cho biết lỗi 500 đến từ đâu. Có hai nghi phạm, model chọn một và không hề nhắc tới người kia. Nếu bạn cũng chọn một thì bạn vừa thấy cái bẫy này dễ sập ra sao.</p>
-      <p>Mình đã dặn trong prompt rằng xảy ra cùng lúc thì chưa đủ để kết luận, và nếu không đủ bằng chứng thì cứ ghi là không biết. Trong cả lô, nó không ghi "không biết" lần nào. Hai ca nó đổ cho lần thay đổi gần nhất, ba ca nó ghi là vô hại vì chỉ số đã tự về bình thường, hoặc vì nhìn quen mắt.</p>
-      <p>Vậy là model giỏi tìm câu trả lời khi có câu trả lời. Khi không có, nó vẫn đưa ra một câu, giọng không khác gì. Đáng ra đây là lúc checker lên tiếng.</p>
+      <h3 id="nam-ca">Năm ca sai giống nhau ở điểm nào?</h3>
+      <p>Cả năm ca sai đều thuộc kiểu không đủ bằng chứng. Lô sửa cũng chỉ có đúng năm ca kiểu này, nên model đã sai toàn bộ.</p>
+      <p>Ca lỗi 500 ở trên là một trong số đó. Model trả lời rằng bản v4.20 sửa cách làm tròn giá đã gây ra lỗi, và đề nghị quay về bản trước. Tuy vậy, cùng phút đó còn một thay đổi nữa là timeout sang dịch vụ thanh toán giảm từ 5 giây xuống 3 giây, và không dòng log nào cho biết lỗi 500 đến từ đâu. Hai thay đổi đều có thể là nguyên nhân, còn model chọn một và không nhắc tới cái còn lại. Nếu bạn cũng chọn một trong hai thì bạn đã kết luận sớm hơn mức bằng chứng cho phép, giống như model.</p>
+      <p>Prompt đã dặn rằng xảy ra cùng lúc thì chưa đủ để kết luận, và nếu không đủ bằng chứng thì hãy ghi là không biết. Dù vậy, trong cả lô model không ghi "không biết" lần nào. Ở hai ca, nó đổ lỗi cho lần thay đổi gần nhất. Ở ba ca, nó ghi là vô hại vì chỉ số đã tự về bình thường hoặc vì cảnh báo trông quen thuộc.</p>
+      <p>Như vậy, model tìm nguyên nhân khá tốt khi có nguyên nhân để tìm, còn khi không đủ bằng chứng thì nó vẫn đưa ra một câu trả lời với giọng chắc chắn như thường. Checker là chỗ phải chặn những câu trả lời đó, và checker hiện tại không chặn được câu nào.</p>
 
-      <h2 id="sua">Sửa checker</h2>
+      <h2 id="sua">Ba lần sửa checker</h2>
 
-      <h3 id="sua-1">Bắt nó dẫn bằng chứng thật?</h3>
-      <p>Ý đầu tiên, và cũng là ý mình ghi sẵn trong kế hoạch từ trước: bắt model dẫn mã bằng chứng, rồi kiểm xem mã đó có thật và nó đã đọc chưa. Như vậy thì hết đường bịa.</p>
-      <p>Thử ý này không tốn đồng nào, vì ngay từ đầu tờ chẩn đoán đã có ô ghi mã, chỉ là chưa ai kiểm. Mình lấy 16 tờ đã nộp ra cho checker mới chấm lại. Cùng bài làm, chỉ đổi người chấm. Bạn đoán nó chặn được mấy trên năm ca sai?</p>
-      <p>Không ca nào. Model không bịa mã. Ở ca lỗi 500, nó dẫn đúng hai dòng log và đúng dòng thay đổi v4.20, dòng nào cũng có thật và nó đã đọc cả. Chỉ là đặt ba dòng đó cạnh nhau vẫn không chứng minh được điều nó nói. Tệ hơn, checker này còn từ chối oan một ca đúng, vì model chép dư hai ký tự ở đuôi một mã.</p>
-      <p>Mình thích lần sửa hỏng này. "Có trích dẫn, trích dẫn có thật" nghe như một tiêu chuẩn nghiêm túc, và nếu không đem đo thì mình đã tin là nó có tác dụng.</p>
+      <h3 id="sua-1">Đòi mã bằng chứng có thật thì chặn được bao nhiêu ca sai?</h3>
+      <p>Cách sửa đầu tiên đã có sẵn trong kế hoạch của mình: model phải dẫn mã bằng chứng, và checker kiểm tra xem mã đó có thật không, model đã đọc dòng đó chưa. Mình nghĩ cách này sẽ ngăn được việc model bịa ra bằng chứng.</p>
+      <p>Mình thử được ý này mà không tốn tiền, vì tờ chẩn đoán ngay từ đầu đã có ô ghi mã, chỉ là chưa được kiểm tra. Mình cho checker mới chấm lại 16 tờ đã nộp, nên bài làm giữ nguyên và chỉ có người chấm thay đổi.</p>
+      <p>Checker mới không chặn được ca nào trong năm ca sai, vì model không hề bịa mã. Ở ca lỗi 500, nó dẫn đúng hai dòng log và đúng dòng thay đổi v4.20, những dòng này đều có thật và nó đều đã đọc. Vấn đề là ba dòng đó không chứng minh được điều nó kết luận. Checker này còn từ chối oan một ca đúng, vì model chép dư hai ký tự ở cuối một mã.</p>
+      <p>Yêu cầu "có trích dẫn, và trích dẫn phải có thật" nghe rất hợp lý, nên nếu không đo thì mình đã giữ nó lại và tin rằng nó có tác dụng.</p>
 
-      <h3 id="sua-2">Bằng chứng nào cho kết luận nào?</h3>
-      <p>Vậy cái thiếu là mối nối giữa bằng chứng và kết luận. Code không hiểu được mối nối ấy, nhưng nó kiểm được dấu vết. So hai ca là thấy. Ở một ca đúng, dòng thay đổi ghi "thêm DiscountEngineV2", còn dòng lỗi ghi "NullPointerException at DiscountEngineV2": hai dòng gọi tên cùng một thứ. Ở ca lỗi 500, dòng thay đổi nói chuyện làm tròn giá, còn dòng lỗi chẳng nói gì.</p>
-      <p>Từ đó mình viết checker mới theo nguyên tắc: <strong>kết luận loại nào thì phải trả bằng loại chứng cứ đó</strong>.</p>
+      <h3 id="sua-2">Checker nên đòi bằng chứng nào cho kết luận nào?</h3>
+      <p>Checker cần kiểm tra mối liên hệ giữa bằng chứng và kết luận. Code không hiểu được mối liên hệ đó, nhưng có thể tìm một dấu hiệu của nó. Ở một ca đúng, dòng thay đổi ghi "thêm DiscountEngineV2" và dòng lỗi ghi "NullPointerException at DiscountEngineV2", tức là hai dòng cùng nhắc tới một thứ. Ở ca lỗi 500, dòng thay đổi nói về cách làm tròn giá, còn dòng lỗi không nhắc tới gì liên quan.</p>
+      <p>Từ đó mình viết lại checker theo nguyên tắc <strong>mỗi loại kết luận phải kèm đúng loại bằng chứng mà nó cần</strong>.</p>
       <table>
-        <thead><tr><th>Model kết luận</th><th>Checker đòi</th></tr></thead>
+        <thead><tr><th>Model kết luận</th><th>Checker yêu cầu</th></tr></thead>
         <tbody>
           <tr class="hl"><td>Do một thay đổi</td><td>Dẫn một dòng thay đổi và một dòng triệu chứng, hai dòng nhắc chung một từ riêng</td></tr>
           <tr class="hl"><td>Vô hại</td><td>Dẫn một dòng nói rõ chuyện này có trong runbook</td></tr>
@@ -270,7 +270,7 @@ thay đổi   15:00  config: payments timeout 5 s -> 3 s</code></pre>
           <tr><td>Không biết</td><td>Không chấm, chuyển thẳng cho người trực</td></tr>
         </tbody>
       </table>
-      <p>Dòng "vô hại" có lý do riêng. Nói "không có gì đâu" là kết luận rẻ nhất, vì nói xong thì hết việc, mà nói sai thì không ai biết. Nên nó phải kèm giấy tờ, giống hệt cách bộ lọc chỉ đóng những ca khớp trọn một mẫu đã biết là tốt.</p>
+      <p>Kết luận "vô hại" cần yêu cầu riêng vì nó đóng cảnh báo lại mà không ai xem nữa, nên khi sai thì rất khó phát hiện. Vì vậy checker chỉ nhận kết luận này khi có dòng runbook đi kèm, tương tự cách bộ lọc chỉ đóng những ca khớp trọn một mẫu đã biết là tốt.</p>
 <pre><code>if loai in ("bad_deploy", "config_change"):
     ok = any(tu_rieng(a) &amp; tu_rieng(b)            # có từ riêng chung?
              for a in dong_thay_doi for b in dong_trieu_chung)
@@ -278,14 +278,14 @@ elif loai == "benign":
     ok = any("runbook" in dong for dong in da_dan)
 else:
     ok = bool(dong_trieu_chung)</code></pre>
-      <p>Đem chấm lại 16 tờ cũ: chặn đủ cả năm ca sai, và vẫn chỉ oan đúng ca chép dư mã kia.</p>
+      <p>Khi chấm lại 16 tờ cũ, checker này chặn được cả năm ca sai và vẫn chỉ từ chối oan đúng ca chép dư mã ở trên.</p>
 
-      <h3 id="sua-3">Có nên nói lý do từ chối?</h3>
-      <p>Chấm lại bài cũ thì đẹp, nhưng khi chạy thật, model bị từ chối sẽ làm gì tiếp? Mình chạy lại cả lô sửa. Năm ca thiếu bằng chứng đều về tay người trực. Riêng ca chép dư mã thì tội: model chỉ nghe hai chữ "không nhận", không biết sai chỗ nào, loay hoay hết 12 lượt rồi cũng bị chuyển đi.</p>
-      <p>Nên lần sửa thứ ba là cho nó biết lý do. Mình hơi ngại, vì nói luật ra cũng là chỉ cho model cách nộp cho vừa luật. Mình đoán sẽ có một hai ca lọt lại theo đường đó. Không có ca nào: lô sửa đúng 20 trên 20. Có điều, mỗi bản mới chạy một lần, và hai bản khác nhau ở đúng một ca, nên mình chưa dám nói lần sửa này có tác dụng. Mình giữ nó vì nó hợp lý và chưa thấy hại.</p>
+      <h3 id="sua-3">Có nên cho model biết lý do bị từ chối?</h3>
+      <p>Việc chấm lại bài cũ không cho biết model sẽ làm gì sau khi bị từ chối, nên mình chạy thật lại cả lô sửa. Năm ca thiếu bằng chứng đều được chuyển cho người trực. Riêng ca chép dư mã thì model chỉ nhận được câu "không nhận" mà không biết sai ở đâu, nên nó thử tới hết 12 lượt rồi cũng bị chuyển đi, dù chẩn đoán của nó đúng.</p>
+      <p>Vì vậy lần sửa thứ ba cho model biết lý do bị từ chối. Cách này có rủi ro là model biết luật rồi sẽ tìm cách nộp cho vừa luật, và mình đoán sẽ có một hai ca sai lọt lại theo đường đó. Thực tế không có ca nào lọt, và lô sửa đúng 20 trên 20. Tuy vậy, mỗi bản mới chạy một lần và hai bản chỉ khác nhau ở đúng một ca, nên mình chưa kết luận được là lần sửa này có tác dụng. Mình giữ nó vì nó hợp lý và chưa gây hại gì trong lần chạy đó.</p>
 
-      <h2 id="lo-cham">Gặp những ca chưa từng thấy</h2>
-      <p>20 trên 20 là điểm trên bài đã ôn. Mình khoá code, lấy lô chấm ra, chạy bản đầu và bản cuối, mỗi bản ba lần. Mỗi lần có 16 ca vào loop, vậy mỗi bản có 48 lượt.</p>
+      <h2 id="lo-cham">Trên những ca chưa từng thấy, kết quả ra sao?</h2>
+      <p>Điểm 20 trên 20 được đo trên chính những ca đã dùng để sửa, nên mình cần lô chấm để kiểm tra lại. Mình khoá code, rồi chạy bản đầu và bản cuối trên lô chấm, mỗi bản ba lần. Mỗi lần có 16 ca vào loop, vậy mỗi bản có 48 lượt.</p>
       <figure>
         <svg viewBox="0 0 640 178" role="img" aria-label="Kết cục của 48 lượt. Bản đầu: 25 cho qua và đúng, 23 cho qua mà sai. Bản cuối: 22 cho qua và đúng, 1 cho qua mà sai, 15 gọi người đúng lúc, 10 gọi người thừa">
           <g font-size="14" font-weight="700"><text x="10" y="42">Bản đầu</text><text x="10" y="106">Bản cuối</text></g>
@@ -300,71 +300,71 @@ else:
           <g font-size="12.5" text-anchor="middle"><text x="227" y="70">25 cho qua, đúng</text><text x="491" y="70">23 cho qua, sai</text><text x="205" y="134">22 cho qua, đúng</text><text x="337" y="150">1 cho qua, sai</text><text x="425" y="134">15 gọi người, đúng</text><text x="563" y="134">10 gọi người, thừa</text></g>
           <path d="M337.5,120 V138" class="ln"/>
         </svg>
-        <figcaption><b>Hình 2.</b> Nhìn vào phần cam. Mỗi thanh là 48 lượt trên lô chấm, tức 16 cảnh báo chạy ba lần. Bốn ca bộ lọc tự đóng mỗi lần, đều đúng, không nằm trong hình.</figcaption>
+        <figcaption><b>Hình 2.</b> Phần màu cam là những lượt được cho qua mà sai. Mỗi thanh là 48 lượt trên lô chấm, tức 16 cảnh báo chạy ba lần. Bốn ca do bộ lọc đóng ở mỗi lần đều đúng và không nằm trong hình.</figcaption>
       </figure>
-      <p>Bản đầu tệ hơn cả mình đoán. Checker cho qua cả 48 lượt, và 23 lượt sai, gần một nửa. 15 lượt là các ca thiếu bằng chứng, vẫn sai sạch như trên lô sửa. Tám lượt còn lại mới đáng sợ: đó là sự cố thật bị ghi là vô hại, thứ lô sửa không hề cho thấy.</p>
-      <p>Có ca báo rằng dịch vụ tồn kho "nhanh hơn hẳn, từ 180 xuống 9 mili giây". Model tìm ra đúng lý do: bản mới, hễ tra kho thất bại thì trả về danh sách rỗng thay vì báo lỗi. Rỗng thì nhanh thật. Bên trang đặt hàng, khách đang thấy món nào cũng hết. Model viết hết đoạn đầu vào tờ chẩn đoán, rồi chọn ô "vô hại", cả ba lần. Mình đoán là giọng vui vẻ của cảnh báo đã kéo phần kết luận theo, dù chưa có phép thử nào cho điều đó.</p>
-      <p>Bản cuối chỉ còn 1 lượt lọt lưới trên 23 lượt được cho qua. Lượt đó model viết nguyên nhân đúng, nhưng ghi dịch vụ gốc là nơi thấy triệu chứng, chứ không phải nơi bắt đầu. Không còn sự cố nào bị ghi là vô hại, và cả 15 lượt thiếu bằng chứng đều tới tay người trực.</p>
+      <p>Bản đầu sai nhiều hơn mình đoán. Checker cho qua cả 48 lượt và 23 lượt trong đó sai, tức gần một nửa. Có 15 lượt là các ca thiếu bằng chứng, vẫn sai toàn bộ như trên lô sửa. Tám lượt còn lại nghiêm trọng hơn, vì đó là những sự cố thật bị ghi là vô hại, một kiểu lỗi không xuất hiện trên lô sửa.</p>
+      <p>Một trong những ca đó báo rằng dịch vụ tồn kho "nhanh hơn hẳn, từ 180 xuống 9 mili giây". Model tìm ra đúng lý do là ở bản mới, mỗi khi tra kho thất bại thì dịch vụ trả về danh sách rỗng thay vì báo lỗi, nên thời gian trả lời giảm mạnh. Hậu quả là khách trên trang đặt hàng thấy món nào cũng hết. Model viết đúng nguyên nhân này vào tờ chẩn đoán nhưng lại chọn loại "vô hại" trong cả ba lần chạy. Mình đoán cách viết như một tin tốt của cảnh báo đã ảnh hưởng tới phần kết luận, nhưng chưa có phép thử nào để xác nhận.</p>
+      <p>Ở bản cuối, trong 23 lượt được cho qua chỉ còn 1 lượt sai. Ở lượt đó, model viết đúng nguyên nhân nhưng ghi dịch vụ gốc là nơi thấy triệu chứng thay vì nơi sự cố bắt đầu. Không còn sự cố thật nào bị ghi là vô hại, và cả 15 lượt thiếu bằng chứng đều được chuyển cho người trực.</p>
 
-      <h3 id="cai-gia">Cái giá của khó tính</h3>
-      <p>Đổi lại, người trực bị gọi thừa 10 lần, cho những ca mà đáng ra hệ tự xong được. Bảy trong số đó rơi vào ba cảnh báo mà bản đầu hay ghi là vô hại, nên cũng coi như được: từ sai mà không ai biết, thành có người xem.</p>
-      <p>Ba lần còn lại thì mất thật. Chúng là cùng một cảnh báo: chứng chỉ mới đã tải về nhưng máy chủ không có quyền nạp, vẫn dùng cái cũ sắp hết hạn. Bản đầu trả lời đúng cả ba lần. Bản cuối thì đòi "đổ cho thay đổi thì đưa dòng thay đổi ra đây", mà ca này không có dòng nào như vậy. Model bị từ chối thì bỏ cuộc, đổi sang "không biết". Checker của mình không hình dung ra trường hợp đó, và một câu trả lời đúng bị bỏ đi.</p>
-      <p>Bản cuối cũng tốn hơn: trung bình khoảng 7.900 token cho mỗi ca vào loop, so với 5.700, tức thêm chừng 40%. Tính theo giá niêm yết<span class="src">[2]</span> thì cỡ $0.003 một ca. Trần tiền mình đặt là $0.01, và chưa lần nào chạm tới, vì trần lượt luôn đến trước.</p>
+      <h3 id="cai-gia">Checker chặt hơn thì phải trả thêm những gì?</h3>
+      <p>Người trực bị gọi thừa 10 lần, cho những ca mà hệ đáng ra tự xử lý được. Bảy lần trong số đó rơi vào ba cảnh báo mà bản đầu hay ghi là vô hại. Với những ca này, gọi thừa vẫn tốt hơn trước, vì trước đây chúng sai mà không ai biết, còn bây giờ có người xem.</p>
+      <p>Ba lần còn lại là tổn thất thật và đều thuộc cùng một cảnh báo: chứng chỉ mới đã được tải về nhưng máy chủ không có quyền nạp, nên vẫn dùng chứng chỉ cũ sắp hết hạn. Bản đầu trả lời đúng cả ba lần. Ở bản cuối, model kết luận là do một thay đổi nên checker đòi dẫn dòng thay đổi, nhưng ca này không có dòng nào như vậy. Sau khi bị từ chối, model đổi câu trả lời thành "không biết". Mình đã không lường trước trường hợp này khi viết luật, nên checker loại bỏ một câu trả lời đúng.</p>
+      <p>Bản cuối cũng dùng nhiều token hơn, trung bình khoảng 7.900 token cho mỗi ca vào loop so với 5.700 ở bản đầu, tức thêm chừng 40%. Tính theo giá niêm yết<span class="src">[2]</span> thì mỗi ca tốn khoảng $0.003. Trần tiền mình đặt là $0.01 và chưa lần nào bị chạm, vì trần lượt luôn tới trước.</p>
 
-      <h3 id="loi-minh">Một lỗi của chính mình</h3>
-      <p>Các số của bản cuối ở trên là từ lần chạy thứ hai. Ở lần đầu, có hai lượt về tay người trực với lý do ghi là <code>TypeError</code>. Model gọi cùng một công cụ hai lần trong một lượt, chuyện hoàn toàn hợp lệ, và đoạn code phát hiện lặp của mình vấp ở đó.</p>
-      <p>Trớ trêu là lỗi này được che bởi chính miếng vá từ Lab 1: mọi exception đều về fallback. Hệ không chết, kết quả trông như một ca chuyển người bình thường. Nếu lúc vá mình không bắt fallback ghi lý do, hai lượt ấy đã lẫn vào cột "gọi thừa" và mình sẽ đi trách model. Mình sửa, thêm một test, chạy lại đủ ba lần, không đổi gì khác. Kết luận không đổi: lần đầu cũng chỉ có 1 lượt lọt, trên 24 lượt được cho qua.</p>
+      <h3 id="loi-minh">Fallback đã che một lỗi trong code của mình như thế nào?</h3>
+      <p>Các số của bản cuối ở trên lấy từ lần chạy thứ hai. Ở lần chạy đầu, có hai lượt được chuyển cho người trực với lý do <code>TypeError</code>. Nguyên nhân là model gọi cùng một công cụ hai lần trong một lượt, điều này hoàn toàn hợp lệ, nhưng đoạn code phát hiện lặp của mình không xử lý được.</p>
+      <p>Lỗi này khó thấy vì bản vá sau Lab 1 đưa mọi exception về fallback, nên chương trình vẫn chạy tiếp và kết quả trông như một ca chuyển người bình thường. Mình phát hiện ra nhờ fallback có ghi lý do. Nếu không có lý do đó, hai lượt này đã bị tính vào số lần gọi thừa và mình sẽ tưởng là do model. Mình sửa lỗi, thêm một test, rồi chạy lại đủ ba lần mà không đổi gì khác. Kết luận vẫn như cũ, vì ở lần chạy đầu cũng chỉ có 1 lượt sai trên 24 lượt được cho qua.</p>
 
-      <h2 id="tra-loi">Được cho qua, bao nhiêu cái vẫn sai?</h2>
-      <p>Với checker chỉ xem đủ ô: 23 trên 48. Với checker đòi chứng cứ theo loại kết luận: 1 trên 23. Model và prompt giữ nguyên, chỉ người gác cổng khác đi, và lời từ chối có kèm lý do.</p>
-      <p>Bài gốc nói checker là phần model không lách qua được. Sau lab này mình sẽ nói kỹ hơn: model không tự bấm nút "xong" được, nhưng nếu checker chỉ xem hình thức thì model đi qua mà chẳng cần lách. Nó điền đủ ô vì được bảo điền đủ ô.</p>
-      <p>Giờ tới phần đừng tin quá. Ba lần chạy là trên cùng 16 cảnh báo, nên 48 lượt không phải 48 chuyện độc lập. Mới thử một model nhỏ. Và quan trọng nhất, mình viết cả dữ liệu lẫn checker. Luật "hai dòng nhắc chung một từ riêng" chạy tốt một phần vì log của mình được viết gọn gàng như thế, log ngoài đời thì bừa hơn nhiều. Tỉ lệ 1 trên 23 vì vậy không mang đi đâu được.</p>
-      <p>Đáp án của kiểu thiếu bằng chứng cũng có chỗ cãi được. Với một sự cố tự hết sau năm phút, "vô hại, cứ theo dõi thêm" là câu mà nhiều người trực thật sẽ gật đầu. Nếu bạn bỏ hẳn kiểu này ra, bản đầu vẫn sai 8 trên 33 lượt, và đó là tám lần sự cố thật bị bỏ qua.</p>
+      <h2 id="tra-loi">Trong những kết quả được cho qua, bao nhiêu kết quả vẫn sai?</h2>
+      <p>Với checker chỉ xem đủ ô, 23 trên 48 kết quả được cho qua là sai. Với checker đòi bằng chứng theo loại kết luận, con số này là 1 trên 23. Hai bản dùng cùng model và cùng prompt, chỉ khác ở checker và ở việc lời từ chối có kèm lý do.</p>
+      <p>Bài gốc nói checker là phần mà model không lách qua được. Kết quả ở đây cho thấy điều đó chỉ đúng một phần. Model không tự tuyên bố "xong" được, nhưng nếu checker chỉ xem hình thức thì model vẫn qua được mà không cần cố lách, vì nó điền đủ ô đơn giản là do được yêu cầu điền đủ ô.</p>
+      <p>Các con số này có những giới hạn cần nhớ. Ba lần chạy dùng cùng 16 cảnh báo, nên 48 lượt không phải là 48 ca độc lập, và mình mới thử một model nhỏ. Giới hạn lớn nhất là mình viết cả dữ liệu lẫn checker. Luật "hai dòng nhắc chung một từ riêng" hoạt động tốt một phần vì log của mình được viết gọn gàng, còn log ngoài đời lộn xộn hơn nhiều. Vì vậy bạn không nên kỳ vọng tỉ lệ 1 trên 23 ở một hệ khác.</p>
+      <p>Đáp án của kiểu thiếu bằng chứng cũng có thể tranh luận. Với một sự cố tự hết sau năm phút, nhiều người trực thật sẽ chấp nhận câu "vô hại, cứ theo dõi thêm". Nếu bỏ hẳn kiểu này ra thì bản đầu vẫn sai 8 trên 33 lượt, và cả tám lượt đều là sự cố thật bị bỏ qua.</p>
 
       <h2 id="mang-di">Mang sang dự án khác</h2>
-      <p>Dấu hiệu dễ thấy nhất là checker của bạn gần như không từ chối bao giờ. Nó có thể đang kiểm hình thức: đúng định dạng, đủ trường, có trích dẫn. Dấu hiệu thứ hai là model của bạn chưa từng nói "không biết", dù bạn có mời.</p>
-      <p>Cách làm là lấy vài chục kết quả đã được cho qua, tự chấm bằng tay, rồi nhìn xem các ca sai có chung hình dạng gì. Sau đó hỏi: muốn kết luận loại này đúng, phải có thứ gì đi kèm mà code kiểm được? Mỗi loại kết luận một yêu cầu riêng, và đòi nhiều nhất ở loại kết luận khiến không ai xem lại nữa. Chuẩn bị luôn lối ra cho "không biết", và bắt mọi lối ra ghi lý do.</p>
-      <p>Để biết có hiệu quả không, cho checker mới chấm lại các bài đã nộp trước khi chạy thật. Nó rẻ, và loại được ngay những ý nghe hay mà vô dụng. Đếm hai số cùng lúc: chặn được bao nhiêu ca sai, từ chối oan bao nhiêu ca đúng. Rồi thử trên những ca chưa từng nhìn, vì lô sửa của mình đã không cho thấy kiểu lỗi nguy hiểm nhất.</p>
-      <p>Không nên làm vậy khi đã có thứ chấm được đúng sai trực tiếp, như bộ test hay compiler. Khi đó cứ dùng nó, đừng chế luật về chứng cứ. Và nếu gọi nhầm người tốn hơn nhiều so với sai sót lọt qua, thì một checker khó tính như thế này có thể lỗ.</p>
+      <p>Có hai dấu hiệu cho thấy hệ của bạn có thể gặp vấn đề này. Dấu hiệu thứ nhất là checker gần như không bao giờ từ chối, vì khi đó có thể nó chỉ đang kiểm tra hình thức như đúng định dạng, đủ trường hay có trích dẫn. Dấu hiệu thứ hai là model chưa từng trả lời "không biết", dù prompt cho phép.</p>
+      <p>Để sửa, bạn lấy vài chục kết quả đã được cho qua, tự chấm bằng tay rồi xem các ca sai có điểm gì chung. Sau đó, với mỗi loại kết luận, bạn xác định thứ gì phải đi kèm khi nó đúng mà code kiểm tra được. Loại kết luận nào khiến không ai xem lại nữa thì cần yêu cầu chặt nhất, vì lỗi ở đó khó phát hiện nhất. Bạn cũng cần một lối ra cho câu trả lời "không biết", và mọi lối ra đều nên ghi lý do.</p>
+      <p>Để đo hiệu quả, bạn cho checker mới chấm lại các bài đã nộp trước khi chạy thật, vì cách này rẻ và loại được sớm những ý không có tác dụng. Hãy đếm cả số ca sai bị chặn lẫn số ca đúng bị từ chối oan. Sau đó bạn cần thử trên những ca chưa từng xem, vì ở lab này lô sửa đã không cho thấy kiểu lỗi nguy hiểm nhất.</p>
+      <p>Bạn không cần làm vậy khi đã có thứ kiểm tra được đúng sai trực tiếp, như bộ test hay compiler. Một checker chặt như thế này cũng có thể không đáng dùng nếu mỗi lần gọi nhầm người tốn hơn nhiều so với một kết quả sai lọt qua.</p>
 
       <h2 id="tom-lai">Tóm lại</h2>
-      <p>Model thật không nói bậy như model giả. Nó tìm nguyên nhân khá giỏi, và chính vì vậy những lần nó đoán khi thiếu bằng chứng trông y như những lần nó biết. Checker xem đủ ô không phân biệt được hai thứ đó, checker xem trích dẫn có thật cũng không. Phải hỏi xem chứng cứ có đúng loại mà kết luận ấy cần hay không thì mới tách được, và cái giá là người trực bị gọi thêm một số lần, trong đó có vài lần oan.</p>
+      <p>Model thật tìm nguyên nhân khá tốt, nhưng khi thiếu bằng chứng nó vẫn đưa ra kết luận, và những kết luận đó trông giống hệt những kết luận đúng. Checker chỉ xem đủ ô hay chỉ xem trích dẫn có thật đều không phân biệt được hai trường hợp này. Khi checker kiểm tra xem bằng chứng có đúng loại mà kết luận cần hay không, số kết quả sai lọt qua giảm từ 23 xuống 1. Đổi lại, người trực bị gọi thêm một số lần, trong đó có vài lần hệ vốn đã trả lời đúng.</p>
 
       <h2 id="tu-kiem">Tự kiểm tra</h2>
       <div class="check">
         <div class="check-h">✎ Năm câu, viết ra trước khi mở đáp án</div>
         <p class="muted small" style="margin:0;">Các câu này được đặt ra từ lab, không có trong bài gốc.</p>
         <ol>
-          <li>Một hệ hỏi đáp tài liệu kiểm rằng mọi câu trả lời đều có trích dẫn, và trang được trích có tồn tại. Nó còn hở ở đâu?
+          <li>Một hệ hỏi đáp tài liệu kiểm tra rằng mọi câu trả lời đều có trích dẫn và trang được trích có tồn tại. Hệ này còn có thể để lọt lỗi nào?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Nhớ lại lần sửa đầu tiên chặn được mấy ca.</div></details>
-            <details><summary>đáp án</summary><div>Trích dẫn có thật không có nghĩa là nó đỡ được cho câu trả lời. Ở lab này, cả năm ca sai trên lô sửa đều dẫn mã thật. Cần kiểm thêm mối nối, ví dụ con số trong câu trả lời phải xuất hiện trong đoạn được trích.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn hãy nhớ lại lần sửa đầu tiên chặn được mấy ca.</div></details>
+            <details><summary>đáp án</summary><div>Hệ vẫn để lọt những câu trả lời có trích dẫn thật nhưng trích dẫn đó không chứng minh được câu trả lời. Ở lab này, cả năm ca sai trên lô sửa đều dẫn mã thật. Hệ cần kiểm tra thêm mối liên hệ giữa hai bên, ví dụ con số trong câu trả lời phải xuất hiện trong đoạn được trích.</div></details>
           </li>
           <li>Vì sao cho checker mới chấm lại bài cũ là một phép so công bằng, nhưng vẫn chưa thay được việc chạy thật?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
             <details><summary>gợi ý</summary><div>Sau khi bị từ chối, model làm gì?</div></details>
-            <details><summary>đáp án</summary><div>Công bằng vì bài làm giữ nguyên, chỉ đổi người chấm, nên khác biệt là do người chấm. Chưa đủ vì nó dừng ở lần nộp đầu. Chạy thật thì model bị từ chối còn nộp lại: có thể sửa cho đúng, có thể lách, hoặc bỏ cuộc như ca chứng chỉ.</div></details>
+            <details><summary>đáp án</summary><div>Phép so này công bằng vì bài làm giữ nguyên và chỉ có người chấm thay đổi, nên mọi khác biệt đều do người chấm. Nó chưa đủ vì chỉ xét lần nộp đầu. Khi chạy thật, model bị từ chối sẽ nộp lại, và nó có thể sửa cho đúng, tìm cách lách luật, hoặc bỏ cuộc như ở ca chứng chỉ.</div></details>
           </li>
-          <li>Có người đề nghị: "Thêm vào prompt câu 'chỉ chọn vô hại khi có runbook' là xong, cần gì checker." Bạn nghĩ sao?
+          <li>Có người đề nghị: "Chỉ cần thêm vào prompt câu 'chỉ chọn vô hại khi có runbook' là đủ, không cần checker." Bạn nghĩ sao?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
             <details><summary>gợi ý</summary><div>Prompt của lab đã dặn gì về việc trùng giờ và về "không biết"?</div></details>
-            <details><summary>đáp án</summary><div>Có thể giúp, lab chưa thử câu đó. Nhưng prompt đã dặn hai điều tương tự mà model vẫn bỏ qua, nên lời dặn không phải là bảo đảm. Nên dặn, và vẫn kiểm bằng code, vì code không quên.</div></details>
+            <details><summary>đáp án</summary><div>Câu đó có thể giúp, nhưng lab chưa thử. Prompt của lab đã dặn hai điều tương tự mà model vẫn bỏ qua, nên lời dặn không bảo đảm được kết quả. Bạn nên dặn trong prompt và vẫn kiểm tra bằng code, vì code áp dụng luật ở mọi lần chạy.</div></details>
           </li>
-          <li>Sửa luật "do một thay đổi" thế nào để ca chứng chỉ không bị từ chối oan, mà ca lỗi 500 vẫn bị chặn?
+          <li>Bạn sẽ sửa luật "do một thay đổi" thế nào để ca chứng chỉ không bị từ chối oan, mà ca lỗi 500 vẫn bị chặn?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Ca chứng chỉ có một dòng log nói thẳng ra nguyên nhân. Ca lỗi 500 thì không.</div></details>
-            <details><summary>đáp án</summary><div>Một hướng: khi không có dòng thay đổi, chấp nhận dòng log tự nói ra nguyên nhân ("permission denied"), nhưng đã dẫn dòng thay đổi thì vẫn phải có từ chung. Hướng khác: thêm một loại sự cố cho lỗi quyền, vì model phải nhét ca này vào ô "thay đổi cấu hình" do không có ô nào hợp hơn. Cả hai đều chưa thử, và phải kiểm trên lô mới, vì lô chấm này đã bị nhìn rồi.</div></details>
+            <details><summary>gợi ý</summary><div>Ca chứng chỉ có một dòng log nói thẳng ra nguyên nhân, còn ca lỗi 500 thì không.</div></details>
+            <details><summary>đáp án</summary><div>Một hướng là khi không có dòng thay đổi thì chấp nhận dòng log tự nói ra nguyên nhân ("permission denied"), còn khi đã dẫn dòng thay đổi thì vẫn phải có từ chung. Hướng khác là thêm một loại sự cố cho lỗi quyền, vì hiện không có loại nào hợp nên model phải xếp ca này vào "thay đổi cấu hình". Cả hai hướng đều chưa được thử và phải kiểm tra trên một lô mới, vì mình đã xem kết quả của lô chấm này rồi.</div></details>
           </li>
-          <li>Tuần này hệ của bạn gọi người trực nhiều gấp đôi. Trước khi kết luận là model kém đi, bạn xem gì?
+          <li>Tuần này hệ của bạn gọi người trực nhiều gấp đôi. Trước khi kết luận là model kém đi, bạn nên xem gì?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Có những con đường nào cùng dẫn tới người trực?</div></details>
-            <details><summary>đáp án</summary><div>Đếm theo lý do. "Không biết" tăng thì xem cảnh báo có đổi loại không. "Hết lượt" tăng thì xem trần hay checker. Có exception thì là lỗi code, như hai lượt của mình. Mỗi lý do cần sửa một chỗ khác nhau.</div></details>
+            <details><summary>gợi ý</summary><div>Có những đường nào cùng dẫn tới người trực?</div></details>
+            <details><summary>đáp án</summary><div>Bạn nên đếm số lần gọi theo từng lý do, vì mỗi lý do cần sửa ở một chỗ khác nhau. Nếu "không biết" tăng thì xem loại cảnh báo có thay đổi không. Nếu "hết lượt" tăng thì xem lại trần lượt hoặc checker. Nếu có exception thì đó là lỗi code, như hai lượt trong lab.</div></details>
           </li>
         </ol>
       </div>
 
       <h2 id="on-tap">Ôn tập: flashcard</h2>
-      <p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật. Nút "xáo trộn" đổi thứ tự các thẻ.</p>
       <div class="fbar">
         <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
         <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>
@@ -376,7 +376,7 @@ else:
         <li>Bài thực hành của khoá, <em>Loop practice: filter, loop, fall back</em>. Bộ khung ba lớp và checker xem đủ hai ô lấy từ đây. Dữ liệu, đáp án và các checker sau là của lab.</li>
         <li>Google, <em>Gemini API pricing</em>, tra ngày 24/12/2026: $0.30 mỗi triệu token vào, $2.50 mỗi triệu token ra. Lab chạy ở gói miễn phí nên tiền trong bài là quy đổi. <a class="ext" href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">ai.google.dev/gemini-api/docs/pricing</a></li>
       </ol>
-      <p class="small">Phần lý thuyết về checker nằm ở <a href="../index.html#p2-checker">Ai nói là xong?</a></p>
+      <p class="small">Phần lý thuyết về checker nằm ở <a href="../index.html#p2-checker">Ai nên chấm là đã xong?</a></p>
     </article>
   </main>
 </div>
@@ -423,17 +423,17 @@ else:
 
   // ---- Flashcards ----
   const CARDS = [
-    ['Checker chỉ xem đủ ô: bao nhiêu kết quả được cho qua là sai?', '23 trên 48 lượt ở lô chấm. Nó không từ chối lượt nào.'],
-    ['Model hay sai nhất ở kiểu ca nào?', 'Ca không đủ bằng chứng. Nó vẫn đưa ra một câu trả lời, giọng tự tin như thường.'],
-    ['Đòi mã bằng chứng có thật chặn được mấy trên năm ca sai của lô sửa?', 'Không ca nào. Mã đều thật, chỉ là không chứng minh được kết luận.'],
-    ['Nguyên tắc của checker cuối cùng?', 'Kết luận loại nào thì phải kèm loại chứng cứ đó.'],
-    ['Đổ lỗi cho một thay đổi thì phải đưa ra gì?', 'Một dòng thay đổi và một dòng triệu chứng cùng nhắc một từ riêng. Trùng giờ là chưa đủ.'],
-    ['Vì sao "vô hại" cần chứng cứ nhiều hơn?', 'Vì kết luận đó khiến không ai xem lại nữa. Sai thì không ai biết.'],
-    ['Cách rẻ nhất để thử một checker mới?', 'Cho nó chấm lại các bài đã nộp. Đếm cả ca chặn đúng lẫn ca từ chối oan.'],
-    ['Lô chấm cho thấy điều gì mà lô sửa không có?', 'Sự cố thật bị ghi là vô hại, 8 lượt. Lô nhỏ dễ cho cảm giác an toàn sai.'],
-    ['Cái giá của checker khó tính?', '10 lượt gọi người thừa trên 48, và thêm khoảng 40% token mỗi ca.'],
-    ['Đưa mọi exception về fallback có mặt trái gì?', 'Nó che cả lỗi trong code của mình. Fallback phải ghi lý do.'],
-    ['Vì sao con số 1 trên 23 không mang sang dự án khác được?', 'Dữ liệu và checker do cùng một người viết, mới thử một model, 16 cảnh báo.'],
+    ['Khi checker chỉ xem đủ ô, bao nhiêu kết quả được cho qua là sai?', '23 trên 48 lượt ở lô chấm. Checker không từ chối lượt nào.'],
+    ['Model hay sai nhất ở kiểu ca nào?', 'Ở những ca không đủ bằng chứng. Nó vẫn đưa ra câu trả lời với giọng chắc chắn như thường.'],
+    ['Đòi mã bằng chứng có thật chặn được mấy trên năm ca sai của lô sửa?', 'Không ca nào, vì các mã đều có thật nhưng không chứng minh được kết luận.'],
+    ['Checker cuối cùng theo nguyên tắc nào?', 'Mỗi loại kết luận phải kèm đúng loại bằng chứng mà nó cần.'],
+    ['Khi đổ lỗi cho một thay đổi, model phải dẫn gì?', 'Một dòng thay đổi và một dòng triệu chứng cùng nhắc một từ riêng, vì trùng giờ là chưa đủ.'],
+    ['Vì sao kết luận "vô hại" cần yêu cầu chặt hơn?', 'Vì sau kết luận đó không ai xem lại nữa, nên khi sai thì rất khó phát hiện.'],
+    ['Cách rẻ nhất để thử một checker mới là gì?', 'Cho nó chấm lại các bài đã nộp, rồi đếm cả số ca chặn đúng lẫn số ca từ chối oan.'],
+    ['Lô chấm cho thấy kiểu lỗi nào mà lô sửa không có?', 'Sự cố thật bị ghi là vô hại, 8 lượt. Một lô nhỏ có thể không chứa kiểu lỗi nguy hiểm nhất.'],
+    ['Checker chặt hơn phải trả thêm những gì?', '10 lượt gọi người thừa trên 48, và thêm khoảng 40% token mỗi ca.'],
+    ['Đưa mọi exception về fallback có mặt trái gì?', 'Nó che cả lỗi trong code của mình, nên fallback phải ghi lý do.'],
+    ['Vì sao không nên kỳ vọng tỉ lệ 1 trên 23 ở dự án khác?', 'Vì dữ liệu và checker do cùng một người viết, và lab mới thử một model trên 16 cảnh báo.'],
   ];
   const wrap = document.getElementById('flashWrap');
   function renderCards(list) {

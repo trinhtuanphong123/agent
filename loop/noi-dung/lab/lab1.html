@@ -190,17 +190,17 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-    <a href="#van-de">Lời hứa của ba lớp</a>
-    <a href="#chuan-bi">Bỏ model ra để nhìn cái khung</a>
-    <a href="#nguyen-ban">Chạy nguyên bản</a>
-    <a href="#pha">Bắt đầu phá</a>
-    <a class="sub" href="#sai-y-het">Model cứ sai y hệt thì sao?</a>
-    <a class="sub" href="#a-b">Sai theo kiểu A, B, A, B?</a>
-    <a class="sub" href="#tien">Trần tiền có biết mình tiêu bao nhiêu?</a>
-    <a class="sub" href="#exception">Model không trả lời thì sao?</a>
-    <a class="sub" href="#ly-do">Về fallback rồi, nhưng vì sao?</a>
-    <a class="sub" href="#bo-loc">Ca chưa từng tới tay model?</a>
-    <a href="#tra-loi">Vậy cái khung hỏng ở đâu?</a>
+    <a href="#van-de">Bộ khung ba lớp hứa điều gì?</a>
+    <a href="#chuan-bi">Vì sao thay model bằng model giả?</a>
+    <a href="#nguyen-ban">Nguyên bản chạy thế nào?</a>
+    <a href="#pha">Phá từng phần của bộ khung</a>
+    <a class="sub" href="#sai-y-het">Model lặp lại một câu sai</a>
+    <a class="sub" href="#a-b">Model đổi qua đổi lại hai câu sai</a>
+    <a class="sub" href="#tien">Một lượt đắt bất ngờ</a>
+    <a class="sub" href="#exception">Model không trả lời</a>
+    <a class="sub" href="#ly-do">Fallback không ghi lý do</a>
+    <a class="sub" href="#bo-loc">Bộ lọc đóng nhầm</a>
+    <a href="#tra-loi">Bộ khung hỏng ở những chỗ nào?</a>
     <a href="#mang-di">Mang sang dự án khác</a>
     <a href="#tom-lai">Tóm lại</a>
     <a href="#tu-kiem">Tự kiểm tra</a>
@@ -213,16 +213,16 @@
       <p class="kick">Module 2 · Loop · Lab 1</p>
       <h1>Lab 1: phá cái khung trước khi đưa model thật vào</h1>
 
-      <h2 id="van-de">Lời hứa của ba lớp</h2>
-      <p>Một hệ thống đang chạy thì bắn cảnh báo suốt ngày, và phần nhiều là chuyện vặt. Đưa cảnh báo nào cũng cho agent điều tra thì phí. Tắt bớt đi thì có ngày tắt nhầm cái quan trọng.</p>
-      <p>Bài thực hành của module này<span class="src">[1]</span> giải bằng ba lớp. Đầu tiên là một bộ lọc bằng code thường, thấy ca quen thì đóng luôn, không tốn đồng nào. Không chắc thì đưa vào một loop ngắn, trong đó model đoán nguyên nhân và đề xuất bước tiếp theo, còn một checker đứng ngoài chấm. Nếu loop không xong thì tới <strong>fallback</strong>: một đường viết sẵn, không cần model, gọi người trực dậy kèm cảnh báo gốc.</p>
-      <p>Nghe rất yên tâm, vì nó kèm một lời hứa: cảnh báo nào vào cũng có câu trả lời ra. Loop bí thì có luật dừng, dừng rồi thì có fallback đỡ. Nhưng lời hứa đó dựa vào vài dòng <code>if</code> đứng cạnh nhau, và mình muốn biết nó giữ được tới đâu. Vậy nên câu hỏi của lab này là: <strong>cái khung này hỏng ở đâu, khi còn chưa có model thật?</strong></p>
+      <h2 id="van-de">Bộ khung ba lớp hứa điều gì?</h2>
+      <p>Một hệ thống đang chạy có thể gửi cảnh báo suốt ngày, và phần lớn trong số đó không cần ai xử lý. Nếu cảnh báo nào cũng được giao cho agent điều tra thì rất tốn, còn nếu tắt bớt cảnh báo thì sẽ có lúc bạn tắt nhầm một cái quan trọng.</p>
+      <p>Bài thực hành của module này<span class="src">[1]</span> giải quyết việc đó bằng ba lớp. Lớp đầu là một bộ lọc viết bằng code thường, đóng ngay những ca quen thuộc mà không tốn tiền gọi model. Những ca còn lại đi vào một loop ngắn, trong đó model đoán nguyên nhân và đề xuất bước tiếp theo, còn một checker nằm ngoài model chấm câu trả lời. Nếu loop không cho ra kết quả thì cảnh báo được chuyển tới <strong>fallback</strong>, tức là một đường xử lý viết sẵn, không cần model, có nhiệm vụ gọi người trực và gửi kèm cảnh báo gốc.</p>
+      <p>Cách ghép này hứa rằng cảnh báo nào đi vào cũng có câu trả lời đi ra, vì loop bị kẹt thì đã có luật dừng, và sau luật dừng đã có fallback. Toàn bộ lời hứa đó dựa vào vài dòng <code>if</code> đặt cạnh nhau, nên mình muốn kiểm tra chúng trước khi tin. Câu hỏi của lab này là: bộ khung hỏng ở đâu, khi còn chưa có model thật?</p>
 
-      <h2 id="chuan-bi">Bỏ model ra để nhìn cái khung</h2>
-      <p>Sao không cắm luôn model thật vào mà xem? Vì khi kết quả sai, bạn sẽ không biết nên trách ai. Model hôm nay trả lời dở, hay cái khung xử lý dở một câu trả lời bình thường? Model thật còn đổi ý giữa hai lần chạy, nên thấy lỗi rồi cũng chưa chắc gọi nó ra lại được.</p>
-      <p>Mình thay model bằng một diễn viên đóng theo kịch bản. Kịch bản nói "lượt nào cũng trả lời sai y như nhau" thì nó làm đúng như thế, lần nào chạy cũng vậy, không gọi mạng và không tốn tiền. Phần còn lại là code của bài, giữ nguyên logic. Mình chỉ thay diễn viên, vài hằng số và cảnh báo đầu vào, nên thứ gì hỏng là hỏng sẵn trong khung.</p>
-      <p>Mỗi kịch bản mình ghi hai thứ trước khi chạy: đoán nó sẽ thoát ở đâu, và một hệ tử tế thì đáng ra phải làm gì. Sau đó mới xem nó ra lối nào, gọi model mấy lần. Còn tiền trong bài này là số giả định, bài gốc đặt sẵn mỗi lượt $0.02 và trần $0.10 cho mỗi cảnh báo.</p>
-      <p>Đây là đường đi của một cảnh báo, vẽ đúng thứ tự code chạy. Bạn thử tìm chỗ hở trước khi đọc tiếp nhé.</p>
+      <h2 id="chuan-bi">Vì sao thay model thật bằng model giả?</h2>
+      <p>Nếu dùng model thật ngay từ đầu thì khi kết quả sai, mình sẽ khó biết lỗi do model trả lời kém hay do bộ khung xử lý kém một câu trả lời bình thường. Model thật còn có thể trả lời khác nhau giữa hai lần chạy, nên một lỗi đã thấy chưa chắc tái hiện lại được.</p>
+      <p>Vì vậy mình thay model bằng một hàm trả lời theo kịch bản. Nếu kịch bản ghi là lượt nào cũng trả về cùng một câu sai thì hàm làm đúng như thế ở mọi lần chạy, không gọi mạng và không tốn tiền. Phần còn lại là code của bài với logic giữ nguyên. Mình chỉ thay model, vài hằng số và cảnh báo đầu vào, nên những lỗi tìm được đều có sẵn trong bộ khung.</p>
+      <p>Trước khi chạy mỗi kịch bản, mình ghi lại hai điều: dự đoán cảnh báo sẽ thoát ra ở đâu, và một hệ hoạt động đúng thì phải làm gì với nó. Sau khi chạy, mình đối chiếu với lối ra thật và số lần gọi model. Tiền trong bài này là số giả định, vì bài gốc đặt sẵn giá mỗi lượt là $0.02 và trần là $0.10 cho mỗi cảnh báo.</p>
+      <p>Hình dưới đây vẽ đường đi của một cảnh báo theo đúng thứ tự code chạy. Bạn thử tìm những chỗ có thể hỏng trước khi đọc tiếp.</p>
       <figure>
         <svg viewBox="0 0 640 418" role="img" aria-label="Một cảnh báo qua bộ lọc, rồi vào loop: model chẩn đoán, checker, kiểm tra lặp, trần tiền, trần lượt; ba lối ra cuối đều dẫn về fallback">
           <defs><marker id="arr-khung" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -250,34 +250,34 @@
             <text class="dim" x="238" y="73">không</text><text class="dim" x="238" y="213">thiếu</text><text class="dim" x="238" y="281">không</text><text class="dim" x="238" y="349">không</text>
           </g>
         </svg>
-        <figcaption><b>Hình 1.</b> Chỉ ô viền xanh gọi model. Hai ô mà checker xem là "nguyên nhân" và "bước tiếp theo".</figcaption>
+        <figcaption><b>Hình 1.</b> Chỉ ô viền xanh gọi model. Hai ô mà checker kiểm tra là "nguyên nhân" và "bước tiếp theo".</figcaption>
       </figure>
 
-      <h2 id="nguyen-ban">Chạy nguyên bản</h2>
-      <p>Bài kèm sẵn ba cảnh báo, và cả ba đi đúng như lời giới thiệu. Backup đêm báo thành công thì bộ lọc đóng, không gọi model lần nào. Một lỗi timeout thì model đoán được ngay, checker cho qua ở lượt 1. Còn lỗi 502 chập chờn từ dịch vụ thanh toán thì model bó tay, trả về hai ô trống hai lần liền, nên kiểm tra lặp bắt được ở lượt 2 và chuyển cho người trực.</p>
-      <p>Bài còn gợi ý thêm một cảnh báo quen thuộc nữa để xem số lần gọi model giảm. Mình thêm, và tổng vẫn là 3 lần. Thứ giảm là số lần gọi <em>trên mỗi cảnh báo</em>, từ 1 xuống 0,75. Bộ lọc không làm những ca khó rẻ đi, nó chỉ thêm ca miễn phí vào mẫu số.</p>
-      <p>Ba lớp, ba lối ra, lối nào cũng có câu trả lời. Tới đây thì lời hứa vẫn nguyên.</p>
+      <h2 id="nguyen-ban">Bộ khung nguyên bản chạy thế nào?</h2>
+      <p>Bài có sẵn ba cảnh báo mẫu, và cả ba đều đi đúng như bài mô tả. Cảnh báo backup đêm thành công được bộ lọc đóng mà không gọi model lần nào. Với lỗi timeout, model đoán được nguyên nhân ngay và checker cho qua ở lượt 1. Với lỗi 502 chập chờn từ dịch vụ thanh toán, model trả về hai ô trống trong hai lượt liền, nên kiểm tra lặp dừng loop ở lượt 2 và cảnh báo được chuyển cho người trực.</p>
+      <p>Bài còn gợi ý thêm một cảnh báo quen thuộc nữa để thấy số lần gọi model giảm xuống. Khi mình thêm vào thì tổng số lần gọi vẫn là 3, còn số lần gọi <em>trên mỗi cảnh báo</em> giảm từ 1 xuống 0,75. Bộ lọc không làm những ca khó rẻ đi. Con số trung bình giảm vì có thêm một ca không tốn lần gọi nào.</p>
+      <p>Như vậy, với các cảnh báo mẫu thì cả ba lớp đều hoạt động và cảnh báo nào cũng có câu trả lời. Các mẫu này chưa thử những tình huống xấu hơn, chẳng hạn model trả lời sai mà đủ định dạng, hoặc không trả lời.</p>
 
-      <h2 id="pha">Bắt đầu phá</h2>
+      <h2 id="pha">Phá từng phần của bộ khung</h2>
 
-      <h3 id="sai-y-het">Model cứ sai y hệt thì sao?</h3>
-      <p>Mình bắt đầu từ thí nghiệm mà chính bài gợi ý: cho model trả mãi một câu sai, rồi xem loop thoát ở lượt 2 nhờ kiểm tra lặp. Diễn viên đầu tiên trả lời thiếu ô "nguyên nhân". Đúng như bài nói, lượt 2 là dừng, về fallback.</p>
-      <p>Rồi mình đổi đúng một thứ. Vẫn sai, vẫn y hệt mỗi lượt, nhưng lần này điền đủ hai ô: sự cố nằm ở dịch vụ thanh toán, còn diễn viên khăng khăng là "DNS hỏng, khởi động lại DNS". Bạn đoán nó thoát ở lượt mấy?</p>
-      <p>Lượt 1. Và nó thoát bằng cửa thành công. Checker chỉ hỏi hai ô đã có chữ chưa, mà có chữ thì đúng là có rồi. Kiểm tra lặp cần ít nhất hai lượt để so, nên nó chưa kịp có việc gì làm thì câu trả lời sai đã ra tới tay người dùng.</p>
+      <h3 id="sai-y-het">Kiểm tra lặp có bắt được một câu sai lặp lại y hệt không?</h3>
+      <p>Mình bắt đầu từ thí nghiệm do chính bài gợi ý, là cho model trả mãi một câu sai rồi xem loop thoát ở lượt 2 nhờ kiểm tra lặp. Khi câu sai đó thiếu ô "nguyên nhân", kết quả đúng như bài nói: loop dừng ở lượt 2 và chuyển sang fallback.</p>
+      <p>Sau đó mình đổi đúng một yếu tố. Model vẫn trả về cùng một câu sai ở mọi lượt, nhưng lần này câu đó điền đủ cả hai ô: sự cố thật nằm ở dịch vụ thanh toán, còn model trả lời là "DNS hỏng, khởi động lại DNS". Đọc thứ tự các dòng code, mình đoán câu này sẽ được cho qua ngay.</p>
+      <p>Kết quả đúng là loop thoát ở lượt 1 và báo thành công. Checker chỉ kiểm tra xem hai ô đã có chữ hay chưa, nên một câu sai nhưng điền đủ vẫn đạt. Kiểm tra lặp thì cần ít nhất hai lượt để so sánh, nên câu trả lời sai đã được trả về trước khi nó có dịp chạy.</p>
 <pre><code>if checker(diagnosis):                 # chỉ hỏi: hai ô có chữ không?
     return diagnosis                   # sai mà đủ chữ thì ra ở đây, lượt 1
 if len(history) &gt;= 2 and history[-1] == history[-2]:
     break                              # chỉ tới được khi checker đã từ chối</code></pre>
-      <p>Mình thử một câu trả lời còn lười hơn: nguyên nhân "unknown", bước tiếp theo "investigate further". Cũng qua ngay lượt 1. Về mặt hình thức đây là một chẩn đoán hoàn chỉnh. Về mặt nội dung thì nó là một cái nhún vai, và người trực không được gọi vì hệ thống tin là việc đã xong.</p>
-      <p>Vậy câu "lặp y hệt thì thoát ở lượt 2" đúng, nhưng chỉ đúng với những câu sai mà checker nhận ra là sai. <strong>Luật dừng chỉ canh được phần mà checker từ chối.</strong></p>
+      <p>Mình thử tiếp một câu không có nội dung gì, với nguyên nhân là "unknown" và bước tiếp theo là "investigate further". Câu này cũng được cho qua ở lượt 1. Nó đúng định dạng của một chẩn đoán nhưng không giúp được ai, và người trực không được gọi vì hệ thống coi như việc đã xong.</p>
+      <p>Như vậy, câu "lặp y hệt thì thoát ở lượt 2" của bài chỉ đúng với những câu sai mà checker nhận ra là sai. <strong>Các luật dừng chỉ chạy sau khi checker đã từ chối một câu trả lời</strong>, nên chúng không bù được cho một checker quá dễ.</p>
 
-      <h3 id="a-b">Sai theo kiểu A, B, A, B?</h3>
-      <p>Giờ cho checker làm đúng việc của nó, tức là lần nào cũng từ chối, và bắt diễn viên đổi qua đổi lại giữa hai câu trả lời. Ngoài đời đây là kiểu model thử cách này, thấy hỏng, quay lại cách kia, rồi quên mất mình đã thử. Bài gốc chỉ cho 3 lượt, quá ngắn để thấy gì, nên mình nới lên 20.</p>
-      <p>Nó chạy tới lượt 6. Kiểm tra lặp không thấy gì, vì nó chỉ so hai lượt đứng cạnh nhau, mà A với B thì khác nhau thật. Thứ chặn nó lại là trần tiền. Bỏ luôn trần tiền thì nó đi hết cả 20 lượt, tiêu $0.40 giả định cho đúng hai ý tưởng.</p>
-      <p>Đây là lúc thấy rõ vì sao cần nhiều lối ra: lối này lọt thì còn lối kia. Có điều, lần này mình được trần tiền cứu, nên phải hỏi tiếp xem trần tiền đáng tin tới đâu.</p>
+      <h3 id="a-b">Loop dừng ở đâu khi model đổi qua đổi lại giữa hai câu sai?</h3>
+      <p>Ở ca này, model giả luân phiên hai câu trả lời A và B, và cả hai đều thiếu ô nên lượt nào checker cũng từ chối. Ngoài đời, chuyện này xảy ra khi model thử một cách, thấy không được, chuyển sang cách khác rồi lại quay về cách đầu. Bài gốc chỉ cho 3 lượt, quá ít để thấy sự lặp lại, nên mình tăng lên 20 lượt.</p>
+      <p>Loop chạy tới lượt 6 rồi dừng vì chạm trần tiền. Kiểm tra lặp không phát hiện được gì vì nó chỉ so hai lượt đứng cạnh nhau, mà A luôn khác B. Khi mình bỏ luôn trần tiền thì loop chạy hết cả 20 lượt và tiêu $0.40 giả định cho đúng hai ý tưởng.</p>
+      <p>Ca này cho thấy vì sao loop cần nhiều lối ra, vì tình huống mà luật này bỏ sót vẫn có thể bị luật khác chặn lại. Ở đây trần tiền là thứ đã chặn, nên mình kiểm tra tiếp xem nó đáng tin tới mức nào.</p>
 
-      <h3 id="tien">Trần tiền có biết mình tiêu bao nhiêu?</h3>
-      <p>Không. Sau mỗi lượt, code cộng thêm một hằng số $0.02, bất kể lượt đó thật ra tốn bao nhiêu. Bài gốc có ghi chú bên cạnh là hãy thay bằng số thật. Mình muốn xem nếu quên thì sao, nên cho mỗi lượt thật tốn $0.50, kiểu một lượt nuốt phải cục log khổng lồ, và để nguyên hằng số.</p>
+      <h3 id="tien">Trần tiền có chặn được một lượt đắt bất ngờ không?</h3>
+      <p>Trần tiền trong bài không biết mỗi lượt thật sự tốn bao nhiêu, vì sau mỗi lượt code chỉ cộng thêm một hằng số $0.02. Bài gốc có ghi chú rằng nên thay hằng số này bằng số thật. Để xem chuyện gì xảy ra khi quên làm việc đó, mình cho mỗi lượt thật tốn $0.50, chẳng hạn vì model phải đọc một file log rất lớn, và để nguyên hằng số.</p>
       <figure>
         <svg viewBox="0 0 640 244" role="img" aria-label="Sau ba lượt, tiền thật là 1,50 đô trong khi vòng lặp chỉ đếm được 0,06 đô, dưới trần 0,10 đô">
           <g style="stroke:var(--rule);stroke-width:1"><path d="M50,210 H480"/><path d="M50,150 H480"/><path d="M50,90 H480"/><path d="M50,30 H480"/></g>
@@ -292,47 +292,47 @@ if len(history) &gt;= 2 and history[-1] == history[-2]:
           <g font-size="13"><text x="490" y="34">tiền thật: $1.50</text><text x="490" y="213">loop đếm: $0.06</text></g>
           <text class="dim" x="350" y="190" font-size="12.5">trần $0.10</text>
         </svg>
-        <figcaption><b>Hình 2.</b> Nhìn khoảng cách giữa hai đường. Trần tiền canh đường nằm sát đáy, nên không bao giờ kêu. Giá mỗi lượt là số giả định.</figcaption>
+        <figcaption><b>Hình 2.</b> Khoảng cách giữa hai đường là số tiền mà loop không biết mình đã tiêu. Trần tiền được so với đường nằm sát đáy nên không bao giờ kích hoạt. Giá mỗi lượt là số giả định.</figcaption>
       </figure>
-      <p>Hết ba lượt, tiền thật là $1.50, gấp 15 lần trần, còn loop thì vẫn tin mình mới tiêu $0.06. Khi mình khai đúng giá $0.50, nó dừng ngay sau lượt đầu. Đỡ hơn nhiều, nhưng cũng đã lố $0.40, vì tiền được kiểm sau khi gọi. Một lượt đắt bất ngờ thì trần tiền chỉ chặn được lượt kế tiếp.</p>
-      <p>Tính thêm một chút thì ra chuyện buồn cười hơn. Với chính các con số của bài, 3 lượt nhân $0.02 là $0.06, nên trần $0.10 không bao giờ chạm tới. Mình tăng dần giá mỗi lượt để tìm lúc nó có ích: $0.03 vẫn chưa chạm, $0.04 và $0.05 thì có kích hoạt nhưng đã là lượt cuối, chặn cũng như không. Phải đắt hơn $0.05 nó mới thật sự bớt được một lượt. Một cái phanh chưa từng được đạp thì bạn cũng không biết là nó có ăn hay không.</p>
+      <p>Sau ba lượt, tiền thật là $1.50, gấp 15 lần trần, trong khi loop mới đếm được $0.06. Khi mình khai đúng giá $0.50 thì loop dừng ngay sau lượt đầu. Kết quả này tốt hơn nhiều nhưng vẫn vượt trần $0.40, vì code kiểm tra tiền sau khi đã gọi model. Khi một lượt đắt bất ngờ, trần tiền chỉ ngăn được các lượt tiếp theo.</p>
+      <p>Với chính các con số của bài, trần tiền cũng không có tác dụng gì, vì 3 lượt nhân $0.02 mới được $0.06, thấp hơn trần $0.10. Mình tăng dần giá mỗi lượt để tìm mức mà trần bắt đầu có ích. Ở $0.03 trần vẫn chưa bị chạm. Ở $0.04 và $0.05 trần có kích hoạt, nhưng lúc đó đã là lượt cuối nên không tiết kiệm được gì. Mỗi lượt phải đắt hơn $0.05 thì trần mới bớt được một lượt. Vì thế, khi đặt một giới hạn, bạn nên thử ít nhất một ca thật sự chạm tới nó để biết nó có hoạt động.</p>
 
-      <h3 id="exception">Model không trả lời thì sao?</h3>
-      <p>Tới giờ diễn viên nào cũng trả lời, dù là trả lời bậy. Nhưng API thì có lúc timeout. Mình cho model ném lỗi mạng, rồi cho nó trả về rỗng. Cả hai lần chương trình chết tại chỗ, không có fallback, không có kết quả.</p>
-      <p>Nhìn lại Hình 1 sẽ thấy vì sao. Mọi mũi tên về fallback đều đi ra từ một câu hỏi "có hay không", còn exception thì không đi theo mũi tên nào. Nó nhảy thẳng ra khỏi hình. Đáng tiếc là đường fallback chẳng cần model để chạy, nên model sập chính là lúc nó hữu ích nhất.</p>
-      <p>Lỗi cũng không cần đến từ model. Một cảnh báo thiếu trường "nguồn" làm chương trình chết ngay ở bộ lọc, trước cả khi vào loop. Mình đặt nó vào vị trí thứ hai trong bốn cảnh báo thì chỉ cảnh báo đầu tiên được xử lý. Hai cảnh báo lành lặn đứng sau bị bỏ rơi chung.</p>
-      <p>Bài gốc nói mọi lối ra không phải "checker cho qua" đều về fallback. Với ba lối ra viết sẵn thì đúng, kể cả khi mình đặt số lượt bằng 0. Với lối ra không ai viết thì sai.</p>
+      <h3 id="exception">Khi model không trả lời thì cảnh báo có về fallback không?</h3>
+      <p>Trong các ca trên, model luôn trả về một câu nào đó, còn API thật thì có lúc timeout. Mình cho model ném lỗi mạng, rồi ở một ca khác cho nó trả về rỗng. Cả hai lần chương trình đều dừng hẳn vì lỗi, không chạy fallback và không trả về kết quả nào.</p>
+      <p>Hình 1 cho thấy nguyên nhân. Mọi mũi tên dẫn tới fallback đều bắt đầu từ một câu hỏi có hoặc không, còn exception thì thoát thẳng ra khỏi hàm mà không đi qua câu hỏi nào. Đường fallback vốn không cần model để chạy, nên nó có ích nhất chính vào lúc model gặp sự cố, và đó lại là lúc bộ khung này không dùng tới nó.</p>
+      <p>Lỗi cũng có thể đến từ dữ liệu đầu vào. Một cảnh báo thiếu trường "nguồn" làm chương trình dừng ngay ở bộ lọc, trước khi vào loop. Khi mình đặt cảnh báo này ở vị trí thứ hai trong bốn cảnh báo thì chỉ cảnh báo đầu tiên được xử lý, còn hai cảnh báo bình thường đứng sau cũng bị bỏ qua.</p>
+      <p>Bài gốc nói rằng mọi lối ra ngoài "checker cho qua" đều về fallback. Điều này đúng với ba lối ra được viết sẵn là lặp, hết tiền và hết lượt, kể cả khi mình đặt số lượt bằng 0. Nó không đúng khi có exception, vì code không có nhánh nào xử lý trường hợp đó.</p>
 
-      <h3 id="ly-do">Về fallback rồi, nhưng vì sao?</h3>
-      <p>Trong lúc chấm các ca trên, mình vướng một chuyện nhỏ. Lặp, hết tiền, hết lượt đều trả về đúng một kết quả giống hệt nhau, chỉ ghi là "fallback". Muốn biết loop ra bằng lối nào, mình phải theo dõi xem dòng code nào chạy cuối cùng.</p>
-      <p>Trong lab thì làm vậy được, chứ lúc chạy thật thì không ai ngồi soi như thế. Bài khuyên theo dõi tỉ lệ fallback như một chỉ số sức khoẻ, và lời khuyên đó hợp lý. Nhưng nếu một sáng tỉ lệ ấy tăng gấp đôi, bạn sẽ không biết nên sửa prompt, nới trần hay đi xem model có đang lặp không. Thiếu mỗi một chữ ghi lý do.</p>
+      <h3 id="ly-do">Nhìn kết quả fallback có biết loop dừng vì sao không?</h3>
+      <p>Kết quả trả về không cho biết điều đó. Dù loop dừng vì lặp, hết tiền hay hết lượt thì kết quả cũng giống hệt nhau và chỉ ghi là "fallback". Khi chấm các ca ở trên, mình phải theo dõi dòng code nào chạy cuối cùng mới biết loop thoát bằng lối nào.</p>
+      <p>Cách theo dõi đó làm được trong lab nhưng không hợp với một hệ đang chạy thật. Bài khuyên theo dõi tỉ lệ fallback như một chỉ số sức khoẻ, và lời khuyên này hợp lý. Tuy vậy, nếu một hôm tỉ lệ đó tăng gấp đôi thì bạn sẽ không biết nên sửa prompt, nới trần tiền hay kiểm tra xem model có đang lặp không, vì mỗi nguyên nhân cần một cách sửa khác. Bộ khung chỉ cần ghi thêm lý do dừng vào kết quả là bạn phân biệt được.</p>
 
-      <h3 id="bo-loc">Ca chưa từng tới tay model?</h3>
-      <p>Còn lớp đầu tiên, lớp rẻ nhất và trông vô hại nhất. Điều kiện của nó chỉ có một dòng:</p>
+      <h3 id="bo-loc">Bộ lọc có đóng nhầm cảnh báo nguy hiểm không?</h3>
+      <p>Bộ lọc là lớp rẻ nhất và chỉ có một dòng điều kiện, nhưng nó quyết định cảnh báo nào không bao giờ được xem tới:</p>
 <pre><code>if alert["source"] == "cron" or "finished ok" in message:
     return {"cause": "known-benign pattern", "next_step": "close", "via": "filter"}</code></pre>
-      <p>Mình gửi vào một cảnh báo từ <code>cron</code>: "nightly backup FAILED: disk full". Bộ lọc đóng nó lại, ghi là "ca vô hại quen thuộc". Chữ FAILED nằm sờ sờ ở đó nhưng không ai đọc, vì vế đầu của điều kiện chỉ nhìn nguồn, và cứ từ <code>cron</code> là đóng.</p>
-      <p>Trong các ca mình thử, đây là ca mình ngại nhất. Không loop, không checker, không fallback nào có cơ hội sửa lại, vì cảnh báo chưa bao giờ đi tới chúng. Và trong sổ, dòng ghi cho backup hỏng giống hệt dòng ghi cho backup thành công. Tới ngày cần khôi phục dữ liệu mới biết.</p>
-      <p>Vế thứ hai của điều kiện không nằm trong các ca phá của mình, mình để dành cho bạn. Hãy viết một cảnh báo thật sự nguy hiểm, không đến từ <code>cron</code>, mà bộ lọc vẫn đóng lại. Khối dưới đây chạy đúng logic của bài, với diễn viên gốc chỉ biết mỗi lỗi timeout.</p>
+      <p>Mình gửi vào một cảnh báo từ <code>cron</code> có nội dung "nightly backup FAILED: disk full". Bộ lọc đóng nó và ghi là "ca vô hại quen thuộc". Vế đầu của điều kiện chỉ xét nguồn, nên mọi cảnh báo từ <code>cron</code> đều bị đóng dù nội dung có chữ FAILED.</p>
+      <p>Mình lo về ca này nhất trong các ca đã thử. Cảnh báo bị đóng trước khi tới loop, checker hay fallback, nên không lớp nào phía sau có cơ hội sửa lại. Bản ghi của lần backup hỏng cũng giống hệt bản ghi của một lần backup thành công, nên có thể tới khi cần khôi phục dữ liệu mới có người phát hiện ra.</p>
+      <p>Các ca phá của mình chưa thử vế thứ hai của điều kiện, và mình để phần đó cho bạn. Hãy viết một cảnh báo thật sự nguy hiểm, không đến từ <code>cron</code>, mà bộ lọc vẫn đóng lại. Khối dưới đây chạy đúng logic của bài, với model giả nguyên bản chỉ nhận ra lỗi timeout.</p>
       <div class="sim">
         <label><span>Nguồn</span><select id="thuNguon"><option>api</option><option>database</option><option>cron</option></select></label>
         <label><span>Nội dung cảnh báo</span><input type="text" id="thuNoiDung" value="intermittent 502 from payments" autocomplete="off"></label>
         <button class="tbtn" id="thuChay"><span class="lbl">▶ gửi cảnh báo</span></button>
-        <div id="thuLog" class="sim-log" aria-live="polite">Đoán trước đã: nó sẽ ra ở lớp nào?</div>
+        <div id="thuLog" class="sim-log" aria-live="polite">Bạn đoán cảnh báo này sẽ ra ở lớp nào?</div>
       </div>
 
-      <h2 id="tra-loi">Vậy cái khung hỏng ở đâu?</h2>
-      <p>Mình chạy tất cả 13 ca phá, và 9 ca không làm được điều một hệ tử tế phải làm. Đừng đọc con số đó thành "khung này hỏng 70%": các ca là do mình chọn để phá, nên tỉ lệ không nói lên gì. Thứ có giá trị là danh sách chỗ hở, mỗi chỗ kèm một ca gọi ra lại được bất cứ lúc nào.</p>
-      <p>Các chỗ hở này nguy hiểm không đều nhau, và chỗ nguy hiểm nhất lại là chỗ im lặng nhất. Chương trình chết vì lỗi mạng thì khó chịu, nhưng có người biết ngay. Hai chỗ đáng sợ nhất, checker chỉ đếm chữ và bộ lọc chỉ nhìn nguồn, thì trông y như mọi việc đang tốt đẹp.</p>
+      <h2 id="tra-loi">Bộ khung hỏng ở những chỗ nào?</h2>
+      <p>Mình chạy tất cả 13 ca phá, và ở 9 ca bộ khung không làm được điều mà một hệ hoạt động đúng phải làm. Con số này không có nghĩa là bộ khung hỏng 70%, vì các ca đều do mình chọn để phá nên tỉ lệ không nói lên điều gì. Phần dùng được là danh sách sáu chỗ hỏng dưới đây, mỗi chỗ kèm một ca có thể tái hiện bất cứ lúc nào.</p>
+      <p>Hai chỗ nguy hiểm nhất là checker chỉ xem ô có chữ và bộ lọc chỉ xem nguồn, vì khi chúng sai thì kết quả vẫn trông như thành công. Các chỗ còn lại làm tốn thêm tiền, khó chẩn đoán, hoặc làm chương trình dừng hẳn. Chương trình dừng thì gây phiền, nhưng sẽ có người biết ngay.</p>
       <table>
-        <thead><tr><th>Chỗ hở</th><th>Ca gọi ra nó</th><th>Nhìn từ ngoài thấy gì</th></tr></thead>
+        <thead><tr><th>Chỗ hỏng</th><th>Ca tái hiện</th><th>Nhìn từ ngoài thấy gì</th></tr></thead>
         <tbody>
           <tr class="hl"><td>Checker chỉ xem ô có chữ</td><td>Sai mà điền đủ, hoặc "unknown"</td><td>Thành công ở lượt 1</td></tr>
-          <tr class="hl"><td>Bộ lọc tin nguồn hơn nội dung</td><td>cron báo backup FAILED</td><td>Ca vô hại, đã đóng</td></tr>
-          <tr><td>Chỉ so hai lượt liền nhau</td><td>A, B, A, B</td><td>Agent đang chăm chỉ làm việc</td></tr>
+          <tr class="hl"><td>Bộ lọc xét nguồn mà không đọc nội dung</td><td>cron báo backup FAILED</td><td>Ca vô hại, đã đóng</td></tr>
+          <tr><td>Kiểm tra lặp chỉ so hai lượt liền nhau</td><td>A, B, A, B</td><td>Agent vẫn đang chạy</td></tr>
           <tr><td>Trần tiền cộng hằng số</td><td>Lượt thật tốn $0.50</td><td>Bình thường, cho tới khi có hoá đơn</td></tr>
           <tr><td>Exception không về fallback</td><td>Lỗi mạng, trả rỗng, thiếu trường</td><td>Chương trình dừng</td></tr>
-          <tr><td>Fallback không ghi lý do</td><td>Lặp, hết tiền, hết lượt</td><td>Ba nguyên nhân, một kết quả</td></tr>
+          <tr><td>Fallback không ghi lý do</td><td>Lặp, hết tiền, hết lượt</td><td>Ba nguyên nhân cho cùng một kết quả</td></tr>
         </tbody>
       </table>
       <details class="layer" style="margin-bottom:20px"><summary><span class="name">Xem đủ 13 ca</span><span class="q">lối ra, số lần gọi model, tiền giả định</span><span class="chev">›</span></summary><div class="body">
@@ -354,55 +354,56 @@ if len(history) &gt;= 2 and history[-1] == history[-2]:
             <tr><td>cron báo backup FAILED</td><td>bộ lọc đóng</td><td>0 lần, $0</td><td class="fail">không</td></tr>
           </tbody>
         </table>
-        <p>"Đạt" nghĩa là làm đúng điều mình đặt ra trước khi chạy. Hai ngưỡng là do mình chọn: A, B, A, B phải bị nhận ra trong 4 lượt, và tiền được lố tối đa một lượt.</p>
+        <p>"Đạt" nghĩa là bộ khung làm đúng điều mình đã ghi trước khi chạy. Có hai ngưỡng do mình tự chọn: chuỗi A, B, A, B phải bị nhận ra trong 4 lượt, và tiền được vượt trần tối đa một lượt.</p>
       </div></details>
-      <p>Lab này cũng có giới hạn rõ ràng. Mình đoán đúng cả 13 ca, và chuyện đó chẳng có gì để khoe: code ngắn, đọc là lần ra được, có ca còn đã chạy nháp từ lúc viết bài lý thuyết. Kịch bản chạy lần nào cũng như nhau nên một lần là đủ. Nhưng diễn viên chỉ cho biết khung sẽ làm gì <em>nếu</em> model trả lời như vậy. Model thật có hay trả lời đủ ô mà sai không, có hay lặp không, mỗi lượt tốn bao nhiêu, thì chưa biết.</p>
-      <p>Mình nghi nhất là chỗ checker, vì model thật hiếm khi để trống ô nào. Nếu đúng thế, "đủ hai ô" gần như lúc nào cũng đúng, và checker gần như không chấm gì cả. Đó mới là phỏng đoán. <a href="lab2.html">Lab 2</a> vá các chỗ hở khác, giữ nguyên checker này, đưa model thật vào rồi đếm: trong những kết quả được cho qua, bao nhiêu cái vẫn sai?</p>
+      <p>Mình đoán đúng lối ra của cả 13 ca, nhưng điều này không chứng minh được gì nhiều, vì code ngắn, đọc kỹ là lần ra được, và có ca mình đã chạy nháp từ lúc viết bài lý thuyết. Mỗi ca chỉ cần chạy một lần vì model giả cho kết quả giống nhau ở mọi lần chạy.</p>
+      <p>Cách làm này chỉ cho biết bộ khung sẽ làm gì <em>nếu</em> model trả lời theo một kiểu nhất định. Nó không cho biết model thật có hay trả lời đủ ô mà sai không, có hay lặp không, và mỗi lượt tốn bao nhiêu.</p>
+      <p>Mình nghi ngờ checker nhiều nhất, vì theo phỏng đoán của mình thì model thật hiếm khi để trống ô nào. Nếu đúng như vậy thì gần như câu trả lời nào cũng qua được checker, và nó gần như không kiểm tra gì. <a href="lab2.html">Lab 2</a> vá các chỗ hỏng khác, giữ nguyên checker này, đưa model thật vào rồi đếm xem trong những kết quả được cho qua có bao nhiêu kết quả vẫn sai.</p>
 
       <h2 id="mang-di">Mang sang dự án khác</h2>
-      <p>Cái khung nào có dạng "thử vài lần, không được thì có đường lui" cũng đáng đem ra phá kiểu này: agent, hàng đợi có retry, pipeline trích dữ liệu bằng model. Dấu hiệu nên làm ngay là khi bạn chưa từng thấy đường lui chạy lần nào, hoặc khi tỉ lệ thành công đẹp tới mức không ai xem lại các ca thành công.</p>
-      <p>Cách làm là thay model bằng một hàm trả lời theo kịch bản, rồi cho nó đóng vài vai khó chịu: sai mà đủ định dạng, đổi qua đổi lại, đắt bất ngờ, ném lỗi, trả rỗng. Thêm một đầu vào nguy hiểm khoác áo ca quen. Với mỗi vai, viết trước điều hệ phải làm, rồi mới chạy. Nếu nhờ AI viết, hãy yêu cầu mỗi lối ra có ít nhất một ca đi tới, và kết quả phải ghi rõ ra bằng lối nào.</p>
-      <p>Muốn biết việc phá có ích không, giữ các ca đó làm test: trước khi vá phải trượt, vá xong phải qua, và những ca vốn đang đạt không được hỏng theo. Phần vá thì mình chưa làm, nên trang này chưa nói được cách vá nào tốt.</p>
-      <p>Còn khi điều bạn muốn biết là model có trả lời <em>đúng</em> không thì cách này không giúp gì. Diễn viên chỉ nói những gì bạn viết cho nó. Câu hỏi về chất lượng cần model thật và một bộ ca có đáp án. Và nếu chỉ có một lời gọi model, không loop, không đường lui, thì vài test cho lỗi mạng và câu trả lời hỏng định dạng là đủ.</p>
+      <p>Bạn có thể kiểm tra theo cách này với mọi bộ khung có dạng "thử vài lần, không được thì chuyển sang đường dự phòng", chẳng hạn agent, hàng đợi có retry hay pipeline trích dữ liệu bằng model. Bạn nên làm sớm nếu chưa từng thấy đường dự phòng chạy lần nào, hoặc nếu tỉ lệ thành công cao tới mức không ai xem lại các ca thành công.</p>
+      <p>Cách làm là thay model bằng một hàm trả lời theo kịch bản, rồi cho nó lần lượt trả lời sai mà đủ định dạng, đổi qua đổi lại, tốn tiền bất ngờ, ném lỗi và trả về rỗng. Bạn cũng nên thêm một đầu vào nguy hiểm nhưng trông giống ca quen thuộc để thử bộ lọc. Với mỗi kịch bản, hãy viết trước điều hệ phải làm rồi mới chạy, để không bị kết quả ảnh hưởng tới tiêu chuẩn chấm. Nếu bạn nhờ AI viết, hãy yêu cầu mỗi lối ra có ít nhất một ca đi tới và kết quả phải ghi rõ đã ra bằng lối nào.</p>
+      <p>Để đo hiệu quả, bạn giữ các ca đó lại làm test. Trước khi vá, những ca hỏng phải trượt, và sau khi vá thì chúng phải qua, trong khi những ca vốn đang đạt vẫn phải đạt. Lab này chưa vá gì nên chưa cho biết cách vá nào tốt.</p>
+      <p>Cách này không dùng được khi bạn muốn biết model có trả lời <em>đúng</em> hay không, vì model giả chỉ trả về những gì bạn viết sẵn. Câu hỏi về chất lượng cần model thật và một bộ ca có đáp án. Nếu ứng dụng của bạn chỉ có một lời gọi model, không có loop và không có đường dự phòng, thì vài test cho lỗi mạng và câu trả lời hỏng định dạng là đủ.</p>
 
       <h2 id="tom-lai">Tóm lại</h2>
-      <p>Mình thay model bằng diễn viên để xem riêng cái khung, và thấy lời hứa "ca nào cũng có câu trả lời" chỉ đứng vững ở những lối ra có người viết sẵn. Gặp exception thì nó gãy, nhưng gãy ồn ào nên dễ biết. Đáng lo hơn là hai chỗ gãy trong im lặng: checker gật đầu với bất cứ thứ gì có chữ, và bộ lọc đóng cảnh báo mà không đọc nội dung. Luật dừng, trần tiền và fallback đều đứng sau hai chỗ đó, nên khi chúng nói "ổn" thì không còn ai hỏi lại.</p>
+      <p>Khi thay model bằng một hàm trả lời theo kịch bản, mình thấy lời hứa "cảnh báo nào cũng có câu trả lời" chỉ đúng với những lối ra đã được viết sẵn, còn exception thì làm chương trình dừng mà không chạy fallback. Lỗi đó dễ phát hiện. Hai lỗi khó phát hiện hơn nằm ở checker, vốn cho qua mọi câu trả lời điền đủ ô, và ở bộ lọc, vốn đóng cảnh báo mà không đọc nội dung. Luật dừng, trần tiền và fallback chỉ hoạt động khi hai phần này không cho qua hoặc đóng cảnh báo, nên chúng không sửa được những lần cho qua hay đóng nhầm.</p>
 
       <h2 id="tu-kiem">Tự kiểm tra</h2>
       <div class="check">
         <div class="check-h">✎ Năm câu, viết ra trước khi mở đáp án</div>
         <p class="muted small" style="margin:0;">Các câu này được đặt ra từ lab, không có trong bài gốc.</p>
         <ol>
-          <li>Có người đề nghị: "Cứ đưa kiểm tra lặp lên trước checker là bắt được model sai y hệt mà đủ hai ô." Đúng không?
+          <li>Có người đề nghị: "Chỉ cần đưa kiểm tra lặp lên trước checker là bắt được trường hợp model sai y hệt mà điền đủ hai ô." Đề nghị này có đúng không?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Ở lượt 1, kiểm tra lặp có gì để so?</div></details>
-            <details><summary>đáp án</summary><div>Không. Ở lượt 1 lịch sử mới có một câu trả lời, nên kiểm tra lặp bỏ qua, rồi checker vẫn cho qua như cũ. Đổi thứ tự không cứu được một checker quá dễ tính; phải sửa điều nó kiểm.</div></details>
+            <details><summary>gợi ý</summary><div>Ở lượt 1, kiểm tra lặp có gì để so sánh?</div></details>
+            <details><summary>đáp án</summary><div>Đề nghị này không đúng. Ở lượt 1, lịch sử mới có một câu trả lời nên kiểm tra lặp bỏ qua, rồi checker vẫn cho qua như cũ. Đổi thứ tự không giúp được khi checker quá dễ, nên cần sửa chính điều mà checker kiểm tra.</div></details>
           </li>
-          <li>Mỗi lượt tốn đúng $0.06 và loop cộng đúng giá, trần $0.10, tối đa 3 lượt, model sai mỗi lượt một kiểu. Nó ra ở đâu, tiêu bao nhiêu?
+          <li>Giả sử mỗi lượt tốn đúng $0.06 và loop cộng đúng giá, trần là $0.10, tối đa 3 lượt, và model sai mỗi lượt một kiểu. Loop sẽ ra ở đâu và tiêu bao nhiêu?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Cộng dồn sau từng lượt, và nhớ là kiểm tiền sau khi gọi.</div></details>
-            <details><summary>đáp án</summary><div>Ra vì hết tiền ở lượt 2, tiêu $0.12. Sau lượt 1 mới $0.06 nên đi tiếp, sau lượt 2 mới vượt. Trần bớt được một lượt nhưng vẫn lố $0.02.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn hãy cộng dồn sau từng lượt, và nhớ rằng tiền được kiểm tra sau khi gọi model.</div></details>
+            <details><summary>đáp án</summary><div>Loop dừng vì hết tiền ở lượt 2 và tiêu $0.12. Sau lượt 1 mới tiêu $0.06 nên loop đi tiếp, và tới sau lượt 2 thì mới vượt trần. Trần tiền bớt được một lượt nhưng vẫn để vượt $0.02.</div></details>
           </li>
-          <li>Bạn nhờ AI bọc lời gọi model trong <code>try/except</code>, có lỗi thì về fallback. Trong ba ca làm chương trình chết, còn ca nào lọt?
+          <li>Bạn nhờ AI bọc lời gọi model trong <code>try/except</code> để khi có lỗi thì về fallback. Trong ba ca làm chương trình dừng hẳn, ca nào vẫn chưa được xử lý?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Với mỗi ca, hỏi xem lỗi nổ ra ở dòng nào, có nằm trong lời gọi model không.</div></details>
-            <details><summary>đáp án</summary><div>Còn hai. Cảnh báo thiếu nguồn làm nổ ở bộ lọc, trước khi vào loop. Ca trả về rỗng cũng lọt, vì lời gọi model trả về êm xuôi, tới checker đọc kết quả rỗng mới nổ. Muốn giữ lời hứa thì phải bọc cả đường đi của một cảnh báo.</div></details>
+            <details><summary>gợi ý</summary><div>Với mỗi ca, bạn hãy xem lỗi xảy ra ở dòng nào và dòng đó có nằm trong lời gọi model không.</div></details>
+            <details><summary>đáp án</summary><div>Còn hai ca chưa được xử lý. Cảnh báo thiếu nguồn gây lỗi ở bộ lọc, trước khi vào loop. Ca trả về rỗng cũng chưa được xử lý, vì lời gọi model kết thúc bình thường và lỗi chỉ xảy ra khi checker đọc kết quả rỗng. Để cảnh báo nào cũng có câu trả lời, bạn cần bọc cả đường đi của một cảnh báo.</div></details>
           </li>
-          <li>Để vá bộ lọc, đồng nghiệp thêm luật: thấy chữ "FAILED" thì không đóng. Bạn góp ý gì?
+          <li>Để vá bộ lọc, đồng nghiệp của bạn thêm một luật: nếu thấy chữ "FAILED" thì không đóng. Bạn góp ý gì?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Một job hỏng có bao nhiêu cách để nói là nó hỏng?</div></details>
-            <details><summary>đáp án</summary><div>Ca trong lab thì vá được, nhưng "error", "aborted", "0 files copied" vẫn lọt. Liệt kê mọi kiểu xấu thì không bao giờ hết. Hợp lý hơn là làm ngược lại: chỉ đóng khi nhận ra đúng một mẫu đã biết là tốt, còn lại đưa vào loop. Đây là suy luận từ ca đã thấy, lab chưa kiểm cách vá này.</div></details>
+            <details><summary>gợi ý</summary><div>Một job hỏng có thể báo lỗi bằng bao nhiêu cách viết khác nhau?</div></details>
+            <details><summary>đáp án</summary><div>Luật này vá được ca trong lab, nhưng những cảnh báo ghi "error", "aborted" hay "0 files copied" vẫn bị đóng nhầm, vì không thể liệt kê hết mọi cách báo lỗi. Hợp lý hơn là làm theo chiều ngược lại: bộ lọc chỉ đóng khi cảnh báo khớp đúng một mẫu đã biết là tốt, còn lại thì đưa vào loop. Đây là suy luận từ ca đã thấy, và lab chưa kiểm tra cách vá này.</div></details>
           </li>
-          <li>Hệ của bạn báo 98% cảnh báo được checker cho qua. Bạn mừng hay lo, và làm gì tiếp?
+          <li>Hệ của bạn báo rằng 98% cảnh báo được checker cho qua. Bạn nên mừng hay lo, và làm gì tiếp theo?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Một checker luôn gật đầu sẽ cho ra tỉ lệ bao nhiêu?</div></details>
-            <details><summary>đáp án</summary><div>Chưa biết. Hệ rất tốt và checker quá dễ tính cho ra cùng một con số. Đưa cho checker vài câu cố tình sai mà đủ định dạng xem nó có từ chối không, rồi lấy ngẫu nhiên một số ca đã qua để người chấm lại.</div></details>
+            <details><summary>gợi ý</summary><div>Một checker luôn cho qua sẽ cho ra tỉ lệ bao nhiêu?</div></details>
+            <details><summary>đáp án</summary><div>Con số này chưa đủ để kết luận, vì một hệ rất tốt và một checker quá dễ có thể cho ra cùng một tỉ lệ. Bạn nên đưa cho checker vài câu cố tình sai mà đủ định dạng để xem nó có từ chối không, rồi lấy ngẫu nhiên một số ca đã qua cho người chấm lại.</div></details>
           </li>
         </ol>
       </div>
 
       <h2 id="on-tap">Ôn tập: flashcard</h2>
-      <p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật. Nút "xáo trộn" đổi thứ tự các thẻ.</p>
       <div class="fbar">
         <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
         <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>
@@ -460,16 +461,16 @@ if len(history) &gt;= 2 and history[-1] == history[-2]:
 
   // ---- Flashcards ----
   const CARDS = [
-    ['Vì sao phá khung bằng model giả trước?', 'Model thật mà sai thì không rõ lỗi của model hay của khung. Model giả cho mỗi lỗi chạy lại y hệt, và miễn phí.'],
-    ['Model sai y hệt mỗi lượt nhưng điền đủ ô: khung của bài ra ở đâu?', 'Lượt 1, qua cửa thành công. Kiểm tra lặp chưa có gì để so.'],
-    ['Khi nào "lặp y hệt thì thoát ở lượt 2" mới đúng?', 'Khi checker từ chối câu trả lời, và hai lượt liền nhau giống hệt.'],
-    ['Vì sao kiểm tra lặp không thấy A, B, A, B?', 'Nó chỉ so hai lượt đứng cạnh nhau, mà A luôn khác B.'],
-    ['Trần tiền cộng một hằng số thì hỏng ra sao?', 'Nó canh số tiền tưởng tượng. Lượt thật tốn $0.50 thì tiêu $1.50 với trần $0.10 mà không kêu.'],
-    ['Cộng đúng giá rồi, trần tiền còn lố không?', 'Còn, lố tối đa một lượt, vì tiền được kiểm sau khi gọi.'],
-    ['Trần $0.10, 3 lượt, mỗi lượt $0.02: trần có tác dụng không?', 'Không. Tối đa mới $0.06. Mỗi lượt phải đắt hơn $0.05 thì trần mới bớt được lượt.'],
-    ['Lối ra nào không về fallback?', 'Exception: lỗi mạng, model trả rỗng, cảnh báo thiếu trường.'],
-    ['Vì sao fallback nên ghi lý do?', 'Lặp, hết tiền, hết lượt cần ba cách sửa khác nhau, mà kết quả trả về giống hệt nhau.'],
-    ['Vì sao bộ lọc đóng nhầm nguy hiểm hơn loop hỏng?', 'Cảnh báo không bao giờ tới checker hay fallback, và sổ ghi y như một ca vô hại.'],
+    ['Vì sao nên phá bộ khung bằng model giả trước?', 'Khi model thật trả lời sai, khó biết lỗi do model hay do bộ khung. Model giả giúp tái hiện lỗi y hệt và không tốn tiền.'],
+    ['Model sai y hệt mỗi lượt nhưng điền đủ ô thì bộ khung của bài thoát ở đâu?', 'Nó thoát ở lượt 1 và báo thành công, vì kiểm tra lặp chưa có gì để so.'],
+    ['Khi nào câu "lặp y hệt thì thoát ở lượt 2" mới đúng?', 'Khi checker từ chối câu trả lời và hai lượt liền nhau giống hệt nhau.'],
+    ['Vì sao kiểm tra lặp không phát hiện được A, B, A, B?', 'Vì nó chỉ so hai lượt đứng cạnh nhau, mà A luôn khác B.'],
+    ['Trần tiền cộng một hằng số thì hỏng ra sao?', 'Nó không biết chi phí thật. Khi mỗi lượt tốn $0.50, loop tiêu $1.50 với trần $0.10 mà không dừng.'],
+    ['Khi đã cộng đúng giá, trần tiền còn bị vượt không?', 'Vẫn có thể vượt, tối đa một lượt, vì tiền được kiểm tra sau khi gọi.'],
+    ['Với trần $0.10, 3 lượt, mỗi lượt $0.02 thì trần có tác dụng không?', 'Không, vì tối đa mới tiêu $0.06. Mỗi lượt phải đắt hơn $0.05 thì trần mới bớt được lượt.'],
+    ['Lối ra nào không về fallback?', 'Exception, chẳng hạn do lỗi mạng, model trả về rỗng hoặc cảnh báo thiếu trường.'],
+    ['Vì sao fallback nên ghi lý do?', 'Vì lặp, hết tiền và hết lượt cần ba cách sửa khác nhau, mà kết quả trả về lại giống hệt nhau.'],
+    ['Vì sao bộ lọc đóng nhầm nguy hiểm hơn loop hỏng?', 'Vì cảnh báo không bao giờ tới checker hay fallback, và bản ghi giống hệt một ca vô hại.'],
     ['Model giả không trả lời được câu hỏi nào?', 'Model thật có hay sai kiểu đó không, và mỗi lượt thật tốn bao nhiêu.'],
   ];
   const wrap = document.getElementById('flashWrap');
@@ -496,9 +497,9 @@ if len(history) &gt;= 2 and history[-1] == history[-2]:
   const $ = id => document.getElementById(id);
   function guiCanhBao(nguon, noiDung) {
     const m = noiDung.toLowerCase();
-    if (nguon === 'cron' || m.includes('finished ok')) return ['Bộ lọc đóng', 'Gọi model 0 lần. Ghi sổ: ca vô hại quen thuộc.'];
-    if (m.includes('timeout')) return ['Checker cho qua ở lượt 1', 'Gọi model 1 lần. Chẩn đoán: client timeout on /sync, raise limit to 60s.'];
-    return ['Fallback, gọi người trực', 'Gọi model 2 lần, hai lần đều để trống nên bị bắt vì lặp.'];
+    if (nguon === 'cron' || m.includes('finished ok')) return ['Bộ lọc đóng', 'Model được gọi 0 lần. Bản ghi: ca vô hại quen thuộc.'];
+    if (m.includes('timeout')) return ['Checker cho qua ở lượt 1', 'Model được gọi 1 lần. Chẩn đoán: client timeout on /sync, raise limit to 60s.'];
+    return ['Fallback, gọi người trực', 'Model được gọi 2 lần và đều trả về ô trống, nên kiểm tra lặp dừng loop.'];
   }
   function chayThu() {
     const [ra, them] = guiCanhBao($('thuNguon').value, $('thuNoiDung').value), b = document.createElement('b');
@@ -507,7 +508,7 @@ if len(history) &gt;= 2 and history[-1] == history[-2]:
   }
   $('thuChay').addEventListener('click', chayThu);
   $('thuNoiDung').addEventListener('keydown', e => { if (e.key === 'Enter') chayThu(); });
-  ['thuNguon', 'thuNoiDung'].forEach(id => $(id).addEventListener('input', () => { $('thuLog').textContent = 'Đoán trước đã: nó sẽ ra ở lớp nào?'; }));
+  ['thuNguon', 'thuNoiDung'].forEach(id => $(id).addEventListener('input', () => { $('thuLog').textContent = 'Bạn đoán cảnh báo này sẽ ra ở lớp nào?'; }));
 </script>
 </body>
 </html>

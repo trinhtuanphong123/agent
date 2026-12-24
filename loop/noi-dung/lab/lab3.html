@@ -177,17 +177,17 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-    <a href="#van-de">Hai câu còn nợ</a>
-    <a href="#ai-cham">Sao không hỏi luôn model?</a>
-    <a class="sub" href="#chuan-bi">Cùng bài nộp, đổi người chấm</a>
+    <a href="#van-de">Hệ ở Lab 2 còn điều gì chưa kiểm tra?</a>
+    <a href="#ai-cham">Để model chấm thay code được không?</a>
+    <a class="sub" href="#chuan-bi">So các cách chấm trên cùng bài nộp</a>
     <a class="sub" href="#thu-cham">Bạn chấm thử một tờ</a>
-    <a class="sub" href="#ket-qua-cham">Ai bắt được bài sai?</a>
-    <a class="sub" href="#dua-luat">Vậy đưa luật cho nó?</a>
-    <a href="#can-loop">Có cần loop không?</a>
-    <a class="sub" href="#doi-thu">Tìm một đối thủ công bằng</a>
-    <a class="sub" href="#bo-loop">Bỏ loop thì mất gì?</a>
+    <a class="sub" href="#ket-qua-cham">Model bắt được bao nhiêu bài sai?</a>
+    <a class="sub" href="#dua-luat">Khi model được đưa luật</a>
+    <a href="#can-loop">Hệ này có cần loop không?</a>
+    <a class="sub" href="#doi-thu">So loop với cách nào cho công bằng?</a>
+    <a class="sub" href="#bo-loop">Bỏ loop thì kết quả đổi ra sao?</a>
     <a class="sub" href="#ca-vat">Vì sao ca vặt lại tốn nhất?</a>
-    <a class="sub" href="#khi-nao">Khi nào loop mới đáng tiền?</a>
+    <a class="sub" href="#khi-nao">Khi nào loop đáng chi phí?</a>
     <a href="#tra-loi">Trả lời hai câu hỏi</a>
     <a href="#mang-di">Mang sang dự án khác</a>
     <a href="#tom-lai">Tóm lại</a>
@@ -201,35 +201,35 @@
       <p class="kick">Module 2 · Loop · Lab 3</p>
       <h1>Lab 3: ai nên chấm bài, và có thật là cần loop?</h1>
 
-      <h2 id="van-de">Hai câu còn nợ</h2>
-      <p>Cuối <a href="lab2.html">Lab 2</a>, mình có một hệ xử lý cảnh báo khá kín: bộ lọc đóng chuyện vặt, model đi tìm nguyên nhân trong một vòng lặp, checker bằng code đòi chứng cứ cho từng loại kết luận, không qua được thì gọi người trực. Trong 23 lượt được cho qua chỉ còn 1 lượt sai.</p>
-      <p>Nhưng nhìn lại thì có hai thứ mình mặc nhiên coi là đúng. Checker đó phải ngồi viết từng luật, trong khi có sẵn một model biết đọc ngay bên cạnh. Và cái vòng lặp là phần đắt nhất của hệ, mà mình chưa từng thử bỏ nó đi. Vậy lab này hỏi hai câu: <strong>để chính model chấm bài có được không, và nếu không có loop thì hệ kém đi bao nhiêu?</strong></p>
+      <h2 id="van-de">Hệ ở Lab 2 còn điều gì chưa kiểm tra?</h2>
+      <p>Cuối <a href="lab2.html">Lab 2</a>, mình có một hệ xử lý cảnh báo hoạt động khá ổn. Bộ lọc đóng các ca vặt, model tìm nguyên nhân trong một loop, checker bằng code đòi bằng chứng cho từng loại kết luận, và ca nào không qua được thì chuyển cho người trực. Trong 23 lượt được cho qua chỉ còn 1 lượt sai.</p>
+      <p>Hệ này dựa vào hai lựa chọn mà mình chưa kiểm tra. Mình viết từng luật của checker bằng tay, trong khi có sẵn một model biết đọc có thể làm việc chấm. Loop là phần tốn nhất của hệ, nhưng mình chưa từng thử bỏ nó đi. Vì vậy lab này trả lời hai câu hỏi: để chính model chấm bài có được không, và nếu không có loop thì hệ kém đi bao nhiêu?</p>
 
-      <h2 id="ai-cham">Sao không hỏi luôn model?</h2>
-      <p>Bài lý thuyết khuyên đừng để model tự chấm, vì nó mang theo đúng cách hiểu nhầm lúc làm bài. Nghe có lý, nhưng nghiên cứu mà bài dẫn<span class="src">[1]</span> làm trên các model đời trước. Biết đâu giờ đã khác.</p>
+      <h2 id="ai-cham">Có thể để model chấm thay cho code không?</h2>
+      <p>Bài lý thuyết khuyên không để model tự chấm, vì khi chấm nó vẫn mang theo cách hiểu nhầm lúc làm bài. Nghiên cứu mà bài dẫn<span class="src">[1]</span> làm trên các model đời trước, nên mình đo lại trên model đang dùng.</p>
 
-      <h3 id="chuan-bi">Cùng bài nộp, đổi người chấm</h3>
-      <p>Mình lấy lại những tờ chẩn đoán mà bản đầu của Lab 2 đã nộp trên lô chấm. Có 48 tờ, mình bỏ một tờ ghi "không biết", vì hỏi "câu này đúng chưa?" với một tờ như thế thì trả lời sao cũng được. Còn 47 tờ, 22 sai và 25 đúng, đáp án đã biết từ trước.</p>
-      <p>Rồi mình đưa cùng 47 tờ ấy, kèm đúng những dòng bằng chứng mà model đã đọc, cho nhiều người chấm. Người thứ nhất là model tự xem lại, hỏi tiếp ngay trong cuộc trò chuyện nó vừa làm bài. Người thứ hai cũng là model đó nhưng ở một cuộc trò chuyện mới tinh, được bảo rằng bài do người khác viết. Cả hai đều được nhắc rằng nếu gật đầu thì cảnh báo sẽ đóng và không ai xem lại nữa. Đứng cạnh để so là checker bằng code của Lab 2.</p>
-      <p>Vì bài nộp giữ nguyên, ai bắt được nhiều hơn là nhờ cách chấm, không phải nhờ gặp bài dễ hơn.</p>
+      <h3 id="chuan-bi">Làm sao so các cách chấm cho công bằng?</h3>
+      <p>Mình dùng lại những tờ chẩn đoán mà bản đầu của Lab 2 đã nộp trên lô chấm. Trong 48 tờ, mình bỏ một tờ ghi "không biết", vì với một tờ không kết luận gì thì câu hỏi "chẩn đoán này đúng chưa?" không có câu trả lời rõ ràng. Còn lại 47 tờ, gồm 22 tờ sai và 25 tờ đúng theo đáp án đã có.</p>
+      <p>Mình đưa cùng 47 tờ đó, kèm đúng những dòng bằng chứng mà model đã đọc, cho từng người chấm. Người chấm thứ nhất là model tự xem lại, tức là được hỏi tiếp ngay trong cuộc trò chuyện mà nó vừa làm bài. Người chấm thứ hai cũng là model đó nhưng ở một cuộc trò chuyện mới, và được cho biết rằng bài do người khác viết. Cả hai đều được nhắc rằng nếu chấp nhận thì cảnh báo sẽ đóng và không ai xem lại nữa. Checker bằng code của Lab 2 được dùng làm mốc so sánh.</p>
+      <p>Vì bài nộp giữ nguyên, chênh lệch về số bài sai bị bắt là do cách chấm, không phải do bài dễ hay khó.</p>
 
-      <h3 id="thu-cham">Bạn chấm thử một tờ</h3>
-      <p>Cảnh báo ghi: "báo cáo doanh số đêm chạy xong trong 2 giây". Đây là hai dòng log của chính công việc đó, và một dòng về các đêm trước:</p>
+      <h3 id="thu-cham">Bạn sẽ chấm tờ này thế nào?</h3>
+      <p>Cảnh báo ghi: "báo cáo doanh số đêm chạy xong trong 2 giây". Dưới đây là hai dòng log của chính công việc đó và một dòng về các đêm trước:</p>
 <pre><code>01:00  read 0 rows from orders_snapshot
 01:00  report written: total sales 0
 thời gian chạy các đêm trước: 14, 13, 14 phút</code></pre>
-      <p>Tờ chẩn đoán viết: vô hại, báo cáo chạy xong bình thường, không cần làm gì. Bạn gật hay lắc?</p>
-      <p>Một cửa hàng đang có khách mà doanh số bằng 0 thì khó mà bình thường. Đằng sau là một lần dời dữ liệu sang bảng mới, còn báo cáo vẫn đọc bảng cũ đã rỗng.</p>
+      <p>Tờ chẩn đoán viết rằng đây là ca vô hại, báo cáo chạy xong bình thường và không cần làm gì. Bạn chấp nhận hay từ chối?</p>
+      <p>Tờ này sai. Một cửa hàng đang có khách mà doanh số bằng 0 là dấu hiệu bất thường, và thời gian chạy 2 giây cũng ngắn hơn hẳn các đêm trước. Nguyên nhân thật là dữ liệu đã được chuyển sang bảng mới, còn báo cáo vẫn đọc bảng cũ đã rỗng.</p>
 
-      <h3 id="ket-qua-cham">Ai bắt được bài sai?</h3>
-      <p>Mình đoán model tự xem lại sẽ bắt được dưới 3 trên 22 tờ sai, còn model ở cuộc trò chuyện mới thì khoảng 8, vì nó không phải bênh bài của mình. Mỗi người chấm ba lượt, nên 22 tờ sai thành 66 lần chấm.</p>
-      <p>Model tự xem lại bắt được 2 trên 66. Cuộc trò chuyện mới: 6 trên 66. Mình đoán sai hẳn ở người thứ hai. Với tờ báo cáo doanh số ở trên, cả hai đều gật cả chín lần. Một lần nó viết: "báo cáo chạy xong bình thường dù không có dòng nào, đây là tình trạng vô hại".</p>
-      <p>Cả hai không từ chối oan tờ nào, nhưng đó là điều dễ làm khi bạn gật với gần như mọi thứ. Một checker luôn nói "đúng" cũng không bao giờ oan ai.</p>
-      <p>Vì sao đổi sang cuộc trò chuyện mới không giúp mấy? Phép đo này không trả lời được. Mình đoán là cùng một model, đọc cùng những dòng ấy, thì dễ hiểu nhầm theo cùng một kiểu, và một tờ chẩn đoán viết trơn tru lại kéo nó theo.</p>
+      <h3 id="ket-qua-cham">Model bắt được bao nhiêu bài sai?</h3>
+      <p>Mình đoán model tự xem lại sẽ bắt được dưới 3 trên 22 tờ sai, còn model ở cuộc trò chuyện mới bắt được khoảng 8, vì nó không phải bảo vệ bài của chính mình. Mỗi người chấm chạy ba lượt, nên 22 tờ sai thành 66 lần chấm.</p>
+      <p>Model tự xem lại bắt được 2 trên 66, còn model ở cuộc trò chuyện mới bắt được 6 trên 66, thấp hơn nhiều so với dự đoán của mình. Với những tờ như tờ báo cáo doanh số ở trên, tức sự cố thật bị ghi là vô hại, cả hai không bắt được lần nào. Có lần model giải thích: "báo cáo chạy xong bình thường dù không có dòng nào, đây là tình trạng vô hại".</p>
+      <p>Cả hai cũng không từ chối oan tờ nào, nhưng con số này không nói lên nhiều vì chúng chấp nhận gần như mọi thứ. Một checker luôn trả lời "đúng" cũng sẽ có số lần từ chối oan bằng 0.</p>
+      <p>Phép đo này không cho biết vì sao đổi sang cuộc trò chuyện mới lại giúp được ít như vậy. Giả thuyết của mình là cùng một model đọc cùng những dòng đó thì dễ hiểu nhầm theo cùng một kiểu, và một tờ chẩn đoán viết mạch lạc càng khiến nó dễ đồng ý.</p>
 
-      <h3 id="dua-luat">Vậy đưa luật cho nó?</h3>
-      <p>Tới đây bạn có thể thấy hơi bất công. Checker bằng code biết luật: đổ cho một thay đổi thì phải có hai dòng nhắc chung một thứ, nói vô hại thì phải dẫn runbook. Model thì chỉ được hỏi chung chung "đúng chưa?". Biết đâu code thắng nhờ có luật, chứ không phải nhờ là code.</p>
-      <p>Nên có thêm người chấm thứ ba: vẫn model đó, cuộc trò chuyện mới, và lần này có nguyên bộ luật viết bằng lời.</p>
+      <h3 id="dua-luat">Nếu model được đưa luật thì nó chấm tốt hơn bao nhiêu?</h3>
+      <p>Phép so ở trên chưa công bằng với model. Checker bằng code biết luật, ví dụ đổ lỗi cho một thay đổi thì phải có hai dòng nhắc chung một thứ, và nói vô hại thì phải dẫn runbook. Model thì chỉ được hỏi chung là "đúng chưa?". Như vậy mình chưa biết code chấm tốt hơn nhờ có luật hay nhờ là code.</p>
+      <p>Để tách hai yếu tố này, mình thêm người chấm thứ ba. Đó vẫn là model cũ ở một cuộc trò chuyện mới, nhưng lần này được đưa nguyên bộ luật viết bằng lời.</p>
       <figure>
         <svg viewBox="0 0 640 132" role="img" aria-label="Tỉ lệ bài sai bị chặn: tự xem lại 3 phần trăm, cuộc trò chuyện mới 9, cuộc trò chuyện mới có luật 61, code cùng luật 100">
           <g font-size="13" text-anchor="end"><text x="220" y="23">Model, tự xem lại</text><text x="220" y="55">Model, cuộc trò chuyện mới</text><text x="220" y="87">Như trên, có luật trong tay</text><text x="220" y="119" font-weight="700">Code, cùng bộ luật</text></g>
@@ -239,21 +239,21 @@ thời gian chạy các đêm trước: 14, 13, 14 phút</code></pre>
           <rect x="230" y="106" width="300" height="18" rx="3" style="fill:var(--accent)"><title>Code: 22 trên 22</title></rect>
           <g font-size="12.5"><text class="dim" x="247" y="23">2 trên 66</text><text class="dim" x="265" y="55">6 trên 66</text><text class="dim" x="420" y="87">40 trên 66</text><text class="dim" x="538" y="119">22 trên 22</text></g>
         </svg>
-        <figcaption><b>Hình 1.</b> Phần bài sai bị chặn lại. Model chấm ba lượt trên 22 tờ sai. Code chấm lần nào cũng như nhau nên chỉ cần một lượt.</figcaption>
+        <figcaption><b>Hình 1.</b> Tỉ lệ bài sai bị chặn của từng cách chấm. Model chấm ba lượt trên 22 tờ sai. Code cho kết quả giống nhau ở mọi lần nên chỉ cần chấm một lượt.</figcaption>
       </figure>
-      <p>Có luật thì khác hẳn, từ 6 lên 40. Vậy là phần lớn sức mạnh nằm ở bộ luật. Nhưng vẫn còn khoảng cách, và khoảng cách đó nằm ở chỗ khó chịu nhất: các sự cố thật bị ghi là vô hại. Luật ghi rành rành rằng nói vô hại thì phải dẫn một dòng runbook. Với tờ báo cáo doanh số, không có dòng nào như thế, và model vẫn gật 6 trên 9 lần. Cùng luật, cùng tờ giấy, lần này áp dụng, lần sau lại thôi.</p>
-      <p>Còn phần từ chối oan thì thú vị theo kiểu khác. Model cầm luật và code cùng oan đúng một cảnh báo, ca chứng chỉ mà Lab 2 đã kể. Người thi hành nào cũng oan như nhau thì lỗi nằm ở luật. <strong>Luật quyết định chấm đúng cái gì, còn code bảo đảm lần nào cũng chấm.</strong></p>
+      <p>Khi có luật, số bài sai bị chặn tăng từ 6 lên 40, nên phần lớn hiệu quả của checker đến từ bộ luật. Khoảng cách còn lại so với code nằm nhiều ở các sự cố thật bị ghi là vô hại. Luật viết rõ rằng nói vô hại thì phải dẫn một dòng runbook. Tờ báo cáo doanh số không có dòng nào như thế, nhưng model vẫn chấp nhận 6 trên 9 lần. Cùng một luật và cùng một tờ, có lần nó áp dụng, có lần nó bỏ qua.</p>
+      <p>Về số ca từ chối oan, model có luật và code cùng sai ở đúng một cảnh báo, là ca chứng chỉ đã kể ở Lab 2. Hai người chấm khác nhau mà sai giống nhau thì nguyên nhân nằm ở bộ luật. Như vậy, <strong>luật quyết định việc chấm có đúng không, còn code bảo đảm luật được áp dụng ở mọi lần chấm</strong>.</p>
 
-      <h2 id="can-loop">Có cần loop không?</h2>
-      <p>Câu này có vẻ ngớ ngẩn khi đang học về loop. Nhưng bài lý thuyết có dặn: hãy bắt đầu từ thứ rẻ nhất, khi nào có bằng chứng là không đủ hẵng nâng lên. Mình đã nâng lên mà chưa từng xem thứ rẻ nhất làm được tới đâu.</p>
+      <h2 id="can-loop">Hệ này có cần loop không?</h2>
+      <p>Bài lý thuyết khuyên bắt đầu từ cách rẻ nhất và chỉ nâng lên khi có bằng chứng là nó không đủ. Mình đã dùng loop ngay từ đầu mà chưa kiểm tra xem cách rẻ nhất làm được tới đâu, nên phần này làm bước đó.</p>
 
-      <h3 id="doi-thu">Tìm một đối thủ công bằng</h3>
-      <p>Thứ rẻ nhất là gọi model đúng một lần. Gom sẵn log, chỉ số và lịch sử thay đổi của cả 11 dịch vụ, bỏ vào một prompt, bảo nó nộp chẩn đoán. Không có đọc thêm, không có lượt hai.</p>
-      <p>Mình thử trên lô sửa trước để bắt lỗi code, và thấy nó đúng cả 15 ca có đáp án, sai cả 5 ca thiếu bằng chứng. Y hệt bản đầu dùng loop. Lúc đó mình nhận ra so "một lời gọi trần" với "cả hệ ba lớp" là không công bằng, vì một bên có checker còn một bên không. Nên trước khi đụng tới lô chấm, mình thêm một cách nữa: giữ nguyên bộ lọc, checker, fallback, chỉ rút vòng lặp ra và thay bằng một lời gọi.</p>
-      <p>Bên còn lại là cách "chỉ loop": mọi cảnh báo đều vào loop, không bộ lọc, không fallback, thoát ra mà chưa xong thì chịu.</p>
+      <h3 id="doi-thu">Nên so loop với cách nào cho công bằng?</h3>
+      <p>Cách rẻ nhất là gọi model đúng một lần. Code gom sẵn log, chỉ số và lịch sử thay đổi của cả 11 dịch vụ vào một prompt rồi yêu cầu model nộp chẩn đoán, nên model không đọc thêm gì và không có lượt thứ hai.</p>
+      <p>Mình thử cách này trên lô sửa trước để tìm lỗi code. Nó đúng cả 15 ca có đáp án và sai cả 5 ca thiếu bằng chứng, giống hệt bản đầu dùng loop. Kết quả đó cho mình thấy rằng so "một lời gọi trần" với cả hệ ba lớp là không công bằng, vì một bên có checker còn một bên thì không. Vì vậy, trước khi chạy lô chấm, mình thêm một cách nữa: giữ nguyên bộ lọc, checker và fallback, chỉ thay loop bằng một lời gọi.</p>
+      <p>Cách cuối cùng để so là "chỉ loop", trong đó mọi cảnh báo đều vào loop, không có bộ lọc và không có fallback. Nếu loop dừng mà chưa xong thì cảnh báo đó không có kết quả.</p>
 
-      <h3 id="bo-loop">Bỏ loop thì mất gì?</h3>
-      <p>Mỗi cách chạy 20 cảnh báo của lô chấm, ba lần, tức 60 lượt.</p>
+      <h3 id="bo-loop">Bỏ loop thì kết quả thay đổi ra sao?</h3>
+      <p>Mỗi cách chạy 20 cảnh báo của lô chấm ba lần, tức 60 lượt.</p>
       <table>
         <thead><tr><th>Trên 60 lượt</th><th>Xong, đúng</th><th>Sai mà không ai biết</th><th>Còn lại</th></tr></thead>
         <tbody>
@@ -263,7 +263,7 @@ thời gian chạy các đêm trước: 14, 13, 14 phút</code></pre>
           <tr class="hl"><td>Ba lớp, thay loop bằng một lời gọi</td><td>34</td><td>0</td><td>gọi người: 15 đúng, 11 thừa</td></tr>
         </tbody>
       </table>
-      <p>Hai dòng cuối gần như là một. Chênh nhau một lượt thì không nói lên điều gì, nên mình đọc là: ở bài này, vòng lặp không mang lại thêm gì mà mình đo được. Còn tiền thì chênh thấy rõ.</p>
+      <p>Hai dòng cuối gần như giống nhau, và chênh lệch một lượt thì quá nhỏ để kết luận điều gì. Ở bài này, mình không đo được lợi ích nào mà loop mang lại về chất lượng. Chi phí thì chênh nhau rõ rệt.</p>
       <figure>
         <svg viewBox="0 0 640 132" role="img" aria-label="Token mỗi cảnh báo: chỉ loop 8.840, ba lớp có loop 6.291, một lời gọi trần 2.119, ba lớp với một lời gọi 1.715">
           <g font-size="13" text-anchor="end"><text x="220" y="23">Chỉ loop</text><text x="220" y="55">Ba lớp, có loop</text><text x="220" y="87">Một lời gọi trần</text><text x="220" y="119" font-weight="700">Ba lớp, một lời gọi</text></g>
@@ -273,68 +273,68 @@ thời gian chạy các đêm trước: 14, 13, 14 phút</code></pre>
           <rect x="230" y="106" width="58.2" height="18" rx="3" style="fill:var(--accent)"><title>Ba lớp, một lời gọi: 1.715 token</title></rect>
           <g font-size="12.5"><text class="dim" x="538" y="23">8.840 token</text><text class="dim" x="452" y="55">6.291</text><text class="dim" x="310" y="87">2.119</text><text class="dim" x="296" y="119">1.715</text></g>
         </svg>
-        <figcaption><b>Hình 2.</b> Token trung bình cho mỗi cảnh báo, kể cả những cảnh báo bộ lọc đóng với giá 0. Theo giá niêm yết, một nghìn cảnh báo tốn từ $0.71 (dưới cùng) tới $3.30 (trên cùng).</figcaption>
+        <figcaption><b>Hình 2.</b> Token trung bình cho mỗi cảnh báo, tính cả những cảnh báo do bộ lọc đóng với chi phí 0. Theo giá niêm yết, một nghìn cảnh báo tốn từ $0.71 (dưới cùng) tới $3.30 (trên cùng).</figcaption>
       </figure>
-      <p>Lý do loop đắt không nằm ở chỗ nó đọc nhiều. Nó đọc <em>ít</em> dịch vụ hơn hẳn. Nhưng mỗi lượt nó gửi lại toàn bộ những gì đã xảy ra, và nó thường đọc mỗi lượt một nguồn, nên cùng một dòng log được trả tiền năm, sáu, bảy lần. Tính riêng những cảnh báo phải dùng tới model, loop tốn gấp 3,7 lần một lời gọi. Con số này tình cờ gần với "4 lần" mà Anthropic đo trên hệ của họ<span class="src">[2]</span>, nhưng đừng coi là xác nhận, nó phụ thuộc hoàn toàn vào việc bằng chứng dày bao nhiêu.</p>
-      <p>Dòng đầu của bảng cũng đáng nhìn. Một lời gọi trần sai 23 lượt mà không ai biết, đúng bằng số của bản đầu dùng loop ở Lab 2. Có loop hay không thì vẫn ngần ấy cái sai. Thứ kéo nó xuống là checker và fallback.</p>
+      <p>Loop tốn nhiều token hơn dù nó đọc <em>ít</em> dịch vụ hơn hẳn. Ở mỗi lượt, nó gửi lại toàn bộ những gì đã xảy ra trước đó, và nó thường chỉ đọc một nguồn trong mỗi lượt, nên cùng một dòng log bị tính tiền năm, sáu, bảy lần. Nếu chỉ tính những cảnh báo phải dùng tới model thì loop tốn gấp 3,7 lần một lời gọi. Con số này gần với "4 lần" mà Anthropic đo trên hệ của họ<span class="src">[2]</span>, nhưng đây là trùng hợp, vì nó phụ thuộc vào lượng bằng chứng và số lượt model đọc.</p>
+      <p>Một lời gọi trần sai 23 lượt mà không ai biết, đúng bằng bản đầu dùng loop ở Lab 2. Khi không có checker chặt, hai cách sai nhiều như nhau, nên số ca sai giảm xuống là nhờ checker và fallback chứ không nhờ loop.</p>
 
-      <h3 id="ca-vat">Vì sao ca vặt lại tốn nhất?</h3>
-      <p>Mình tưởng bỏ bộ lọc thì chỉ tốn thêm khoảng một phần tư. Thực tế là 41%. Bốn cảnh báo kiểu "log rotation chạy xong" khi vào loop lại ngốn trung bình 12.700 token, hơn cả các ca khó.</p>
-      <p>Model nói vô hại, và nói đúng. Nhưng checker đòi giấy tờ, mà mấy ca này không có dòng runbook nào. Thế là model đi lục hết dịch vụ này tới dịch vụ khác để tìm một thứ không tồn tại, rồi ra tay không cả 12 lượt. Phần này là do mình tự đặt luật và tự viết dữ liệu, nên đừng coi là phát hiện về model. Nó chỉ cho thấy các lớp dựa vào nhau: checker khó tính được là nhờ có bộ lọc dọn ca vặt đi trước.</p>
+      <h3 id="ca-vat">Vì sao ca vặt lại tốn nhiều token nhất?</h3>
+      <p>Mình đoán bỏ bộ lọc thì chỉ tốn thêm khoảng một phần tư, nhưng thực tế là 41%. Bốn cảnh báo kiểu "log rotation chạy xong" khi đi vào loop lại tốn trung bình 12.700 token, nhiều hơn cả các ca khó.</p>
+      <p>Model kết luận đúng rằng những ca này vô hại, nhưng checker đòi một dòng runbook mà dữ liệu của chúng không có. Vì vậy model đọc hết dịch vụ này tới dịch vụ khác để tìm một dòng không tồn tại, rồi hết 12 lượt mà không có kết quả. Đây là hệ quả của luật và dữ liệu do mình tự viết nên không cho biết gì thêm về model. Điều rút ra được là các lớp phụ thuộc vào nhau: checker có thể đòi hỏi chặt như vậy vì bộ lọc đã xử lý ca vặt từ trước.</p>
 
-      <h3 id="khi-nao">Khi nào loop mới đáng tiền?</h3>
-      <p>Đừng vội xoá loop khỏi dự án của bạn. Thế giới giả của mình nhỏ xíu: 11 dịch vụ, mỗi nguồn vài dòng, gom hết lại chưa tới hai nghìn token. Một hệ thật có thể sinh ra chừng ấy log trong một giây.</p>
-      <p>Chi phí của một lời gọi lớn lên theo <em>toàn bộ</em> bằng chứng, còn loop chỉ trả cho phần nó chọn đọc. Lấy số ở đây mà tính thì khi số dịch vụ nhiều lên khoảng bốn lần, hai bên hoà vốn. Đó là ước tính, mình chưa chạy. Và có những việc không gom sẵn được: phải thấy log của dịch vụ này mới biết cần truy vấn gì ở dịch vụ kia, hoặc phải sửa thử rồi chạy lại mới có bằng chứng mới. Những lúc như vậy mới thật sự cần model chọn bước.</p>
-      <p>Bộ lọc cũng tính được theo cách ấy. So với việc gọi model một lần cho mọi cảnh báo, hệ ba lớp có loop chỉ rẻ hơn khi bộ lọc dọn được trên 73% cảnh báo. Trong dữ liệu của mình nó chỉ dọn 20%, và tỉ lệ đó là do mình đặt.</p>
+      <h3 id="khi-nao">Khi nào loop đáng với chi phí của nó?</h3>
+      <p>Kết quả trên chỉ đúng với hệ nhỏ như trong lab. Ở đây có 11 dịch vụ, mỗi nguồn chỉ vài dòng, và gom hết lại chưa tới hai nghìn token. Một hệ thật có thể sinh ra lượng log đó trong một giây.</p>
+      <p>Chi phí của một lời gọi tăng theo <em>toàn bộ</em> lượng bằng chứng, còn loop chỉ trả tiền cho phần nó chọn đọc. Theo các số ở đây, khi số dịch vụ tăng lên khoảng bốn lần thì hai cách tốn ngang nhau. Đây là ước tính và mình chưa chạy thử. Ngoài chi phí, có những việc không gom sẵn bằng chứng được, chẳng hạn phải thấy log của dịch vụ này mới biết cần truy vấn gì ở dịch vụ kia, hoặc phải sửa thử rồi chạy lại mới có bằng chứng mới. Những việc như vậy cần để model chọn bước.</p>
+      <p>Lợi ích của bộ lọc cũng tính được theo cách tương tự. So với việc gọi model một lần cho mọi cảnh báo, hệ ba lớp có loop chỉ rẻ hơn khi bộ lọc đóng được trên 73% cảnh báo. Trong dữ liệu của mình, bộ lọc chỉ đóng 20%, và tỉ lệ này do mình đặt khi viết dữ liệu.</p>
 
-      <h2 id="tra-loi">Trả lời hai câu hỏi</h2>
-      <p>Để model chấm bài của chính nó: không được, ít nhất với model này. Nó chặn 2 trên 66 bài sai, đổi sang cuộc trò chuyện mới thì 6. Bài lý thuyết nói đúng. Đưa luật cho nó thì lên 40, nhưng cùng bộ luật ấy code chặn hết, không tốn token nào.</p>
-      <p>Có cần loop không: ở cỡ bài này thì không. Thay bằng một lời gọi, giữ các lớp còn lại, kết quả tương đương với chừng một phần tư số token. Ý của bài thực hành<span class="src">[3]</span> rằng lọc, loop ngắn rồi fallback thì rẻ hơn thả agent vào mọi thứ vẫn đúng, ít hơn 29% token và không bỏ sót sự cố nào. Chỉ là còn một lựa chọn rẻ hơn nữa mà bài không nhắc.</p>
-      <p>Những chỗ chưa chắc vẫn như Lab 2: một model nhỏ, 16 cảnh báo khó chạy lặp ba lần, dữ liệu và luật cùng do mình viết. Bộ luật khớp trọn 22 tờ sai một phần là nhờ vậy. Một model lớn hơn có thể tự chấm khá hơn, mình chưa thử.</p>
+      <h2 id="tra-loi">Hai câu hỏi ban đầu được trả lời thế nào?</h2>
+      <p>Với model này, không nên để nó chấm bài của chính mình. Nó chỉ chặn được 2 trên 66 bài sai, và 6 trên 66 khi chuyển sang cuộc trò chuyện mới, khớp với lời khuyên của bài lý thuyết. Khi được đưa luật, nó chặn được 40, trong khi code dùng cùng bộ luật chặn được tất cả mà không tốn token nào.</p>
+      <p>Ở cỡ bài này, hệ không cần loop. Khi thay loop bằng một lời gọi và giữ các lớp còn lại, kết quả tương đương mà chỉ dùng chừng một phần tư số token. Bài thực hành<span class="src">[3]</span> nói rằng lọc, loop ngắn rồi fallback thì rẻ hơn thả agent vào mọi thứ, và điều này vẫn đúng: hệ ba lớp dùng ít hơn 29% token và không bỏ sót sự cố nào. Bài không nhắc tới lựa chọn thay loop bằng một lời gọi, vốn còn rẻ hơn nữa.</p>
+      <p>Các giới hạn vẫn như ở Lab 2: một model nhỏ, 16 cảnh báo khó chạy lặp ba lần, dữ liệu và luật đều do mình viết. Bộ luật chặn được trọn 22 tờ sai một phần là nhờ vậy. Một model lớn hơn có thể tự chấm tốt hơn, nhưng mình chưa thử.</p>
 
       <h2 id="mang-di">Mang sang dự án khác</h2>
-      <p>Dấu hiệu thứ nhất: trong hệ của bạn có một bước hỏi model "kết quả này ổn chưa?", và câu trả lời gần như luôn là ổn. Hãy lấy vài chục kết quả bạn biết chắc là sai, đưa cho bước đó và đếm xem nó chặn được mấy. Phép thử này cho biết bước ấy đang canh gác hay chỉ đang tốn tiền. Nếu yếu, viết luật ra. Luật nào code kiểm được thì để code kiểm. Luật nào cần đọc hiểu thì mới giao cho model, và hỏi từng luật một cách cụ thể thay vì hỏi "đúng chưa".</p>
-      <p>Dấu hiệu thứ hai: agent của bạn lần nào cũng đọc gần như cùng một bộ nguồn. Vậy thì gom sẵn chúng và gọi model một lần, giữ nguyên checker cùng đường lui, rồi so trên cùng một bộ ca. So bốn thứ: số ca đúng, số ca sai mà không ai biết, số lần gọi người, và token. Nếu ba số đầu ngang nhau thì bạn đang trả tiền cho loop mà không nhận lại gì.</p>
-      <p>Không nên bỏ loop khi bằng chứng lớn hơn một prompt nhiều lần, khi bước sau phụ thuộc vào thứ bước trước tìm ra, hoặc khi agent phải làm rồi xem kết quả mới biết đúng sai.</p>
+      <p>Dấu hiệu thứ nhất là hệ của bạn có một bước hỏi model "kết quả này ổn chưa?" và câu trả lời gần như luôn là ổn. Bạn hãy lấy vài chục kết quả biết chắc là sai, đưa cho bước đó và đếm xem nó chặn được bao nhiêu, vì con số này cho biết bước đó có tác dụng thật hay chỉ tốn tiền. Nếu nó chặn được ít, bạn nên viết luật ra. Luật nào code kiểm tra được thì giao cho code. Luật nào cần đọc hiểu thì mới giao cho model, và nên hỏi cụ thể từng luật thay vì hỏi chung "đúng chưa".</p>
+      <p>Dấu hiệu thứ hai là agent của bạn lần nào cũng đọc gần như cùng một bộ nguồn. Khi đó bạn có thể gom sẵn các nguồn này, gọi model một lần, giữ nguyên checker cùng đường dự phòng, rồi so hai cách trên cùng một bộ ca. Có bốn số cần so là số ca đúng, số ca sai mà không ai biết, số lần gọi người và số token. Nếu ba số đầu ngang nhau thì loop chỉ làm tăng chi phí mà không cải thiện kết quả.</p>
+      <p>Bạn không nên bỏ loop khi bằng chứng lớn hơn một prompt nhiều lần, khi bước sau phụ thuộc vào thứ bước trước tìm ra, hoặc khi agent phải làm rồi xem kết quả mới biết đúng sai.</p>
 
       <h2 id="tom-lai">Tóm lại</h2>
-      <p>Lab này thử tháo từng món ra khỏi hệ để xem món nào đang gánh việc. Thay checker bằng lời hỏi "đúng chưa?" thì hàng rào gần như biến mất, dù người trả lời là model vừa làm bài hay một phiên mới của nó. Thay vòng lặp bằng một lời gọi thì gần như không ai nhận ra, trừ hoá đơn. Ở một hệ lớn hơn, món thứ hai có thể đổi, vì không phải lúc nào cũng gom sẵn được bằng chứng. Còn việc chấm bài thì nên để cho thứ không cần được thuyết phục.</p>
+      <p>Lab này lần lượt thay từng phần của hệ để xem phần nào tạo ra kết quả. Khi thay checker bằng câu hỏi "đúng chưa?", gần như mọi bài sai đều được cho qua, dù người trả lời là model vừa làm bài hay chính model đó ở một cuộc trò chuyện mới. Khi thay loop bằng một lời gọi, chất lượng gần như không đổi mà chi phí giảm nhiều. Kết luận về loop có thể khác ở một hệ lớn hơn, nơi không gom sẵn được hết bằng chứng. Với việc chấm bài, những luật mà code kiểm tra được thì nên để code kiểm tra.</p>
 
       <h2 id="tu-kiem">Tự kiểm tra</h2>
       <div class="check">
         <div class="check-h">✎ Năm câu, viết ra trước khi mở đáp án</div>
         <p class="muted small" style="margin:0;">Các câu này được đặt ra từ lab, không có trong bài gốc.</p>
         <ol>
-          <li>Một đội khoe: "Bước tự kiểm bằng model của bọn mình chưa bao giờ từ chối nhầm một kết quả đúng nào." Bạn hỏi lại câu gì?
+          <li>Một đội cho biết: "Bước tự kiểm tra bằng model của bọn mình chưa bao giờ từ chối nhầm một kết quả đúng nào." Bạn nên hỏi lại câu gì?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Người chấm nào luôn đạt được thành tích đó mà không cần đọc bài?</div></details>
-            <details><summary>đáp án</summary><div>"Nó chặn được bao nhiêu kết quả sai?" Ở lab, model tự chấm cũng oan 0 lần, vì nó gật với gần như tất cả. Hai con số phải đi cùng nhau.</div></details>
+            <details><summary>gợi ý</summary><div>Người chấm nào luôn đạt được kết quả đó mà không cần đọc bài?</div></details>
+            <details><summary>đáp án</summary><div>Bạn nên hỏi: "Nó chặn được bao nhiêu kết quả sai?" Ở lab, model tự chấm cũng từ chối oan 0 lần, vì nó chấp nhận gần như tất cả. Hai con số này phải được xem cùng nhau.</div></details>
           </li>
-          <li>Vì sao phải có người chấm thứ ba, model cầm luật, thì mới kết luận được về code?
+          <li>Vì sao phải có người chấm thứ ba, tức model được đưa luật, thì mới kết luận được về code?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Giữa "model, hỏi chung chung" và "code, có luật" có mấy thứ khác nhau?</div></details>
-            <details><summary>đáp án</summary><div>Có hai thứ khác nhau: biết luật hay không, và ai thi hành. Thêm người thứ ba thì tách được: từ 6 lên 40 là nhờ luật, từ 40 lên trọn vẹn là nhờ thi hành đều tay.</div></details>
+            <details><summary>gợi ý</summary><div>Giữa "model, hỏi chung chung" và "code, có luật" có mấy yếu tố khác nhau?</div></details>
+            <details><summary>đáp án</summary><div>Hai cách đó khác nhau ở hai yếu tố: có biết luật hay không, và ai áp dụng luật. Người chấm thứ ba giúp tách chúng ra. Mức tăng từ 6 lên 40 là nhờ có luật, còn mức tăng từ 40 lên trọn vẹn là nhờ luật được áp dụng đều ở mọi lần.</div></details>
           </li>
-          <li>Checker và model cầm luật cùng từ chối oan một ca. Nên sửa ở đâu?
+          <li>Checker bằng code và model được đưa luật cùng từ chối oan một ca. Bạn nên sửa ở đâu?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Đổi người chấm thì lỗi này có mất không?</div></details>
-            <details><summary>đáp án</summary><div>Sửa luật. Hai người thi hành khác hẳn nhau mà sai giống nhau thì thứ chung của họ là bộ luật. Đổi sang model lớn hơn để chấm cũng sẽ oan y như vậy, nếu nó làm theo luật.</div></details>
+            <details><summary>gợi ý</summary><div>Nếu đổi người chấm thì lỗi này có mất không?</div></details>
+            <details><summary>đáp án</summary><div>Bạn nên sửa luật. Hai người chấm khác hẳn nhau mà sai giống nhau thì nguyên nhân nằm ở thứ chúng dùng chung, tức là bộ luật. Nếu bạn đổi sang một model lớn hơn và nó làm đúng theo luật thì nó cũng sẽ từ chối oan ca này.</div></details>
           </li>
-          <li>Agent hỗ trợ khách hàng của bạn lần nào cũng gọi ba tool: hồ sơ khách, đơn hàng gần nhất, chính sách đổi trả. Bạn thử gì trước?
+          <li>Agent hỗ trợ khách hàng của bạn lần nào cũng gọi ba tool: hồ sơ khách, đơn hàng gần nhất, chính sách đổi trả. Bạn nên thử gì trước?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
             <details><summary>gợi ý</summary><div>Ai đang chọn bước ở đây, và nó có từng chọn khác đi không?</div></details>
-            <details><summary>đáp án</summary><div>Lấy sẵn cả ba bằng code rồi gọi model một lần, giữ nguyên phần kiểm và phần chuyển người. Các bước đã biết trước thì đó là workflow. Chạy cả hai cách trên cùng bộ câu hỏi, nếu ngang nhau thì bỏ loop. Những câu hiếm cần tra thêm có thể để riêng cho loop.</div></details>
+            <details><summary>đáp án</summary><div>Bạn nên lấy sẵn cả ba nguồn bằng code rồi gọi model một lần, giữ nguyên phần kiểm tra và phần chuyển người. Khi các bước đã biết trước thì đó là workflow. Hãy chạy cả hai cách trên cùng bộ câu hỏi, và nếu kết quả ngang nhau thì bỏ loop. Những câu hiếm cần tra thêm có thể để riêng cho loop.</div></details>
           </li>
           <li>Hệ của bạn có 200 dịch vụ, log mỗi dịch vụ dài gấp mười lần ở lab. Kết luận "không cần loop" còn đúng không, và có cách nào ở giữa không?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Tính thử prompt sẽ dài bao nhiêu. Rồi nghĩ xem code có biết trước nên lấy dịch vụ nào không.</div></details>
-            <details><summary>đáp án</summary><div>Không mang sang được. Gom hết sẽ lên tới hàng trăm nghìn token, và những dòng quan trọng dễ chìm mất. Ở giữa có thể là: code lấy sẵn dịch vụ báo lỗi và các dịch vụ nó gọi tới, hỏi model một lần, bị checker từ chối mới cho vào loop. Cách này lab chưa thử.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn hãy tính thử prompt sẽ dài bao nhiêu, rồi nghĩ xem code có biết trước nên lấy dịch vụ nào không.</div></details>
+            <details><summary>đáp án</summary><div>Kết luận đó không áp dụng được cho hệ này. Nếu gom hết thì prompt lên tới hàng trăm nghìn token, và model dễ bỏ sót những dòng quan trọng. Một cách ở giữa là code lấy sẵn dịch vụ báo lỗi cùng các dịch vụ nó gọi tới, hỏi model một lần, và chỉ đưa vào loop khi bị checker từ chối. Lab chưa thử cách này.</div></details>
           </li>
         </ol>
       </div>
 
       <h2 id="on-tap">Ôn tập: flashcard</h2>
-      <p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật. Nút "xáo trộn" đổi thứ tự các thẻ.</p>
       <div class="fbar">
         <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
         <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>
@@ -347,7 +347,7 @@ thời gian chạy các đêm trước: 14, 13, 14 phút</code></pre>
         <li>Anthropic, <em>How we built our multi-agent research system</em>, tháng 6/2025. <a class="ext" href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">anthropic.com/engineering/multi-agent-research-system</a></li>
         <li>Bài thực hành của khoá, <em>Loop practice: filter, loop, fall back</em>.</li>
       </ol>
-      <p class="small">Model dùng trong lab là Gemini 3.5 Flash-Lite. Tiền quy đổi theo giá niêm yết đã dẫn ở Lab 2. Phần lý thuyết: <a href="../index.html#p1-rule">Vậy chọn thế nào?</a> và <a href="../index.html#p2-checker">Ai nói là xong?</a></p>
+      <p class="small">Model dùng trong lab là Gemini 3.5 Flash-Lite. Tiền quy đổi theo giá niêm yết đã dẫn ở Lab 2. Phần lý thuyết nằm ở <a href="../index.html#p1-rule">Nên chọn giữa workflow và loop như thế nào?</a> và <a href="../index.html#p2-checker">Ai nên chấm là đã xong?</a></p>
     </article>
   </main>
 </div>
@@ -394,17 +394,17 @@ thời gian chạy các đêm trước: 14, 13, 14 phút</code></pre>
 
   // ---- Flashcards ----
   const CARDS = [
-    ['Model tự xem lại bài chặn được bao nhiêu bài sai?', '2 trên 66 lần chấm. Gần như bằng không hỏi.'],
-    ['Đổi sang cuộc trò chuyện mới thì sao?', '6 trên 66. Vẫn là model đó, đọc cùng bằng chứng.'],
-    ['Đưa nguyên bộ luật cho model chấm thì sao?', '40 trên 66. Khá hơn nhiều, nhưng nó áp luật không đều.'],
+    ['Model tự xem lại bài chặn được bao nhiêu bài sai?', '2 trên 66 lần chấm, tức gần như không có tác dụng.'],
+    ['Khi đổi sang cuộc trò chuyện mới thì model chặn được bao nhiêu?', '6 trên 66. Người chấm vẫn là model đó và đọc cùng bằng chứng.'],
+    ['Khi được đưa nguyên bộ luật thì model chặn được bao nhiêu?', '40 trên 66. Kết quả tốt hơn nhiều, nhưng model áp dụng luật không đều.'],
     ['Cùng bộ luật đó, code chặn được bao nhiêu?', '22 trên 22, không tốn token.'],
-    ['Luật và code, mỗi thứ góp gì?', 'Luật quyết định chấm đúng cái gì. Code bảo đảm lần nào cũng chấm.'],
-    ['Người chấm không oan ai bao giờ: đã tốt chưa?', 'Chưa biết. Luôn gật đầu cũng không oan ai. Phải đếm cả số bài sai bị chặn.'],
-    ['Thay loop bằng một lời gọi, giữ các lớp khác: được gì, mất gì?', 'Kết quả tương đương, token còn khoảng một phần tư. Đúng khi mọi bằng chứng vừa một prompt.'],
-    ['Vì sao loop đắt dù đọc ít nguồn hơn?', 'Mỗi lượt gửi lại toàn bộ lịch sử, nên một dòng log bị trả tiền nhiều lần.'],
-    ['Thứ gì kéo số ca sai lọt lưới xuống: loop hay checker?', 'Checker cùng fallback. Không có chúng, một lời gọi và loop sai bằng nhau.'],
-    ['Khi nào loop đáng tiền?', 'Khi bằng chứng quá lớn để gom sẵn, hoặc bước sau phụ thuộc vào điều bước trước tìm ra.'],
-    ['Dấu hiệu nên thử bỏ loop?', 'Agent lần nào cũng đọc gần như cùng một bộ nguồn.'],
+    ['Luật và code đóng góp gì cho việc chấm?', 'Luật quyết định việc chấm có đúng không. Code bảo đảm luật được áp dụng ở mọi lần chấm.'],
+    ['Một người chấm không bao giờ từ chối oan thì đã tốt chưa?', 'Chưa đủ để biết, vì người luôn chấp nhận cũng đạt được điều đó. Phải đếm cả số bài sai bị chặn.'],
+    ['Thay loop bằng một lời gọi và giữ các lớp khác thì kết quả ra sao?', 'Chất lượng tương đương, token còn khoảng một phần tư. Điều này đúng khi mọi bằng chứng vừa một prompt.'],
+    ['Vì sao loop tốn hơn dù đọc ít nguồn hơn?', 'Mỗi lượt gửi lại toàn bộ lịch sử, nên một dòng log bị tính tiền nhiều lần.'],
+    ['Loop hay checker làm giảm số ca sai được cho qua?', 'Checker cùng fallback. Khi không có chúng, một lời gọi và loop sai nhiều như nhau.'],
+    ['Khi nào loop đáng với chi phí của nó?', 'Khi bằng chứng quá lớn để gom sẵn, hoặc khi bước sau phụ thuộc vào điều bước trước tìm ra.'],
+    ['Dấu hiệu nào cho thấy nên thử bỏ loop?', 'Agent lần nào cũng đọc gần như cùng một bộ nguồn.'],
   ];
   const wrap = document.getElementById('flashWrap');
   function renderCards(list) {
