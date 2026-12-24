@@ -265,6 +265,7 @@
       <p>Hỏi đúng một câu: <strong>mình viết trước được các bước không?</strong></p>
       <p>Viết được hết thì dùng workflow, model không cần có mặt trong phần điều khiển. Viết được gần hết, chỉ vướng một chỗ cần phán đoán, chẳng hạn đọc email rồi xem khách đang phàn nàn hay hỏi giá, thì vẫn là workflow, và gọi model đúng một lần ở chỗ đó. Chỉ khi đường đi thật sự phụ thuộc vào điều mỗi bước hé ra thì mới tới loop.</p>
       <p>Cứ bắt đầu từ cái rẻ nhất. Khi nào có bằng chứng là nó không đủ, hẵng nâng lên.</p>
+      <p>Lời khuyên này đáng tiền thật. Trong <a href="lab/lab3.html#bo-loop">Lab 3</a>, mình thay loop bằng một lời gọi có sẵn bằng chứng, giữ nguyên phần kiểm và fallback. Kết quả tương đương, token còn khoảng một phần tư. Nhưng đó là khi mọi bằng chứng nằm gọn trong một prompt.</p>
       <p>Và nếu đã phải dùng loop, còn một câu nữa phải trả lời. Trong Hình 1 có một ô nét đứt, "đi tiếp?", mà nãy giờ mình chưa nói ai quyết định nó. Model đã được quyền chọn bước. Có nên cho nó luôn quyền nói "xong rồi" không?</p>
 
       <p class="part">Bài 2</p>
@@ -281,6 +282,7 @@
       <p>Chương trình đứng ra chấm đó gọi là <strong>checker</strong>. Nó có thể là bộ test, compiler, linter, hay một đoạn code kiểm tra đúng định dạng. Phần thứ hai của loop chỉ có một yêu cầu: checker phải nằm ngoài model.</p>
       <p>Nhưng model giờ giỏi vậy, bảo nó tự xem lại bài thì có sao đâu?</p>
       <p>Nghĩ thử xem ai đang chấm bài. Vẫn là model vừa làm sai. Nếu nó hiểu nhầm đề lúc làm, thì lúc xem lại nó vẫn mang theo đúng cách hiểu nhầm ấy, chỉ khác là giờ nó tự tin hơn. Huang và cộng sự<span class="src">[4]</span> đã thử chuyện này trên các model thời đó: khi không có phản hồi từ bên ngoài, model khó tự sửa được lập luận của mình, và có lúc sửa xong còn sai nhiều hơn.</p>
+      <p>Mình thử lại với Gemini 3.5 Flash-Lite trong <a href="lab/lab3.html#ket-qua-cham">Lab 3</a>: tự xem lại bài, nó chặn được 2 trên 66 lượt chấm bài sai. Hỏi trong một cuộc trò chuyện mới cũng chỉ được 6.</p>
       <p>Nên thứ kéo loop về đích không phải là model nghĩ thêm một lần nữa. Đó là một tín hiệu mới từ bên ngoài, kiểu "test số 7 vẫn hỏng, đây là dòng lỗi". Cũng vì vậy mà loop chạy tốt nhất ở việc viết code: compiler và bộ test đã có sẵn, chấm nhanh, và không nể nang ai.</p>
       <p>Nằm ngoài model thôi thì chưa đủ, còn phải xem checker kiểm cái gì. Trong <a href="lab/lab2.html">Lab 2</a>, một checker bằng code chỉ xem câu trả lời có điền đủ ô hay không đã cho qua cả 48 lượt chẩn đoán của Gemini 3.5 Flash-Lite, và 23 lượt trong đó sai.</p>
 

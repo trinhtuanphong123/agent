@@ -2,7 +2,7 @@
 
 Làm theo `huong-dan-lab.md` ở gốc repo. Bài gốc cho phần này là *Loop practice: filter, loop, fall back*.
 
-**Trạng thái:** xong bước 1 (`pha/`, trang `noi-dung/lab/lab1.html`) và bước 2 (`triage/`, trang `noi-dung/lab/lab2.html`). Số đo ở `RESULT.md` của từng thư mục. **Việc kế tiếp:** bước 3, Đo, ở phiên mới. 3a dùng lại 48 bài nộp của bản đầu trên lô chấm (23 sai, 25 đúng; file `runs/*-m2-ban1-G-tong.json`) và cách dựng lại bằng chứng trong `triage/cham_lai.py`. Lô chấm đã bị nhìn ở bước 2, nên không sửa checker thêm dựa trên nó.
+**Trạng thái:** xong bước 1 (`pha/`, trang `lab1.html`), bước 2 (`triage/`, `lab2.html`) và bước 3 (`do/`, `lab3.html`). Trang nằm ở `noi-dung/lab/`, số đo ở `RESULT.md` của từng thư mục. Bước 4 đã viết mục "Loop" trong `mang-di.md` ở gốc repo. **Việc kế tiếp:** người học trả lời 5 câu khép module (đã hỏi trong chat). Sau đó sang Module 3, xem `gate/src/README.md`.
 
 Bài toán là xử lý cảnh báo, mỗi cảnh báo đi qua tối đa ba lớp:
 
@@ -26,9 +26,9 @@ Bộ lọc và fallback là code thường. Chỉ loop gọi model.
 | 2 | Lặp lại y hệt thì thoát ở lượt 2 | Cơ chế | Bước 1 | Đúng có điều kiện: chỉ khi checker từ chối; sai mà đủ ô thì qua ngay lượt 1 |
 | 3 | Trần tiền chặn được thiệt hại | Cơ chế | Bước 1, 2 | Đúng có điều kiện: chỉ khi cộng chi phí thật, và vẫn lố được một lượt. Với model thật, ca đắt nhất $0.0085 dưới trần $0.01 nên trần chưa từng chạm; trần lượt tới trước |
 | 4 | Checker là phần model không lách qua được | Thiết kế | Bước 2 | Đúng có điều kiện: checker chỉ xem đủ ô cho qua 48/48, sai 23. Đòi chứng cứ theo loại kết luận: cho qua 23, sai 1, đổi lại 10 ca chuyển người thừa |
-| 5 | Model tự chấm không thay được checker ngoài | So sánh | Bước 3a | |
-| 6 | Lọc, loop ngắn, fallback rẻ hơn chạy agent cho mọi thứ mà vẫn không bỏ sót | So sánh | Bước 3b | |
-| 7 | Loop tốn khoảng 4 lần một lượt chat | So sánh | Bước 3b, chỉ để tham khảo | |
+| 5 | Model tự chấm không thay được checker ngoài | So sánh | Bước 3a | Đúng: tự chấm chặn 2/66 bài sai, chấm trong cuộc trò chuyện mới 6/66, có luật trong tay 40/66, code cùng luật 22/22 |
+| 6 | Lọc, loop ngắn, fallback rẻ hơn chạy agent cho mọi thứ mà vẫn không bỏ sót | So sánh | Bước 3b | Đúng khi so với chỉ dùng loop (ít hơn 29% token, 0 bỏ sót). Nhưng thay loop bằng một lời gọi thì kết quả tương đương mà rẻ hơn 3,7 lần, khi mọi bằng chứng vừa một prompt |
+| 7 | Loop tốn khoảng 4 lần một lượt chat | So sánh | Bước 3b, chỉ để tham khảo | Đo ra 3,7 lần so với một lời gọi có sẵn bằng chứng. Gần số của bài nhưng là trùng hợp, nó phụ thuộc bằng chứng dày bao nhiêu |
 | 8 | Hệ nhiều agent tốn khoảng 15 lần | So sánh | Không kiểm: module này không xây hệ nhiều agent | Chưa kiểm |
 
 ## Bước 1 — Phá bộ khung (`pha/`, $0)
@@ -115,6 +115,7 @@ Hai chỗ phải bù trong module này:
 
 ## Để sau
 
+- **Tìm điểm loop bắt đầu thắng một lời gọi:** tăng số dịch vụ và độ dài log cho tới khi đưa sẵn bằng chứng đắt hơn hoặc kém hơn. Bước 3b mới ước tính là khoảng bốn lần cỡ hiện tại.
 - **Fallback kèm những gì đã tìm được.** Hiện người trực chỉ nhận cảnh báo gốc, trong khi loop đã đọc xong bằng chứng. Nhiều ca chuyển thừa ở bước 2 đã có gần đủ câu trả lời.
 - **Thử checker trên dữ liệu do người khác viết.** Luật "nhắc chung một từ riêng" mới chỉ thử trên dữ liệu mình tự viết.
 - **Nuôi bộ lọc:** chẩn đoán nào loop đưa ra từ hai lần trở lên thì viết thành luật lọc, rồi thử trên một lô mới. Đáng làm nếu bước 3b cho thấy bộ lọc quyết định phần lớn chi phí.
