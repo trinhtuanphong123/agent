@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 3, Lab 3: model lớn có đáng làm người chấm và người dạy cho gate không?</title>
+  <script>try{var t=localStorage.getItem('m0-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <!-- Charis SIL: font phát triển từ Charter, đủ dấu tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    /* Bảng màu và kiểu chữ theo secondbrainos.dev */
+    :root{
+      --paper:#EAEEE9; --card:#F7F9F6; --ink:#15201B; --soft:#4B5A52; --faint:#7C8A82;
+      --rule:#D2DACF; --accent:#1F6B52; --accent-bg:#E1EDE5; --num:#8A6B23;
+      --c-context:#3F5F86; --c-loop:#1F6B52; --c-gate:#8A6B23; --c-harness:#6B4C80; --c-evals:#A24E36;
+      --chart-1:#1F8A5F; --chart-2:#C4571F; --chart-3:#2A78D6;
+      --shadow-rgb:21,32,27;
+      --serif:"Charis SIL",Charter,"Bitstream Charter",Georgia,"Iowan Old Style",serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+      --edge:1px solid var(--rule);
+      --lift:0 1px 0 rgba(var(--shadow-rgb),.03),0 18px 40px -18px rgba(var(--shadow-rgb),.28);
+      --w:68ch;
+      color-scheme:light;
+    }
+    @media (prefers-color-scheme:dark){
+      :root:not([data-theme="light"]){
+        --paper:#0F1513; --card:#171F1B; --ink:#E2E8E3; --soft:#A7B4AC; --faint:#7B8981;
+        --rule:#29342F; --accent:#5DBB94; --accent-bg:#1B2C24; --num:#D4AC52;
+        --c-context:#82A6D6; --c-loop:#5DBB94; --c-gate:#D4AC52; --c-harness:#B293D4; --c-evals:#E2826A;
+        --chart-1:#199E70; --chart-2:#D95926; --chart-3:#3987E5; --shadow-rgb:0,0,0; color-scheme:dark;
+      }
+    }
+    :root[data-theme="dark"]{
+      --paper:#0F1513; --card:#171F1B; --ink:#E2E8E3; --soft:#A7B4AC; --faint:#7B8981;
+      --rule:#29342F; --accent:#5DBB94; --accent-bg:#1B2C24; --num:#D4AC52;
+      --c-context:#82A6D6; --c-loop:#5DBB94; --c-gate:#D4AC52; --c-harness:#B293D4; --c-evals:#E2826A;
+      --chart-1:#199E70; --chart-2:#D95926; --chart-3:#3987E5; --shadow-rgb:0,0,0; color-scheme:dark;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--paper);color:var(--ink);font:17px/1.62 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+      background-image:radial-gradient(circle at 1px 1px,rgba(var(--shadow-rgb),.06) 1px,transparent 1.2px);background-size:26px 26px}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline;text-underline-offset:3px}
+    button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+    /* ---------- Thanh trên ---------- */
+    header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;
+      background:rgba(247,249,246,.9);backdrop-filter:blur(8px);border-bottom:var(--edge)}
+    :root[data-theme="dark"] header.top{background:rgba(23,31,27,.9)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header.top{background:rgba(23,31,27,.9)}}
+    .brand{font:13px var(--mono);color:var(--ink);border:var(--edge);border-radius:4px;padding:6px 10px}
+    .brand span{color:var(--accent)}
+    .crumb{flex:1;font:12px/1.4 var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tbtn{height:34px;min-width:38px;padding:0 10px;border:var(--edge);border-radius:4px;color:var(--soft);font-size:15px;display:inline-flex;align-items:center;gap:6px}
+    .tbtn:hover{border-color:var(--accent);color:var(--ink)}
+    .tbtn .lbl{font:12px var(--mono)}
+
+    /* ---------- Bố cục: mục lục + thẻ đọc ---------- */
+    .layout{max-width:1120px;margin:0 auto;padding:28px 20px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+    nav.toc{position:sticky;top:76px;font:12.5px/1.5 var(--mono);max-height:calc(100vh - 96px);overflow:auto}
+    .toc-h{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+    nav.toc a{display:block;color:var(--soft);padding:4px 0 4px 10px;border-left:2px solid var(--rule)}
+    nav.toc a.sub{padding-left:22px;color:var(--faint)}
+    nav.toc a:hover,nav.toc a.active{color:var(--accent);border-left-color:var(--accent);text-decoration:none}
+    .reader{background:var(--card);border:var(--edge);border-radius:10px;box-shadow:var(--lift);padding:40px 48px 64px}
+
+    /* ---------- Prose (theo .prose của secondbrainos.dev) ---------- */
+    .prose{max-width:var(--w);margin:0 auto}
+    .kick{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+    .prose h1{font:700 clamp(28px,3vw,38px)/1.12 var(--serif);letter-spacing:-.02em;margin-bottom:18px}
+    .prose h2{font:700 23px/1.3 var(--serif);margin:40px 0 11px;padding-top:18px;border-top:var(--edge);scroll-margin-top:72px}
+    .prose h3{font:700 18px/1.3 var(--serif);margin:26px 0 8px;scroll-margin-top:72px}
+    .prose p{margin-bottom:15px}
+    .prose ul,.prose ol{margin:0 0 16px 22px}
+    .prose li{margin-bottom:7px}
+    .prose code{font-family:var(--mono);font-size:.84em;background:var(--paper);border:var(--edge);border-radius:3px;padding:1px 5px}
+    .prose pre{background:var(--paper);border:var(--edge);border-radius:5px;padding:14px 16px;overflow:auto;margin-bottom:17px}
+    .prose pre code{background:none;border:0;padding:0;font-size:13.5px;line-height:1.55}
+    .prose table{width:100%;border-collapse:collapse;margin:6px 0 20px;font-size:15px}
+    .prose th{text-align:left;font-weight:700;padding:7px 10px 7px 0;border-bottom:1px solid var(--ink)}
+    .prose td{padding:8px 10px 8px 0;border-bottom:var(--edge);vertical-align:top}
+    .prose tr.hl td{background:var(--accent-bg)}
+    .prose tr.hl td:first-child{padding-left:6px}
+    .prose a.ext::after{content:"\2197";font-size:.75em;margin-left:1px;color:var(--faint)}
+    .src{font:12px var(--mono);color:var(--faint);vertical-align:super;margin-left:2px}
+    .part{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--num);margin:56px 0 0;padding-top:22px;border-top:2px solid var(--ink)}
+    .part + h2{border-top:0;padding-top:6px;margin-top:6px;font-size:27px}
+    .sublede{color:var(--soft);font-style:italic;margin-bottom:18px}
+    .muted{color:var(--faint)}
+    .small{font-size:14.5px}
+
+    /* Khung nhấn mạnh */
+    .note{border-left:2px solid var(--accent);padding:10px 16px;margin:18px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+    .note p:last-child,.note ol:last-child{margin-bottom:0}
+    .note.plain{background:none;color:var(--soft)}
+    .note.plain strong{color:var(--ink)}
+    .note.warn{border-left-color:var(--c-evals);background:transparent;border:var(--edge);border-left:2px solid var(--c-evals)}
+
+    /* Hình */
+    figure{margin:22px 0 24px}
+    figure svg{width:100%;height:auto;display:block}
+    figure svg text{font-family:var(--serif);fill:var(--ink)}
+    figure svg .box{fill:var(--paper);stroke:var(--rule);stroke-width:1.2}
+    figure svg .ln{stroke:var(--soft);stroke-width:1.3;fill:none}
+    figure svg .dim{fill:var(--soft)}
+    figure svg .acc{stroke:var(--accent)}
+    figure svg .acc-t{fill:var(--accent)}
+    figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:var(--edge);border-radius:6px}
+    figcaption{font-size:14px;color:var(--faint);margin-top:10px;line-height:1.5}
+    figcaption b{color:var(--soft)}
+
+    /* Thẻ */
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 20px}
+    .cardx{border:var(--edge);border-radius:6px;padding:12px 14px;background:var(--paper)}
+    .cardx .t{font:11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--num);margin-bottom:6px}
+    .cardx .h{font-weight:700;margin-bottom:2px}
+    .cardx .b{font-size:15px;color:var(--soft);line-height:1.5}
+
+    /* Khối bấm để mở */
+    details.layer{border-bottom:var(--edge)}
+    details.layer:first-of-type{border-top:var(--edge)}
+    details.layer summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;padding:11px 0}
+    details.layer summary::-webkit-details-marker{display:none}
+    details.layer summary .n{font:12px var(--mono);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
+    details.layer summary .name{font-weight:700;min-width:84px}
+    details.layer summary .q{color:var(--soft);font-style:italic;flex:1}
+    details.layer summary .chev{color:var(--faint);transition:transform .2s;font-family:var(--mono)}
+    details.layer[open] summary .chev{transform:rotate(90deg)}
+    details.layer .body{padding:0 0 12px 36px;font-size:16px}
+    details.layer .body p{margin-bottom:8px}
+    .fail{color:var(--c-evals)}
+
+    /* Tự kiểm tra */
+    .check{border:1px dashed var(--faint);border-radius:8px;padding:16px 20px;margin:28px 0;background:var(--paper)}
+    .check-h{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+    .check ol{margin:6px 0 0 20px}
+    .check li{margin:14px 0}
+    .check details{margin-top:6px;font-size:15.5px}
+    .check details summary{cursor:pointer;font:12px var(--mono);color:var(--accent)}
+    .check details>div{margin-top:6px;padding:10px 12px;background:var(--card);border:var(--edge);border-radius:6px}
+    textarea.scratch{width:100%;min-height:56px;margin-top:8px;font:15px/1.5 var(--serif);padding:8px 10px;border:var(--edge);border-radius:6px;background:var(--card);color:var(--ink);resize:vertical}
+    textarea.scratch:focus{outline:none;border-color:var(--accent)}
+
+    /* Flashcard */
+    .fbar{display:flex;gap:8px;margin:6px 0 4px}
+    .flash-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 20px}
+    .flash{perspective:900px;height:150px;cursor:pointer}
+    .flash-inner{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+    .flash.flipped .flash-inner{transform:rotateY(180deg)}
+    .flash-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:var(--edge);border-radius:8px;padding:12px 14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.45}
+    .flash-front{background:var(--paper);font-weight:700}
+    .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
+
+    @media (max-width:960px){
+      .layout{grid-template-columns:1fr;gap:16px}
+      nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
+      nav.toc.open{display:block}
+      .reader{padding:26px 20px 56px}
+    }
+    @media (min-width:961px){ #btn-toc{display:none} }
+  </style>
+  <style>
+    /* Khối tương tác (.sim) */
+    .sim{border:var(--edge);border-radius:8px;background:var(--paper);padding:14px 18px;margin:18px 0 22px}
+    .sim label{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:12px;font-size:15px;margin:8px 0}
+    .sim select{font:15px var(--serif);color:var(--ink);background:var(--card);border:var(--edge);border-radius:4px;padding:6px 8px;width:100%}
+    .sim input[type=text]{font:15px var(--serif);color:var(--ink);background:var(--card);border:var(--edge);border-radius:4px;padding:6px 8px;width:100%}
+    .sim input[type=range]{width:100%;accent-color:var(--accent)}
+    .sim output{font:13px var(--mono)}
+    .sim-log{margin-top:12px;padding-top:12px;border-top:var(--edge);font:13px/1.7 var(--mono);color:var(--soft)}
+    .sim-log b{color:var(--accent)}
+    .sim-log b.bad{color:var(--c-evals)}
+    @media (max-width:600px){.sim label{grid-template-columns:1fr;gap:4px}}
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top">[[ module<span>3</span>lab ]]</a>
+  <div class="crumb"><a href="../index.html">gate</a> / thực hành · <a href="lab1.html">lab 1</a> · <a href="lab2.html">lab 2</a> · lab 3</div>
+  <button class="tbtn" id="btn-toc" aria-expanded="false"><span>&#8801;</span><span class="lbl">Mục lục</span></button>
+  <button class="tbtn" id="btn-theme" aria-label="Đổi nền sáng / tối">&#9790;</button>
+</header>
+
+<div class="layout" id="top">
+  <nav class="toc" id="toc" aria-label="Mục lục">
+    <div class="toc-h">Mục lục</div>
+    <a href="#van-de">Hai giả định về model lớn</a>
+    <a href="#chuan-bi">So sánh bằng cách nào?</a>
+    <a href="#so-sanh">Model lớn có thắng gate không?</a>
+    <a class="sub" href="#ba-nhan">Việc khó hơn: ba nhãn</a>
+    <a href="#ghep">Ghép gate với model</a>
+    <a href="#doi-nguon">Dữ liệu đổi nguồn thì ai hỏng?</a>
+    <a href="#hoc-lai">Học lại hằng tuần</a>
+    <a class="sub" href="#nhan-dung">Nếu nhãn mới luôn đúng</a>
+    <a class="sub" href="#nhan-model">Nếu nhãn mới do model gắn</a>
+    <a href="#tra-loi">Vậy model lớn đáng tin tới đâu?</a>
+    <a href="#mang-di">Mang sang dự án khác</a>
+    <a href="#tom-lai">Tóm lại</a>
+    <a href="#tu-kiem">Tự kiểm tra</a>
+    <a href="#on-tap">Ôn tập: flashcard</a>
+    <a href="#nguon">Nguồn</a>
+  </nav>
+
+  <main class="reader">
+    <article class="prose">
+      <p class="kick">Module 3 · Gate · Lab 3</p>
+      <h1>Lab 3: model lớn có đáng làm người chấm và người dạy cho gate không?</h1>
+
+      <h2 id="van-de">Hai giả định còn lại về model lớn</h2>
+      <p>Ở <a href="lab2.html">Lab 2</a>, một gate học từ 200 nhãn xử lý được khoảng 80% số tin và chuyển phần còn lại lên model lớn. Chi phí ở đó được tính như thể model lớn luôn đúng. Bài gốc<span class="src">[1]</span> còn đi xa hơn một bước: những tin đã chuyển lên thì đằng nào cũng có câu trả lời của model lớn, nên mỗi tuần bạn có thể lấy chúng làm nhãn miễn phí để dạy lại gate.</p>
+      <p>Lab này kiểm hai điều. Thứ nhất, bài gốc nói rằng trên một việc cố định đã có nhãn, công cụ xịn hơn thường không thắng được baseline rẻ. Điều đó có đúng khi mình đặt một model thật cạnh gate không? Thứ hai, học lại hằng tuần từ những tin đã đẩy lên có làm gate tốt lên không?</p>
+
+      <h2 id="chuan-bi">So sánh bằng cách nào?</h2>
+      <p>Mình dùng lại phần chấm của Lab 2, gồm 1.000 email Enron và 971 tin nhắn SMS, để mọi bên trả lời trên cùng các tin. Classifier là gate cũ, học từ 200 tới 3.000 nhãn. Model lớn là Gemini 3.5 Flash-Lite, đọc một câu hỏi "tin này là spam hay thư thường", trả lời một từ và không được xem ví dụ nào. Jev thì có sẵn điểm công bố trên đúng các tin này<span class="src">[2]</span>.</p>
+      <p>Mình viết câu hỏi cho Gemini một lần và không chỉnh theo kết quả, nên các con số dưới đây là của một prompt đơn giản. Hai bộ dữ liệu này cũng công khai từ lâu, và mình không loại trừ được khả năng model đã gặp chúng khi huấn luyện.</p>
+
+      <h2 id="so-sanh">Model lớn có thắng gate không?</h2>
+      <p>Mình đoán model sẽ thắng gate 200 nhãn ở Enron, và hai bên ngang nhau ở SMS. Kết quả trái chiều hơn thế.</p>
+      <figure>
+        <svg viewBox="0 0 640 290" role="img" aria-label="Độ đúng. Enron: classifier 200 nhãn 94,2, classifier 1.000 nhãn 96,5, Jev 95,6, Gemini 97,9. SMS: 95,3, 98,0, 98,2 và 92,6 phần trăm">
+          <text class="dim" x="10" y="16" font-size="12.5">Tỉ lệ đúng, trục bắt đầu từ 90%</text>
+          <g font-size="14" font-weight="700"><text x="10" y="42">Email Enron</text><text x="10" y="172">Tin nhắn SMS</text></g>
+          <g font-size="13" text-anchor="end"><text x="170" y="64">classifier, 200 nhãn</text><text x="170" y="88">classifier, 1.000 nhãn</text><text x="170" y="112">Jev</text><text x="170" y="136">Gemini</text><text x="170" y="194">classifier, 200 nhãn</text><text x="170" y="218">classifier, 1.000 nhãn</text><text x="170" y="242">Jev</text><text x="170" y="266">Gemini</text></g>
+          <path d="M180,48 V144 M180,178 V274" style="stroke:var(--rule);stroke-width:1.2"/>
+          <g style="fill:var(--chart-1)"><rect x="180" y="52" width="168" height="16" rx="3"/><rect x="180" y="76" width="260" height="16" rx="3"/><rect x="180" y="182" width="212" height="16" rx="3"/><rect x="180" y="206" width="320" height="16" rx="3"/></g>
+          <g style="fill:var(--chart-3)"><rect x="180" y="100" width="224" height="16" rx="3"/><rect x="180" y="230" width="328" height="16" rx="3"/></g>
+          <g style="fill:var(--chart-2)"><rect x="180" y="124" width="316" height="16" rx="3"/><rect x="180" y="254" width="104" height="16" rx="3"/></g>
+          <g font-size="13"><text x="356" y="65">94,2%</text><text x="448" y="89">96,5%</text><text x="412" y="113">95,6%</text><text x="504" y="137">97,9%</text><text x="400" y="195">95,3%</text><text x="508" y="219">98,0%</text><text x="516" y="243">98,2%</text><text x="292" y="267">92,6%</text></g>
+        </svg>
+        <figcaption><b>Hình 1.</b> Cùng các tin chấm. Số của classifier là trung vị qua nhiều lần rút nhãn, còn Gemini và Jev là một lần chạy.</figcaption>
+      </figure>
+      <p>Trên Enron, Gemini đúng 97,9% và classifier 200 nhãn không lần nào theo kịp. Ngay cả với 3.000 nhãn, classifier vẫn kém 6 email trên 1.000, một khoảng cách quá nhỏ để kết luận bên nào hơn. Trên SMS thì ngược lại: Gemini chỉ đúng 92,6%, và classifier 200 nhãn thắng ở 98% số lần rút.</p>
+      <p>Gần như mọi lỗi của Gemini trên SMS nằm về một phía. Nó coi 71 tin thường là spam và chỉ để lọt 1 spam. Trong số bị coi là spam có những câu như "Babe, I need your advice" và "Anything lar...". Jev chấm phần lớn các tin này rất thấp, nên chúng không hẳn là những ca mập mờ. Mình đoán rằng tin quá ngắn và thiếu người gửi khiến model nghi ngờ, và một prompt nói rõ đây là tin nhắn giữa bạn bè có thể giúp, nhưng mình chưa thử.</p>
+      <p>Vì vậy câu "xịn hơn thường không thắng baseline" chỉ đúng một phần. Ở đây nó đúng trên SMS, còn trên Enron thì bạn cần khoảng vài nghìn nhãn mới đuổi kịp. Kết luận chắc hơn là bạn không đoán trước được bên nào thắng nếu chưa đo trên dữ liệu của mình.</p>
+
+      <h3 id="ba-nhan">Còn việc khó hơn thì sao?</h3>
+      <p>Mình thử tiếp với 249 email công việc có ba nhãn <code>file</code>, <code>act</code>, <code>judge</code>, chỗ mà gate gần như không có lợi ở Lab 2. Lần này Gemini được đọc bản quy ước gắn nhãn, đúng bản mà người gắn nhãn đã dùng. Nó đúng 80,7%, so với 76,0% của classifier và 72,3% nếu luôn đoán <code>file</code>.</p>
+      <p>Khác biệt lớn nhất nằm ở email cần cân nhắc: Gemini nhận ra 83% số email <code>judge</code>, còn classifier chỉ nhận ra 60%. Hiểu một bản quy ước bằng lời là việc mà model làm được còn bộ đếm từ thì không. Dù vậy, 80,7% vẫn còn cách xa mức có thể coi là luôn đúng.</p>
+
+      <h2 id="ghep">Ghép gate với model thì cả hệ đúng bao nhiêu?</h2>
+      <p>Tin nào gate dám xử lý thì lấy câu trả lời của gate, còn lại thì lấy câu trả lời của Gemini. Với gate 200 nhãn, cả hệ đúng 98,2% trên Enron và 97,5% trên SMS, trong khi chỉ gọi model cho khoảng một phần năm số tin. Hệ ghép đúng hơn Gemini đứng một mình ở 72% số lần rút trên Enron và ở mọi lần rút trên SMS.</p>
+      <p>Hệ ghép có thể hơn từng phần vì hai bên sai ở những tin khác nhau. Trên những tin Enron mà gate dám nhận, nó đúng 99,0% còn Gemini đúng 98,5%. Gate ở đây vừa tiết kiệm tiền vừa bớt lỗi.</p>
+      <p>Tuy vậy, giả định "model lớn luôn đúng" của Lab 2 không còn đứng vững. Trên đúng những tin bị đẩy lên, Gemini chỉ đúng 95,8% ở Enron và 92,9% ở SMS, và con số này giảm khi gate giỏi lên, vì phần còn lại ngày càng khó. Sáu email spam còn bị bộ lọc nội dung của nhà cung cấp chặn, nên Gemini không trả về gì. Đường đẩy lên cũng cần một chỗ để đi khi model im lặng.</p>
+
+      <h2 id="doi-nguon">Dữ liệu đổi nguồn thì ai hỏng?</h2>
+      <p>Classifier hỏng nặng khi học ở một nơi và dùng ở nơi khác. Học từ email Enron rồi chấm SMS, nó chỉ đúng 20%, trong khi luôn đoán "tin thường" đã đúng 87%. Theo chiều ngược lại, nó đúng 54–59% trên một bộ chia đôi, gần mức tung đồng xu. Thêm nhãn của nguồn cũ không giúp được gì. Gemini và Jev không học từ nguồn nào nên giữ nguyên kết quả ở Hình 1.</p>
+      <p>Gate có tự thấy là mình lạc chỗ không? Confidence trung bình có giảm, từ 0,73 xuống 0,60 với 1.000 nhãn Enron. Nhưng nó vẫn cho 35% số tin SMS đi đường nhanh, và 71% trong đó bị xử lý sai.</p>
+      <p>Mình trông đợi vào điều kiện về tỉ lệ từ quen đã thêm ở <a href="lab2.html#san">Lab 2</a>, và nó cũng gần như không giúp được: đường nhanh chỉ giảm từ 35% xuống 34%. Điều kiện này chặn được tiếng Việt vì từ nào cũng lạ. Tin SMS tiếng Anh thì gồm toàn từ quen, chỉ có điều những từ đó mang ý nghĩa khác. <strong>Từ quen không có nghĩa là tình huống quen.</strong></p>
+
+      <h2 id="hoc-lai">Học lại hằng tuần có làm gate tốt lên không?</h2>
+      <p>Mình nghi ngờ ý này từ đầu. Nếu gate xử lý sai một tin trên đường nhanh thì không ai xem lại tin đó, nên lỗi không bao giờ quay về làm nhãn. Để kiểm tra, mình mô phỏng tám tuần, mỗi tuần 250 tin mới, bắt đầu từ gate 200 nhãn. Cuối mỗi tuần gate nhận thêm 30 nhãn, học lại và chọn lại ngưỡng. Mỗi cách lấy nhãn được lặp 24 lần trên cùng các dòng tin. Chi phí tính như Lab 2: chuyển lên tốn 1, xử lý sai tốn 20.</p>
+
+      <h3 id="nhan-dung">Nếu nhãn mới luôn đúng</h3>
+      <p>Nghi ngờ của mình sai. Khi lấy 30 nhãn từ những tin bị đẩy lên, chi phí trên Enron giảm từ 401 xuống 209 sau tám tuần. Lấy 30 nhãn ngẫu nhiên trong mọi tin thì chỉ giảm xuống 295. Trộn 24 tin đẩy lên với 6 tin từ đường nhanh cho kết quả ngang cách đầu. SMS cũng vậy. Tin bị đẩy lên là những tin gate thấy khó, nên mỗi nhãn ở đó dạy được nhiều hơn.</p>
+      <p>Mình dựng tiếp một ca mà cách này đáng lẽ phải thua. Từ tuần thứ tư, mọi thư thật dưới 50 từ đều có thêm chân thư quảng cáo, thứ mà hai lab trước cho thấy gate xếp nhầm một cách tự tin. Trong tuần đó, 66% số thư này bị vứt nhầm và chi phí vọt lên 1.426, tệ hơn cả không có gate. Một tuần sau, chi phí còn 393, và sau hai tuần thì chỉ còn 3% bị vứt nhầm. Phần thư vẫn được đẩy lên đã đủ để gate học ra kiểu mới, và lấy thêm nhãn từ đường nhanh cũng không giúp hồi phục sớm hơn.</p>
+      <p>Mô phỏng này để lộ một vấn đề khác. Đúng trong tuần có sự cố, tỉ lệ sai thật trên đường nhanh là 7,4%, còn tỉ lệ mà gate tự ước từ nhãn của nó vẫn là 0,3%. Gate hồi phục được nhưng không báo cho bạn biết chuyện gì vừa xảy ra. Vì vậy, xem lại một ít tin trên đường nhanh vẫn cần thiết, để phát hiện sự cố chứ không phải để dạy gate.</p>
+
+      <h3 id="nhan-model">Nếu nhãn mới do model gắn</h3>
+      <p>Mọi con số ở trên dùng nhãn thật. Trong thực tế nhãn miễn phí là câu trả lời của model, và phần trước cho thấy nó sai nhiều nhất ở đúng những tin bị đẩy lên. Mình cho Gemini gắn nhãn toàn bộ dòng tin rồi chạy lại, còn việc chấm vẫn dùng đáp án thật.</p>
+      <figure>
+        <svg viewBox="0 0 640 300" role="img" aria-label="Chi phí theo tuần trên SMS và Enron. Nhãn thật: SMS giảm từ 392 xuống 200, Enron từ 401 xuống 209. Nhãn Gemini: SMS giảm xuống 348 rồi tăng lên 464, Enron giảm xuống 244">
+          <text class="dim" x="10" y="16" font-size="12.5">Chi phí trên 1.000 tin, học thêm 30 tin đẩy lên mỗi tuần</text>
+          <g font-size="14" font-weight="700" text-anchor="middle"><text x="175" y="42">Email Enron</text><text x="465" y="42">Tin nhắn SMS</text></g>
+          <g style="stroke:var(--rule);stroke-width:1"><path d="M50,260 H290 M340,260 H580"/><path d="M50,180 H290 M340,180 H580"/><path d="M50,100 H290 M340,100 H580"/></g>
+          <g font-size="11.5" text-anchor="end"><text class="dim" x="44" y="264">0</text><text class="dim" x="44" y="184">200</text><text class="dim" x="44" y="104">400</text></g>
+          <path d="M60,99.6 H284 M350,103.2 H574" style="stroke:var(--soft);stroke-width:1.3;stroke-dasharray:5 4"/>
+          <g style="fill:none;stroke-width:2.2">
+            <path d="M60,99.6 L92,123.6 L124,142 L156,151.2 L188,157.6 L220,167.2 L252,167.6 L284,176.4" style="stroke:var(--chart-1)"/>
+            <path d="M60,99.6 L92,122.4 L124,132.8 L156,144.4 L188,147.2 L220,154 L252,154 L284,162.4" style="stroke:var(--chart-2)"/>
+            <path d="M350,103.2 L382,137.2 L414,157.2 L446,168 L478,172.8 L510,178.4 L542,181.6 L574,180" style="stroke:var(--chart-1)"/>
+            <path d="M350,103.2 L382,120.8 L414,118 L446,100 L478,106.8 L510,98.4 L542,85.6 L574,74.4" style="stroke:var(--chart-2)"/>
+          </g>
+          <g font-size="12.5"><text x="290" y="183">209</text><text x="290" y="162">244</text><text x="580" y="185">200</text><text x="580" y="78">464</text></g>
+          <g class="dim" font-size="11.5"><text class="dim" x="50" y="276">tuần 1</text><text class="dim" x="262" y="276">tuần 8</text><text class="dim" x="340" y="276">tuần 1</text><text class="dim" x="552" y="276">tuần 8</text></g>
+          <path d="M60,293 H78" style="stroke:var(--chart-1);stroke-width:2.2"/><text x="84" y="297" font-size="12.5">nhãn thật</text>
+          <path d="M170,293 H188" style="stroke:var(--chart-2);stroke-width:2.2"/><text x="194" y="297" font-size="12.5">nhãn Gemini</text>
+          <path d="M300,293 H318" style="stroke:var(--soft);stroke-width:1.3;stroke-dasharray:5 4"/><text x="324" y="297" font-size="12.5">không học lại</text>
+        </svg>
+        <figcaption><b>Hình 2.</b> Trung bình 24 lần lặp. Cùng dòng tin, cùng 200 nhãn người gắn lúc đầu, chỉ khác ai gắn nhãn mới. Hai đồ thị dùng cùng một thang.</figcaption>
+      </figure>
+      <p>Trên Enron, nhãn của Gemini vẫn dùng được. Khoảng 8% số nhãn mới bị sai, nhưng chi phí vẫn giảm từ 401 xuống 244, chỉ kém nhãn thật 35 đơn vị. Trên SMS, gate tốt lên ở tuần thứ hai rồi xấu dần, và tới tuần thứ tám thì tốn 464, trong khi không học lại chỉ tốn 392. Kết quả SMS dao động mạnh giữa các lần: học lại đắt hơn ở 15 trên 24 lần.</p>
+      <p>Tỉ lệ nhãn sai ở SMS là 11%, không cao hơn Enron nhiều. Điểm khác là các lỗi ở SMS cùng một kiểu, vì Gemini liên tục gọi tin thường là spam. Mình cho rằng gate đã học theo thói quen đó. Số đo khớp với cách giải thích này: tỉ lệ đi đường nhanh giảm từ 77% xuống 59%, vì nhãn mâu thuẫn làm ngưỡng phải nâng lên, và gate chuyển nhiều tin hơn cho chính người dạy đang sai. Độ đúng của cả hệ giảm từ 97,6% xuống 95,4%.</p>
+      <p>Lấy nhiều nhãn hơn cũng không cứu được. Khi gate học từ mọi tin bị đẩy lên, thay vì chỉ 30 tin, chi phí SMS ở tuần thứ tám là 505.</p>
+
+      <div class="sim">
+        <label><span>Dữ liệu</span><select id="bo"><option value="enron">Email Enron</option><option value="sms">Tin nhắn SMS</option></select></label>
+        <label><span>Nhãn mới lấy từ</span><select id="cach"><option value="len">30 tin đẩy lên mỗi tuần</option><option value="het">mọi tin đẩy lên</option></select></label>
+        <label><span>Ai gắn nhãn</span><select id="ai"><option value="that">đáp án thật</option><option value="model">Gemini</option></select></label>
+        <label><span>Dừng học sau tuần: <output id="tOut">8</output></span><input type="range" id="t" min="1" max="8" value="8"></label>
+        <button class="tbtn" id="chay"><span class="lbl">▶ xem chi phí</span></button>
+        <div id="log" class="sim-log" aria-live="polite">Với SMS và nhãn Gemini, bạn đoán nên dừng học ở tuần nào?</div>
+      </div>
+
+      <h2 id="tra-loi">Vậy model lớn đáng tin tới đâu?</h2>
+      <p>Model lớn làm người chấm dự phòng thì tốt, vì ghép với gate cho kết quả hơn từng bên. Nó làm người dạy thì chỉ tốt khi đã được kiểm tra trên đúng loại dữ liệu đó. Cùng một model và cùng một câu hỏi, Gemini dạy được gate ở Enron và làm hỏng gate ở SMS.</p>
+      <p>Bạn biết trước được điều này mà không cần chạy tám tuần. Bạn đã có 200 nhãn do người gắn để dựng gate, nên chỉ cần cho model trả lời đúng 200 tin đó và xem nó sai bao nhiêu, sai về phía nào. Ở đây, dấu hiệu là 71 lỗi về một phía so với 1 lỗi về phía kia.</p>
+      <p>Kết quả này có vài giới hạn. Mình chỉ thử một model với một prompt, trên hai bộ spam và một bộ email nhỏ. Mô phỏng tám tuần dùng tin rút ngẫu nhiên, và ca chân thư là do mình dựng, nên tốc độ hồi phục ở đó không phải con số để trích lại. Nếu một loại lỗi mới gần như không bao giờ bị đẩy lên thì cách học lại này vẫn có thể bỏ sót nó, và lab chưa gặp ca như vậy.</p>
+
+      <h2 id="mang-di">Mang sang dự án khác</h2>
+      <p>Trước khi chọn giữa classifier và model, bạn cho cả hai trả lời cùng khoảng 200 tin đã có nhãn. Bạn cũng nên tính độ đúng của cả hệ ghép, vì nó có thể cao hơn từng phần. Khi ghép, hãy định sẵn việc cần làm nếu model không trả lời.</p>
+      <p>Nếu muốn dạy lại gate bằng câu trả lời của model, bạn đếm lỗi của model theo từng phía trên nhãn của người. Lỗi ít và rải đều thì có thể dùng. Lỗi dồn về một phía thì nên sửa prompt hoặc để người gắn nhãn những tin đó. Bạn giữ một tập nhãn do người gắn để so gate mới với gate cũ mỗi tuần, và chỉ thay khi gate mới không tệ hơn.</p>
+      <p>Mỗi tuần bạn cũng nên lấy ngẫu nhiên vài chục tin đã đi đường nhanh cho người xem lại. Nếu tỉ lệ sai vọt lên 7% như trong mô phỏng thì xem 30 tin sẽ có khoảng 89% khả năng gặp ít nhất một lỗi, còn xem 6 tin thì chỉ khoảng 35%.</p>
+      <p>Bạn không nên mang một classifier sang nguồn dữ liệu khác mà không gắn nhãn lại, kể cả khi nội dung cùng ngôn ngữ. Trong lúc chưa có nhãn ở nguồn mới, chuyển hết lên model là lựa chọn an toàn hơn.</p>
+
+      <h2 id="tom-lai">Tóm lại</h2>
+      <p>Không bên nào luôn thắng: Gemini hơn classifier trên email Enron và trên việc cần hiểu quy ước, còn classifier 200 nhãn hơn Gemini trên tin nhắn SMS. Ghép hai bên cho kết quả tốt nhất mà chỉ gọi model khoảng một phần năm số lần. Học lại từ những tin đã đẩy lên là cách lấy nhãn hiệu quả, nhưng nhãn đó chỉ tốt bằng người gắn. Khi model sai đều về một phía, gate học theo và kém dần, trong khi các con số tự báo không cho thấy điều đó.</p>
+
+      <h2 id="tu-kiem">Tự kiểm tra</h2>
+      <div class="check">
+        <div class="check-h">✎ Năm câu, viết ra trước khi mở đáp án</div>
+        <p class="muted small" style="margin:0;">Các câu này được đặt ra từ lab, không có trong bài gốc.</p>
+        <ol>
+          <li>Gate đúng 99% trên đường nhanh, model đúng 98% trên toàn bộ. Có chắc hệ ghép đúng ít nhất 98% không?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Con số 98% của model tính trên những tin nào, và hệ ghép dùng model cho những tin nào?</div></details>
+            <details><summary>đáp án</summary><div>Không chắc. Model chỉ xử lý phần khó, nơi nó có thể kém hơn mức trung bình của chính nó. Điều cần so là gate và model trên cùng các tin đường nhanh: nếu gate đúng nhiều hơn model ở đó thì hệ ghép hơn model đứng một mình, còn nếu ít hơn thì kém.</div></details>
+          </li>
+          <li>Hai model cùng sai 10% khi gắn nhãn. Model A sai rải đều hai phía, model B luôn gọi thư thường là spam. Bạn chọn model nào để dạy gate?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Classifier học ra được điều gì từ lỗi ngẫu nhiên, và từ lỗi có quy luật?</div></details>
+            <details><summary>đáp án</summary><div>Bạn nên chọn A. Lỗi rải đều phần nào triệt tiêu nhau khi có nhiều nhãn, còn lỗi có quy luật thì classifier học được như một quy luật thật. Đây là suy luận khớp với hai bộ trong lab, chứ lab chưa tách riêng yếu tố này với các khác biệt còn lại giữa Enron và SMS.</div></details>
+          </li>
+          <li>Sau ba tháng tự học lại, dashboard báo gate tự ước sai 0,5% và tỉ lệ đi đường nhanh giảm đều từ 77% xuống 59%. Bạn nghĩ tới điều gì?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Tỉ lệ tự ước được tính trên nhãn của ai?</div></details>
+            <details><summary>đáp án</summary><div>Nhãn mới có thể đang mâu thuẫn với nhãn cũ, làm ngưỡng bị nâng lên. Tỉ lệ tự ước được tính trên chính các nhãn đó nên không cho thấy vấn đề. Bạn nên lấy một mẫu nhãn mới cho người gắn lại, và so gate hiện tại với gate ban đầu trên một tập nhãn do người gắn. Cũng có thể dòng tin đã đổi và khó hơn thật, nên cần xem cả hai khả năng.</div></details>
+          </li>
+          <li>Vì sao điều kiện "nhận ra quá ít từ thì chuyển lên" chặn được tiếng Việt mà không chặn được tin SMS tiếng Anh?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Điều kiện này đếm từ, hay đo xem các từ được dùng thế nào?</div></details>
+            <details><summary>đáp án</summary><div>Tin SMS dùng những từ tiếng Anh thông thường mà gate Enron đã gặp, nên tỉ lệ từ quen vẫn cao. Cái đã thay đổi là mối liên hệ giữa từ và nhãn. Ví dụ, "free" hay "your" trong email Enron thường là dấu hiệu quảng cáo, còn trong tin nhắn bạn bè thì không. Chỉ có nhãn ở nguồn mới mới cho thấy thay đổi này.</div></details>
+          </li>
+          <li>Đồng nghiệp muốn bỏ việc xem lại ngẫu nhiên các tin đường nhanh, vì lab cho thấy lấy nhãn ở đó không giúp gate học nhanh hơn. Bạn đồng ý không?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Trong tuần có chân thư, con số nào cho biết có sự cố?</div></details>
+            <details><summary>đáp án</summary><div>Không nên bỏ. Việc xem lại có hai mục đích, và lab chỉ cho thấy nó không cần cho mục đích dạy gate. Mục đích còn lại là phát hiện sự cố: trong tuần đó gate tự ước sai 0,3% trong khi sai thật 7,4%, và chỉ có người xem lại đường nhanh mới thấy.</div></details>
+          </li>
+        </ol>
+      </div>
+
+      <h2 id="on-tap">Ôn tập: flashcard</h2>
+      <p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật. Nút "xáo trộn" đổi thứ tự các thẻ.</p>
+      <div class="fbar">
+        <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
+        <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>
+      </div>
+      <div class="flash-wrap" id="flashWrap"></div>
+
+      <h2 id="nguon">Nguồn</h2>
+      <ol>
+        <li>Bài thực hành của khoá, <em>Gate practice</em>. Lời khuyên học lại hằng tuần và nhận định về baseline lấy từ đây.</li>
+        <li>Tin chấm và điểm của Jev lấy từ <a class="ext" href="https://github.com/pniessen/jev-test">jev-test</a>. 249 email công việc lấy từ <a class="ext" href="https://huggingface.co/datasets/corbt/enron-emails">corbt/enron-emails</a>, do người học gắn nhãn.</li>
+      </ol>
+      <p class="small">Phần lý thuyết về việc khi nào baseline là đủ nằm ở <a href="../index.html#p2-lr">Khi nào logistic regression là đủ?</a></p>
+    </article>
+  </main>
+</div>
+
+<script>
+  const PAGE_ID = 'm3-lab3-do';
+
+  // ---- Sáng / tối: mặc định theo hệ thống, bấm để đổi, nhớ lựa chọn (dùng chung cho mọi trang) ----
+  const root = document.documentElement, themeBtn = document.getElementById('btn-theme');
+  function isDark() {
+    return root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function syncIcon() { themeBtn.textContent = isDark() ? '☀' : '☾'; }
+  syncIcon();
+  themeBtn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    localStorage.setItem('m0-theme', root.dataset.theme);
+    syncIcon();
+  });
+
+  // ---- Mục lục: mở/đóng trên màn hình hẹp, đánh dấu mục đang đọc ----
+  const toc = document.getElementById('toc'), tocBtn = document.getElementById('btn-toc');
+  tocBtn.addEventListener('click', () => {
+    const open = toc.classList.toggle('open');
+    tocBtn.setAttribute('aria-expanded', open);
+  });
+  toc.addEventListener('click', e => { if (e.target.tagName === 'A') { toc.classList.remove('open'); tocBtn.setAttribute('aria-expanded', false); } });
+  const links = [...toc.querySelectorAll('a')];
+  const targets = links.map(a => document.querySelector(a.getAttribute('href')));
+  function onScroll() {
+    let idx = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 110) idx = i; });
+    links.forEach((a, i) => a.classList.toggle('active', i === idx));
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---- Lưu nháp câu trả lời tự kiểm tra (theo từng trang) ----
+  document.querySelectorAll('textarea.scratch').forEach((ta, i) => {
+    const key = PAGE_ID + '-scratch-' + i;
+    ta.value = localStorage.getItem(key) || '';
+    ta.addEventListener('input', () => localStorage.setItem(key, ta.value));
+  });
+
+  // ---- Flashcards ----
+  const CARDS = [
+    ['Trên Enron và SMS, bên nào thắng: Gemini hay classifier 200 nhãn?', 'Gemini thắng ở Enron (97,9% so với 94,2%), classifier thắng ở SMS (95,3% so với 92,6%).'],
+    ['Vì sao hệ ghép có thể đúng hơn cả gate lẫn model?', 'Hai bên sai ở những tin khác nhau, và gate chỉ nhận những tin nó làm tốt.'],
+    ['Vì sao model kém hơn mức trung bình của nó trên tin bị đẩy lên?', 'Vì gate đã giữ lại phần dễ, nên tin được đẩy lên là phần khó.'],
+    ['Classifier học Enron chấm SMS đúng bao nhiêu?', '20%, trong khi luôn đoán "tin thường" đã đúng 87%.'],
+    ['Điều kiện tỉ lệ từ quen không chặn được loại lạ nào?', 'Nguồn mới dùng cùng từ vựng nhưng với ý nghĩa khác, như SMS tiếng Anh với gate Enron.'],
+    ['Vì sao nhãn từ tin đẩy lên dạy được nhiều hơn nhãn ngẫu nhiên?', 'Đó là những tin gate thấy khó, còn phần lớn tin ngẫu nhiên là thứ gate đã biết.'],
+    ['Khi nào câu trả lời của model không nên làm nhãn cho gate?', 'Khi lỗi của nó dồn về một phía, như 71 lỗi vứt nhầm so với 1 lỗi để lọt.'],
+    ['Làm sao biết model có dạy được gate không trước khi chạy?', 'Cho nó trả lời đúng những tin đã có nhãn người gắn, rồi đếm lỗi theo từng phía.'],
+    ['Dấu hiệu nào cho thấy gate đang học theo nhãn sai?', 'Tỉ lệ đi đường nhanh giảm dần, trong khi tỉ lệ sai tự ước vẫn thấp.'],
+    ['Xem lại ngẫu nhiên tin đường nhanh để làm gì?', 'Để phát hiện sự cố. Trong lab, nó không giúp gate học nhanh hơn.'],
+    ['Đường đẩy lên cần tính tới trường hợp nào của model?', 'Model không trả lời, ví dụ khi bộ lọc nội dung chặn email.'],
+  ];
+  const wrap = document.getElementById('flashWrap');
+  function renderCards(list) {
+    wrap.innerHTML = list.map(([q, a]) => `
+      <div class="flash" tabindex="0" role="button" aria-label="Flashcard: bấm để lật">
+        <div class="flash-inner">
+          <div class="flash-face flash-front">${q}</div>
+          <div class="flash-face flash-back">${a}</div>
+        </div>
+      </div>`).join('');
+  }
+  renderCards(CARDS);
+  wrap.addEventListener('click', e => { const c = e.target.closest('.flash'); if (c) c.classList.toggle('flipped'); });
+  wrap.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('flash')) { e.preventDefault(); e.target.classList.toggle('flipped'); } });
+  document.getElementById('shuffleBtn').addEventListener('click', () => {
+    const s = [...CARDS];
+    for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    renderCards(s);
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => wrap.querySelectorAll('.flash').forEach(c => c.classList.remove('flipped')));
+
+  // ---- Chi phí theo tuần, trung bình 24 lần lặp ----
+  const TUAN = {"enron-len-model": [401, 344, 318, 289, 282, 265, 265, 244], "enron-len-that": [401, 341, 295, 272, 256, 232, 231, 209], "enron-het-model": [401, 331, 278, 262, 250, 250, 236, 232], "enron-het-that": [401, 317, 280, 245, 231, 222, 212, 195], "sms-len-model": [392, 348, 355, 400, 383, 404, 436, 464], "sms-len-that": [392, 307, 257, 230, 218, 204, 196, 200], "sms-het-model": [392, 330, 352, 403, 457, 464, 487, 505], "sms-het-that": [392, 265, 244, 229, 193, 195, 178, 185]};
+  const $ = id => document.getElementById(id);
+  function chuaChay() { $('tOut').textContent = $('t').value; $('log').textContent = 'Đoán trước, rồi bấm xem.'; }
+  ['bo', 'cach', 'ai', 't'].forEach(id => $(id).addEventListener('input', chuaChay));
+  $('chay').addEventListener('click', () => {
+    const v = TUAN[`${$('bo').value}-${$('cach').value}-${$('ai').value}`], t = +$('t').value, b = document.createElement('b');
+    b.textContent = `Chi phí ở tuần ${t}: ${v[t - 1]}, so với ${v[0]} nếu không học lại`;
+    b.className = v[t - 1] > v[0] ? 'bad' : '';
+    $('log').replaceChildren(b, document.createElement('br'), `Từng tuần: ${v.slice(0, t).join(', ')}. Thấp nhất trong 8 tuần là tuần ${v.indexOf(Math.min(...v)) + 1}.`);
+  });
+</script>
+</body>
+</html>

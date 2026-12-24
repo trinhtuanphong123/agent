@@ -181,7 +181,7 @@
 
 <header class="top">
   <a class="brand" href="#top">[[ module<span>3</span>gate ]]</a>
-  <div class="crumb">gate / quyết định rẻ · gate khi dùng thật</div>
+  <div class="crumb">gate / quyết định rẻ · gate khi dùng thật · <a href="lab/lab1.html">lab 1</a> · <a href="lab/lab2.html">lab 2</a> · <a href="lab/lab3.html">lab 3</a></div>
   <button class="tbtn" id="btn-toc" aria-expanded="false"><span>&#8801;</span><span class="lbl">Mục lục</span></button>
   <button class="tbtn" id="btn-theme" aria-label="Đổi nền sáng / tối">&#9790;</button>
 </header>
@@ -280,6 +280,7 @@ if handler and score &gt;= limit:
     return handler(email)
 return big_model(email)                # mọi trường hợp khác</code></pre>
       <p>Cách viết này gọi là <strong>failing closed</strong>, tức là khi có điều gì không ổn thì hệ thống mặc định chọn phía an toàn. Một email thuộc loại chưa từng gặp sẽ được chuyển cho model lớn, thay vì bị lưu trữ chỉ vì gate nghiêng 51% về phía "bản tin". (Đoạn code là mình viết để minh hoạ, bài gốc để code đầy đủ ở trang khác.)</p>
+      <p>Khi thử phá code của bài trong <a href="lab/lab1.html#mot-tu">Lab 1</a>, mình thấy điều này không phải lúc nào cũng đúng với classifier dùng TF-IDF. Gate bỏ qua các từ chưa gặp mà không hạ confidence, nên một câu tiếng Việt báo sự cố chỉ cần lẫn từ "your" là bị xếp vào nhóm lưu trữ với confidence 0,967.</p>
       <p>Trong đoạn code này, mỗi nhãn có một ngưỡng riêng thay vì dùng chung một số. Mục tiếp theo giải thích lý do.</p>
 
       <h3 id="p2-price">Ngưỡng nên đặt ở mức nào?</h3>
@@ -350,7 +351,7 @@ return big_model(email)                # mọi trường hợp khác</code></pre
 
       <h3 id="p2-fix">Nếu confidence bị lệch thì có sửa được không?</h3>
       <p>Thường thì sửa được với chi phí thấp. Cách phổ biến nhất là <strong>temperature scaling</strong><span class="src">[3]</span>, tức là tìm một con số duy nhất để điều chỉnh mọi confidence giảm xuống hoặc tăng lên sao cho khớp nhất với nhãn của bạn. Với câu hỏi có/không, cách này không làm thay đổi thứ tự của các điểm, nên nó sửa được trường hợp model tự tin quá mức. Khi điểm cao không đáng tin hơn điểm thấp, như đoạn giữa của Hình 2, thì nó không giúp được.</p>
-      <p>Bài gốc nhắc tới một thông tin rằng chỉ cần 50 nhãn, và mình không xác minh được điều này cho Jev. Bài tổng hợp các phép đo độc lập mà mình tìm thấy<span class="src">[7]</span> có một kết quả dùng một temperature với 50 nhãn, nhưng là đo trên Gemma 4 26B. Kết quả 50 nhãn của Jev trong bài đó dùng cách khác, trong đó hệ số được lấy từ một bộ dữ liệu khác và chỉ phần còn lại được chỉnh. Bài này cũng dẫn một nghiên cứu kết luận rằng không có một temperature nào phù hợp cho mọi việc. Do đó bạn có thể bắt đầu với 50 nhãn rồi kiểm tra lại trên những nhãn chưa dùng.</p>
+      <p>Bài gốc nhắc tới một thông tin rằng chỉ cần 50 nhãn, và mình không xác minh được điều này cho Jev. Bài tổng hợp các phép đo độc lập mà mình tìm thấy<span class="src">[7]</span> có một kết quả dùng một temperature với 50 nhãn, nhưng là đo trên Gemma 4 26B. Kết quả 50 nhãn của Jev trong bài đó dùng cách khác, trong đó hệ số được lấy từ một bộ dữ liệu khác và chỉ phần còn lại được chỉnh. Bài này cũng dẫn một nghiên cứu kết luận rằng không có một temperature nào phù hợp cho mọi việc. Do đó bạn có thể bắt đầu với 50 nhãn rồi kiểm tra lại trên những nhãn chưa dùng. Trong <a href="lab/lab2.html#temperature">Lab 2</a>, mình thử với logistic regression, vốn lệch theo chiều nói non: 50 nhãn giảm độ lệch trung bình từ khoảng 33 xuống 3 điểm phần trăm trên email Enron, nhưng ngưỡng dựa vào nó vẫn dao động mạnh giữa các lần lấy nhãn.</p>
       <p>Một cách sửa khác có tác động lớn hơn là thay đổi câu hỏi gửi cho gate, như ví dụ trong mục sau.</p>
 
       <h3 id="p2-jev">Jev làm được tới đâu?</h3>
@@ -387,8 +388,9 @@ return big_model(email)                # mọi trường hợp khác</code></pre
 
       <h3 id="p2-lr">Khi nào logistic regression là đủ?</h3>
       <p>Trong bảng trên, TF-IDF với logistic regression đạt kết quả ngang Jev, dù nó chạy được trên laptop và chỉ cần vài giây để học. Bài gốc khuyên dùng cách này nếu câu hỏi của bạn cố định, dữ liệu là của riêng bạn, và bạn gắn nhãn được vài trăm ví dụ. Mỗi lần gọi không tốn tiền, dữ liệu không ra khỏi máy, và cùng một đầu vào luôn cho cùng một đầu ra.</p>
-      <p>Con số vài trăm nên được hiểu là đủ để bắt đầu. Trong bài đo 18.514 email, tác giả ước tính cần khoảng 10.000 nhãn mới đuổi kịp Jev, còn ở một bộ khác thì chỉ khoảng 200<span class="src">[9]</span>.</p>
+      <p>Con số vài trăm nên được hiểu là đủ để bắt đầu. Trong bài đo 18.514 email, tác giả ước tính cần khoảng 10.000 nhãn mới đuổi kịp Jev, còn ở một bộ khác thì chỉ khoảng 200<span class="src">[9]</span>. Trong <a href="lab/lab1.html#nguyen-ban">Lab 1</a> của mình, một gate học từ 249 email với ngưỡng 0,85 đẩy lên model lớn gần như tất cả, nên nó an toàn nhưng chưa tiết kiệm được gì. <a href="lab/lab2.html">Lab 2</a> cho thấy trên hai bộ dữ liệu spam, 200 nhãn là đủ dùng nếu ngưỡng được chọn theo giá thay vì đặt sẵn 0,85.</p>
       <p>Bài gốc cũng viết rằng theo bằng chứng tới lúc đó, logistic regression chưa thua lựa chọn nào. Nhận định này đúng khi email mới giống email cũ. Trong chính repo 18.514 email ấy, sau khi học từ thư cũ hơn, logistic regression bắt được 75,3% thư lừa đảo của năm 2024–25, còn Jev bắt được 95,3% với cùng thông tin đầu vào<span class="src">[9]</span>. Ở jev-test, classifier học từ Enron khi áp dụng cho SMS thì xếp hạng gần như ngẫu nhiên<span class="src">[5]</span>.</p>
+      <p>Mình đo lại trong <a href="lab/lab3.html">Lab 3</a> với Gemini 3.5 Flash-Lite và thấy kết quả phụ thuộc vào dữ liệu ngay cả khi nguồn không đổi. Logistic regression học từ 200 nhãn thua Gemini trên email Enron nhưng thắng trên tin nhắn SMS. Khi đổi nguồn từ Enron sang SMS, nó chỉ còn đúng 20%.</p>
       <p>Vì vậy, Jev phù hợp hơn khi bạn chưa có nhãn, khi cần hỏi nhiều câu một lượt, khi có rất nhiều lựa chọn, hoặc khi dữ liệu thay đổi nhanh hơn tốc độ bạn huấn luyện lại. Bạn vẫn cần kiểm tra lợi thế này trên dữ liệu của mình. Bài gốc đặt ra quy định rằng một công cụ chỉ được đưa vào hệ thống sau khi thắng một baseline làm trong ba mươi phút.</p>
 
       <h2 id="tom-lai">Tóm lại</h2>
