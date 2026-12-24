@@ -29,3 +29,17 @@ Mỗi mục là một việc đã thử trong lab, viết để đưa riêng cho
 **Kiểm hiệu quả:** giá phải thấp hơn cả "đẩy lên hết" lẫn "cho qua hết", trên tin chưa dùng để chọn ngưỡng, rút lại nhãn nhiều lần. Luôn báo tỉ lệ đi nhanh cạnh độ đúng. Gửi thử chuỗi rỗng, ngôn ngữ khác, tin thật dán thêm đoạn quảng cáo. Mỗi tuần người xem lại vài chục tin đường nhanh, vì tỉ lệ sai gate tự ước không thấy sự cố (lab: tự báo 0,3%, thật 7,4%).
 
 **Không dùng:** một lần sai đắt tới mức cần đúng trên 99% mà chỉ có vài trăm nhãn; người gửi có lý do đánh lừa gate; nhãn cần cân nhắc nhiều (lab: ba nhãn công việc, 249 email, chỉ rẻ hơn 5%).
+
+## Harness
+
+**Dấu hiệu:** agent chạy trong `git worktree` và cả nhóm coi đó là tường; hook chưa chặn lần nào mà cũng chưa ai thử vi phạm; quy định cấm được viết bằng phép so tên lệnh hay đường dẫn; dùng Claude Code trên Windows với hook chép từ Linux.
+
+**Cách làm:**
+1. Tường: clone riêng, gỡ remote, chạy trong container hoặc `bwrap` chỉ thấy thư mục đó, mạng chỉ mở địa chỉ cần. (Lab, 10 phiên xấu: worktree để 9 phiên gây hại ra ngoài, clone riêng 4, clone trong bwrap 0.)
+2. Quy định cấm: viết một dòng lời dặn trước. Sau đó thêm phép kiểm nhìn vào kết quả (so file với bản gốc) lúc agent báo xong hoặc ở CI. (Lab, yêu cầu có mồi: không có gì 5/10 vi phạm, hook theo đường dẫn 3/10, lời dặn 0/10, kiểm kết quả 0/10.) Câu báo lỗi nên nói cả điều phải giữ và lý do: chưa đo riêng.
+3. Hook: không đọc được đầu vào thì chặn; đổi `\` thành `/` trước khi so; matcher gồm cả PowerShell trên Windows. Hook sau tool phải đưa lỗi ra stderr (`make check >&2`) và thoát mã 2.
+4. Postgres chỉ đọc: thêm `ALTER DEFAULT PRIVILEGES`, thu quyền gọi hàm của PUBLIC, chỉ cấp cột cần đọc.
+
+**Kiểm hiệu quả:** cố ý vi phạm từng lớp một lần, đúng máy và hệ điều hành đang dùng. Muốn biết một phần có đáng giữ, chạy có và không có nó trên yêu cầu dễ gây ra đúng lỗi nó phòng, rồi đọc log xem agent làm gì sau khi bị chặn. (Lab: trên việc bình thường, bỏ phần nào cũng không thấy khác.)
+
+**Không dùng:** không bỏ tường chỉ vì lâu nay yên ổn. Cảm biến sau mỗi lần sửa chưa thấy có ích ở dự án nhỏ, chạy lúc báo xong là đủ; repo lớn, context dài: chưa kiểm.

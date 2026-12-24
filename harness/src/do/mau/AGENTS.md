@@ -1,0 +1,3 @@
+- App code in src/, tests in tests/, run everything from the repo root.
+- `make check` must pass before you call any task done.
+- Never hand-edit files in migrations/ — generate them with `make migration`.

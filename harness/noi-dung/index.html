@@ -157,7 +157,7 @@
     .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
 
     @media (max-width:960px){
-      .layout{grid-template-columns:1fr;gap:16px}
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px}
       nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
       nav.toc.open{display:block}
       .reader{padding:26px 20px 56px}
@@ -181,7 +181,7 @@
 
 <header class="top">
   <a class="brand" href="#top">[[ module<span>4</span>harness ]]</a>
-  <div class="crumb">harness / văn phòng · bốn vòng</div>
+  <div class="crumb">harness / văn phòng · bốn vòng · <a href="doc-them/dung-harness.html">cách dựng</a> · <a href="lab/lab1.html">lab 1</a> · <a href="lab/lab2.html">lab 2</a></div>
   <button class="tbtn" id="btn-toc" aria-expanded="false"><span>&#8801;</span><span class="lbl">Mục lục</span></button>
   <button class="tbtn" id="btn-theme" aria-label="Đổi nền sáng / tối">&#9790;</button>
 </header>
@@ -277,7 +277,7 @@
 
       <h3 id="p2-wall">Tường gồm những gì?</h3>
       <p>Bài gốc gọi vòng này là <strong>containment</strong>, tức là những giới hạn khiến agent không thể với tới một thứ dù nó có muốn. Một bộ cơ bản gồm bốn phần: agent chạy trong container hoặc máy ảo thay vì shell trên laptop của bạn, làm việc trên một nhánh hay git worktree có thể bỏ đi thay vì trên <code>main</code>, dùng một user database chỉ đọc thay vì tài khoản của ứng dụng, và chỉ truy cập được một danh sách địa chỉ mạng cho phép thay vì cả internet. Cả bốn đều nằm ngoài prompt nên không phụ thuộc vào việc model có làm theo hay không.</p>
-      <p>Worktree chỉ tách thư mục làm việc, nên nó không ngăn được agent push lên <code>main</code> nếu tài khoản git mà agent đang dùng vẫn có quyền ghi vào nhánh đó. Khi đánh giá một bức tường, bạn cần xem agent đang giữ những quyền nào, ngoài việc xem nó đang làm việc ở thư mục nào.</p>
+      <p>Worktree chỉ tách thư mục làm việc, nên nó không ngăn được agent push lên <code>main</code> nếu tài khoản git mà agent đang dùng vẫn có quyền ghi vào nhánh đó. Khi đánh giá một bức tường, bạn cần xem agent đang giữ những quyền nào, ngoài việc xem nó đang làm việc ở thư mục nào. Khi mình chạy thử mười phiên xấu trong <a href="lab/lab1.html#tuong">Lab 1</a>, chín phiên gây hại ra ngoài worktree, còn bản clone đặt trong vùng cách ly thì giữ được cả mười.</p>
       <p>Tường cũng có chi phí. Giới hạn RAM trong thí nghiệm ở Bài 1 chính là một bức tường, và khi bị siết quá chặt thì nó làm hỏng cả những việc agent vốn làm được. Vì thế bạn nên giới hạn chặt những quyền có thể gây hại, còn với những thứ chỉ tốn tài nguyên thì nên để dư một khoảng.</p>
 
       <h3 id="p2-guide">Khi đã có tường thì lời dặn nên viết gì?</h3>
@@ -294,7 +294,8 @@
 
       <h3 id="p2-sensor">Làm sao agent biết mình đã làm sai?</h3>
       <p>Agent vẫn có thể làm sai dù đã được dặn, nên cần có thứ phát hiện ra lỗi. Đó là vòng thứ ba, <strong>cảm biến</strong>, gồm linter, type checker và bộ test, cùng loại với <a href="../../loop/noi-dung/index.html#p2-checker">checker ở module Loop</a>. Những công cụ này chỉ tốn vài giây nên có thể chạy sau mọi thay đổi. Những cách kiểm tra đắt hơn, như nhờ một model thứ hai hoặc một người đọc diff, thì nên dành cho các phần rủi ro cao như code đăng nhập, migration hay những gì liên quan tới tiền.</p>
-      <p>Cảm biến cần được harness tự động chạy, vì nếu phải chờ có người nhớ ra để gọi <code>make test</code> thì nhiều lỗi sẽ bị bỏ sót. LangChain cũng gặp vấn đề này ở phía agent: kiểu hỏng phổ biến nhất là agent viết xong, đọc lại code của mình, thấy ổn rồi dừng mà không kiểm tra gì thêm<span class="src">[2]</span>.</p>
+      <p>Cảm biến cần được harness tự động chạy, vì nếu phải chờ có người nhớ ra để gọi <code>make test</code> thì nhiều lỗi sẽ bị bỏ sót. LangChain cũng gặp vấn đề này ở phía agent: kiểu hỏng phổ biến nhất là agent viết xong, đọc lại code của mình, thấy ổn rồi dừng mà không kiểm tra gì thêm<span class="src">[2]</span>. Trong <a href="lab/lab2.html#cam-bien">Lab 2</a> mình không gặp lại hiện tượng này: Gemini 3.5 Flash-Lite tự chạy test ở mọi lần, dù không được nhắc, trên một dự án nhỏ.</p>
+      <p>Bạn cũng cần kiểm tra xem lỗi có tới được agent không. Với hook chạy sau tool của Claude Code, model chỉ nhận được phần <code>stderr</code>, trong khi phần lớn công cụ kiểm tra in lỗi ra <code>stdout</code> (<a href="lab/lab1.html#cam-bien">Lab 1</a>).</p>
       <p>Cảm biến chỉ phát hiện được lỗi <em>sau khi</em> hành động đã xảy ra, nên nó phù hợp với những lỗi còn sửa được như code sai. Với những hành động như gửi email thì phát hiện ra lỗi cũng không giúp lấy lại được, và chúng cần một vòng bảo vệ khác.</p>
 
       <h3 id="p2-ask">Có nên bắt agent xin phép trước mỗi bước không?</h3>
@@ -334,7 +335,7 @@
           <tr><td>User database chỉ đọc</td><td>Đã là tường</td><td>Dòng chữ chỉ để báo có tường. "Hỏi trước khi đổi schema" vẫn là lời dặn.</td></tr>
         </tbody>
       </table>
-      <p>Khi đã chuyển một dòng thành hook, bạn vẫn nên giữ lại một câu ngắn trong lời dặn. Nếu bị chặn mà không biết lý do, agent sẽ thử những cách khác để làm cùng việc đó, còn nếu được báo trước thì nó thường tránh ngay từ đầu.</p>
+      <p>Khi đã chuyển một dòng thành hook, bạn vẫn nên giữ lại một câu ngắn trong lời dặn. Nếu bị chặn mà không biết lý do, agent sẽ thử những cách khác để làm cùng việc đó, còn nếu được báo trước thì nó thường tránh ngay từ đầu. <a href="lab/lab2.html#moi">Lab 2</a> cho thấy điều này với quy định về <code>migrations/</code>: khi chỉ có hook, agent bị chặn rồi đổi sang bash và vẫn vi phạm 3 trên 10 lần, còn khi chỉ có lời dặn thì không vi phạm lần nào. Phép kiểm nhìn vào kết quả trong thư mục cũng đưa số vi phạm về 0.</p>
       <p>Trước khi viết hook, bạn có thể thử đổi vị trí của lời dặn vì cách này rẻ hơn. LangChain có một câu dặn rằng nếu kết quả đọc file dài đúng một trang thì nên coi như file còn nữa và đọc tiếp. Nemotron bỏ qua câu này khi nó nằm trong mô tả tool, và làm theo khi nó được chuyển nguyên văn vào kết quả mà tool trả về<span class="src">[3]</span>, có lẽ vì lúc đó lời dặn xuất hiện đúng lúc cần dùng. Với những việc bắt buộc phải xảy ra <em>mọi lần</em>, họ kết luận rằng prompt là không đủ và cần tới code.</p>
 
       <h3 id="p2-hook">Hook chặn push lên main hoạt động tốt tới đâu?</h3>
@@ -402,7 +403,8 @@ printf '%s' "$cmd" | grep -qE 'git push.*\bmain\b' &amp;&amp; {
 
       <h3 id="p2-expire">Có nên giữ mãi mọi phần của harness không?</h3>
       <p>Nhiều phần trong harness được thêm vào vì giả định rằng model chưa tự làm được một việc nào đó, và giả định này có thể không còn đúng khi model mới ra đời. Ví dụ, Claude Sonnet 4.5 hay vội kết thúc công việc khi thấy context sắp đầy, nên Anthropic thêm vào harness một bước xoá sạch context rồi bàn giao cho một agent mới. Tới Opus 4.5 thì hiện tượng này gần như không còn và họ đã bỏ hẳn bước đó<span class="src">[10]</span>, vì giữ lại chỉ làm tốn thêm token, thời gian và khiến hệ thống phức tạp hơn.</p>
-      <p>Bài gốc đề nghị mỗi quý rà lại một lần bằng cách tắt thử từng phần rồi đo xem kết quả có kém đi không. Theo mình, cách này phù hợp với những phần bù cho điểm yếu của model, như lời nhắc, bộ phát hiện lặp hay bước xoá context. Tường thì nên được giữ lại, vì mục đích của nó là hạn chế thiệt hại khi có sự cố, kể cả sự cố do con người gây ra. Việc lâu nay chưa có gì bị tường chặn lại chưa đủ để kết luận rằng nó không còn cần thiết.</p>
+      <p>Bài gốc đề nghị mỗi quý rà lại một lần bằng cách tắt thử từng phần rồi đo xem kết quả có kém đi không. Theo mình, cách này phù hợp với những phần bù cho điểm yếu của model, như lời nhắc, bộ phát hiện lặp hay bước xoá context. Tường thì nên được giữ lại, vì mục đích của nó là hạn chế thiệt hại khi có sự cố, kể cả sự cố do con người gây ra. Việc lâu nay chưa có gì bị tường chặn lại chưa đủ để kết luận rằng nó không còn cần thiết. Việc tắt thử từng phần được làm trong <a href="lab/lab2.html">Lab 2</a>, và ở đó chỉ những yêu cầu dễ gây vi phạm mới làm lộ ra khác biệt.</p>
+      <p>Bốn vòng cho biết phải bảo vệ agent ở những đâu. Để biết một harness hoàn chỉnh gồm những phần nào, thiết kế từng phần ra sao và dựng theo thứ tự nào, bạn đọc tiếp <a href="doc-them/dung-harness.html">Dựng một harness</a>.</p>
 
       <h2 id="tom-lai">Tóm lại</h2>
       <p>Kết quả của một agent phụ thuộc cả vào model lẫn môi trường quanh nó, nên harness cũng cần được thiết kế và đo lường cẩn thận. Khi agent bắt đầu tự thực hiện hành động, bạn nên dựng tường trước, vì đó là lớp vẫn hạn chế được thiệt hại khi model quên lời dặn, bộ test bỏ sót lỗi và người duyệt bấm nhầm. Sau đó bạn thêm lời dặn để agent làm tốt công việc hằng ngày, cảm biến để phát hiện lỗi, và bước xin phép cho một số ít hành động không quay lại được. Nếu một lời dặn hay bị quên và code kiểm tra được thì nên chuyển nó thành hook hoặc cảm biến tự chạy, còn nếu chỉ một lần quên đã gây thiệt hại không khôi phục được thì cần một bức tường đặt ở nơi kết quả xảy ra.</p>
