@@ -241,7 +241,7 @@ thời gian chạy các đêm trước: 14, 13, 14 phút</code></pre>
         </svg>
         <figcaption><b>Hình 1.</b> Tỉ lệ bài sai bị chặn của từng cách chấm. Model chấm ba lượt trên 22 tờ sai. Code cho kết quả giống nhau ở mọi lần nên chỉ cần chấm một lượt.</figcaption>
       </figure>
-      <p>Khi có luật, số bài sai bị chặn tăng từ 6 lên 40, nên phần lớn hiệu quả của checker đến từ bộ luật. Khoảng cách còn lại so với code nằm nhiều ở các sự cố thật bị ghi là vô hại. Luật viết rõ rằng nói vô hại thì phải dẫn một dòng runbook. Tờ báo cáo doanh số không có dòng nào như thế, nhưng model vẫn chấp nhận 6 trên 9 lần. Cùng một luật và cùng một tờ, có lần nó áp dụng, có lần nó bỏ qua.</p>
+      <p>Khi có luật, số bài sai bị chặn tăng từ 6 lên 40, nên phần lớn hiệu quả của checker đến từ bộ luật. Khoảng cách còn lại so với code nằm nhiều ở các sự cố thật bị ghi là vô hại. Luật viết rõ rằng nói vô hại thì phải dẫn một dòng runbook. Ba tờ chẩn đoán về báo cáo doanh số đều không có dòng nào như thế, nhưng model chấp nhận hai tờ và chỉ từ chối một tờ, giống nhau ở cả ba lượt chấm. Tính trên toàn bộ 47 tờ, model chỉ đổi ý ở một tờ khi chấm lại. Như vậy, model áp dụng luật khá ổn định trên từng tờ, nhưng lại bỏ qua luật ở những tờ khác có cùng lỗi.</p>
       <p>Về số ca từ chối oan, model có luật và code cùng sai ở đúng một cảnh báo, là ca chứng chỉ đã kể ở Lab 2. Hai người chấm khác nhau mà sai giống nhau thì nguyên nhân nằm ở bộ luật. Như vậy, <strong>luật quyết định việc chấm có đúng không, còn code bảo đảm luật được áp dụng ở mọi lần chấm</strong>.</p>
 
       <h2 id="can-loop">Hệ này có cần loop không?</h2>

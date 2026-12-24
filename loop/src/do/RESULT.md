@@ -26,7 +26,7 @@ Code đã biết từ bước 2: đủ ô 0/22 và 0/25; chứng cứ theo loạ
 
 **Đọc ra gì:**
 - Hỏi model "đúng chưa" gần như bằng không hỏi, dù trong cuộc trò chuyện cũ hay mới, dù đã nói là gật thì không ai xem lại nữa.
-- Đưa luật cho model thì khá hơn nhiều, nhưng nó áp luật không đều: luật ghi "vô hại phải dẫn runbook", vậy mà ở G-c1 và G-c3 nó vẫn gật 6/9 lượt mỗi ca, G-c2 gật cả 6. Cùng luật đó, code không bỏ sót ca nào.
+- Đưa luật cho model thì khá hơn nhiều, nhưng nó áp luật không đều: luật ghi "vô hại phải dẫn runbook", vậy mà ở G-c1 và G-c3 nó vẫn gật 6/9 lượt mỗi ca, G-c2 gật cả 6. Khác biệt nằm giữa các tờ, không phải giữa các lượt chấm: ở G-c1 và G-c3, hai tờ được gật cả 3 lượt, một tờ bị từ chối cả 3 lượt; tính trên 47 tờ chỉ 1 tờ (G-d4) đổi ý khi chấm lại (đếm lại 25/12/2026). Cùng luật đó, code không bỏ sót ca nào.
 - Oan của `moi_luat` và của code là cùng một ca, G-c4. Lỗi này nằm ở luật, không ở người thi hành.
 - Vì sao cuộc trò chuyện mới không giúp mấy: chưa đo. Giả thuyết: cùng model đọc cùng bằng chứng thì hiểu nhầm giống nhau, và lời chẩn đoán viết sẵn kéo nó theo.
 
