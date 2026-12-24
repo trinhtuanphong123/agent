@@ -2,7 +2,7 @@
 
 File này nói **viết chữ thế nào**. Trang trông ra sao, hình và biểu đồ trình bày thế nào thì xem `template-giao-dien.html`. Dùng cả hai file cùng lúc.
 
-Bài mẫu đã đạt: `loop/noi-dung/index.html`. Nếu mở được, hãy đọc nó trước khi viết. Học cách nó dẫn dắt, đừng chép câu chữ.
+Bài mẫu đã được duyệt: `harness/noi-dung/index.html`. `loop/` và `gate/` viết theo cùng giọng. Hãy đọc một bài trước khi viết, học cách nó giải thích và đừng chép câu chữ. Các trang lab và trang của module cũ hơn có thể còn giọng cũ, nên không lấy làm mẫu.
 
 ## 1. Viết cho ai
 
@@ -31,26 +31,26 @@ Không trộn hai loại. Bài lý thuyết không có mục "thí nghiệm" hay
 1. Đọc hết bài gốc. Tìm **một câu hỏi** mà cả bài đang trả lời.
 2. Xếp các ý thành chuỗi câu hỏi, câu sau nảy ra từ câu trả lời trước. Với bài về loop:
 
-   > Ai chọn bước tiếp theo? → Vậy khi nào mới cần để model chọn? → Sao không dùng loop cho mọi thứ? → Vậy chọn thế nào? → Model có được tự nói "xong" không? → Thế nào là xong? → Ai nói là xong? → Nếu mãi không xong? → Chặn lượt rồi, sao còn chặn tiền?
+   > Ai chọn bước tiếp theo? → Khi nào cần dùng loop? → Để model chọn thì tốn thêm bao nhiêu? → Nên chọn giữa workflow và loop như thế nào? → Mục tiêu nên viết thế nào để loop biết khi nào xong? → Ai nên chấm là đã xong? → Loop nên dừng thế nào khi model không làm được? → Vì sao cần giới hạn cả số lượt lẫn chi phí?
 
 3. Ý nào không gắn được vào chuỗi thì tìm chỗ nối, hoặc đưa vào khối bấm để mở. Đừng để nó đứng lẻ.
 
-Chuỗi câu hỏi này thành các tiêu đề h3. Tiêu đề là câu hỏi người đọc đang có trong đầu ("Nếu mãi không xong?"), không phải nhãn ("Luật dừng").
+Chuỗi câu hỏi này thành các tiêu đề h3. Tiêu đề là một câu hỏi đầy đủ, đọc riêng vẫn hiểu: "Loop nên dừng thế nào khi model không làm được?" thay vì "Nếu mãi không xong?" hay "Luật dừng".
 
 ### Mở bài
 
-Vào thẳng một tình huống cụ thể mà người đọc dễ gật đầu, rồi cho thấy nó không như họ nghĩ. Khái niệm xuất hiện sau, để gọi tên thứ vừa thấy.
+Vào thẳng một tình huống cụ thể, kể trọn trong một hai đoạn, rồi gọi tên khái niệm mà tình huống đó minh hoạ.
 
-Không mở bằng định nghĩa, bằng tóm tắt, hay bằng câu giới thiệu trang kiểu "bài này gồm...".
+Không mở bằng định nghĩa, bằng tóm tắt, hay bằng câu giới thiệu trang kiểu "bài này gồm...". Không dựng tình huống để đánh lừa người đọc rồi lật lại.
 
 ### Thân bài
 
-Mỗi mục thường đi theo nhịp: tình huống hoặc câu hỏi → chuyện gì xảy ra → vì sao → gọi tên hoặc rút ra điều cần nhớ. Đây là nhịp để dựa vào, không phải khuôn. Mục nào chỉ cần hai đoạn thì viết hai đoạn.
+Mỗi đoạn có một ý. Câu đầu nói luôn ý đó hoặc kết quả, các câu sau giải thích vì sao và cho ví dụ. Mục nào chỉ cần hai đoạn thì viết hai đoạn.
 
-- **Nói lý do trước khi nói luật.** Người đọc nên tự đoán ra luật trước khi đọc tới nó.
-- **Nói hộ câu phản đối** khi người đọc dễ nghĩ tới nó: "Nhưng model giờ giỏi vậy, bảo nó tự xem lại bài thì có sao đâu?" Rồi trả lời thật.
+- **Luật nào cũng đi kèm lý do** trong cùng đoạn hoặc đoạn kế bên.
+- **Người đọc có thể thắc mắc ở đâu thì trả lời ở đó** bằng một câu giải thích thẳng, không cần đóng vai người hỏi rồi tự trả lời.
 - **Giữ một ví dụ đi xuyên nhiều mục** thay vì mỗi mục một ví dụ mới.
-- **Nối hai bài** bằng một câu hỏi bỏ ngỏ ở cuối bài trước.
+- **Nối hai bài** bằng một câu nói bài sau sẽ trả lời điều gì.
 
 ### Kết bài
 
@@ -58,40 +58,56 @@ Mỗi mục thường đi theo nhịp: tình huống hoặc câu hỏi → chuy�
 
 ## 4. Giọng văn
 
-Như một người hiểu việc đang ngồi giải thích cho bạn mình. Xưng "mình", gọi "bạn".
+Như một bài giải thích rõ ràng của người hiểu việc: điềm tĩnh, đủ câu, đi thẳng vào nội dung. Xưng "mình", gọi "bạn". Mục tiêu là người đọc chú ý tới kiến thức và không để ý tới cách viết.
 
-**Viết thành đoạn văn.** Câu này kéo câu kia bằng "vì", "nên", "nhưng", "còn nếu". Cắt lập luận thành bảng hay gạch đầu dòng là mất đoạn nối, người đọc chỉ còn thấy kết luận.
+**Viết câu đầy đủ và nối các ý với nhau.** Câu có chủ ngữ, có động từ, và nói rõ quan hệ với ý bên cạnh bằng "vì", "nên", "nhưng", "khi", "nếu... thì". Hai ba ý thuộc cùng một lập luận thì nằm trong một câu hoặc hai câu nối nhau. Cắt lập luận thành bảng hay gạch đầu dòng cũng làm mất phần nối này.
 
-> Chưa đạt: "**Checker** là bất kỳ thứ máy móc nào đánh giá kết quả mà không hỏi ý kiến model. **Tự xem lại bài không phải là checker.**"
->
-> Đạt: "Nghĩ thử xem ai đang chấm bài. Vẫn là model vừa làm sai. Nếu nó hiểu nhầm đề lúc làm, thì lúc xem lại nó vẫn mang theo đúng cách hiểu nhầm ấy, chỉ khác là giờ nó tự tin hơn."
+**Dùng tiếng Việt tự nhiên.** Đọc bài gốc, hiểu, rồi kể lại bằng lời mình, không dịch từng câu. Giữ tiếng Anh cho thuật ngữ quen dùng: agent, workflow, loop, tool, context, token, cache, checker, fallback.
 
-**Cụ thể trước, khái quát sau.**
+### Các kiểu câu khiến bài nghe như AI viết
 
-> Chưa đạt: "Số lượt và số tiền hỏng theo hai kiểu khác nhau, nên phải chặn cả hai."
->
-> Đạt: "Đa số lượt rẻ. Rồi có một lượt model gọi tool đọc file, và file đó hoá ra là một cục log khổng lồ. Riêng lượt đó có thể đắt hơn mười lượt bình thường cộng lại, trong khi bộ đếm chỉ nhích lên một."
+Người học đã đọc và bác các kiểu dưới đây. Một câu lẻ thì không sao, nhưng lặp lại thì người đọc nhận ra ngay.
 
-**Tiếng Việt tự nhiên.** Đọc bài gốc, hiểu, rồi kể lại bằng lời mình, không dịch từng câu. Câu nào nghe như dịch thì viết lại từ đầu. Giữ tiếng Anh cho thuật ngữ quen dùng: agent, workflow, loop, tool, context, token, cache, checker, fallback.
+1. **Cắt một ý thành nhiều câu cụt.**
 
-**Câu ngắn dài xen nhau.** Câu dài để giải thích, câu ngắn để chốt.
+   > Chưa đạt: "Đa số lượt rẻ. Rồi có một lượt model gọi tool đọc file, và file đó hoá ra là một cục log khổng lồ. Riêng lượt đó có thể đắt hơn mười lượt bình thường cộng lại."
+   >
+   > Đạt: "Phần lớn các lượt khá rẻ, nhưng nếu model gọi tool đọc trúng một file log rất lớn thì riêng lượt đó có thể đắt hơn mười lượt bình thường cộng lại."
 
-**Tránh:**
+2. **Dựng một hiểu lầm rồi lật lại.** Gồm "Đọc nhanh thì tưởng... Báo cáo gốc nói khác", "Nghe hợp lý, cho tới khi...", "Nhưng phức tạp chưa phải lý do". Hãy nói luôn điều đúng.
 
-- Câu dạng "không phải X, mà là Y" lặp đi lặp lại. Mỗi bài một hai lần là đủ.
-- Câu chốt nghe như khẩu hiệu ở cuối mỗi đoạn.
-- In đậm khắp nơi. Khoảng một chỗ mỗi mục.
-- Chuỗi câu hỏi tu từ liền nhau. Hỏi một câu rồi trả lời.
-- Câu đệm: "điều quan trọng cần lưu ý là", "như chúng ta đã biết", "hãy cùng tìm hiểu".
-- Lời khen, lời hô hào, emoji, đùa gượng.
-- Dấu gạch ngang dài để nối câu. Dùng dấu phẩy, dấu chấm hoặc hai chấm.
+   > Chưa đạt: "Đọc nhanh thì tưởng 5,8% bài chết oan kia chính là 6 điểm bị mất. Báo cáo gốc nói khác."
+   >
+   > Đạt: "Phần lớn mức chênh này đến từ việc agent có thêm cách giải khi được cấp nhiều tài nguyên. Lỗi hạ tầng ảnh hưởng ít hơn."
+
+3. **Tự thông báo mình đang chuyển ý.** Gồm "Giờ đổi phần gần model hơn", "Bây giờ hỏi câu khác", "Quay lại...". Hãy vào thẳng nội dung mới.
+
+   > Đạt: "LangChain đo ảnh hưởng của những phần gần model hơn, gồm system prompt, tool và middleware."
+
+4. **Bỏ chủ ngữ, đưa động từ lên đầu.**
+
+   > Chưa đạt: "Viết được hết thì dùng workflow."
+   >
+   > Đạt: "Nếu bạn viết được hết các bước thì nên dùng workflow."
+
+5. **Câu khẳng định cụt hoặc câu chốt như khẩu hiệu**, nhất là ở cuối đoạn: "Câu trả lời ngắn là không.", "Để nó nhắc, và để remote chặn." Đoạn văn kết thúc khi đã giải thích xong.
+
+6. **Tự hỏi rồi tự trả lời trong thân bài:** "Sao lại lệch được như vậy? Có ba lý do." Câu hỏi chỉ nên nằm ở tiêu đề, ở chỗ mời người đọc đoán trước khi xem hình hay chạy mô phỏng, và ở phần tự kiểm tra.
+
+7. **Cặp đối xứng "không phải X, mà là Y"** và các cặp song song như "làm cho hiếm đi... làm cho rẻ đi". Mỗi bài dùng một hai lần khi thật sự cần phân biệt.
+
+8. **Nhân hoá hoặc ví von để tạo màu:** "bài chết oan", "gánh nhóm xấu", "đẹp như sách". Dùng từ nói đúng sự việc. Phép so sánh của bài gốc thì giữ, và ghi là của bài gốc.
+
+Không sửa các lỗi trên bằng cách thay bằng một công thức khác. Nếu đoạn nào cũng mở bằng "Vì vậy", "Tuy nhiên", "Điều này cho thấy" hay "Nói cách khác" thì bài vẫn nghe như máy viết.
+
+**Cũng tránh:** in đậm khắp nơi (khoảng một chỗ mỗi mục), câu đệm như "điều quan trọng cần lưu ý là", lời khen, lời hô hào, emoji, đùa gượng, và dấu gạch ngang dài để nối câu.
 
 ## 5. Hình, bảng, code
 
 Mặc định là đoạn văn. Chỉ đổi sang dạng khác khi nó làm rõ hơn hẳn:
 
 - **Sơ đồ** khi có các phần nối với nhau. Câu trước hình dẫn vào, câu sau hình nói tiếp từ điều vừa thấy.
-- **Biểu đồ** khi hình dạng của số liệu mới là điều muốn nói. Một hai con số thì viết vào câu.
+- **Biểu đồ** khi có từ ba con số được so với nhau, hoặc khi hình dạng của số liệu là điều muốn nói. Một hai con số thì viết vào câu. Viết xong phần chữ thì rà lại từng mục có số liệu xem có thiếu biểu đồ không. Các số đo bằng cách khác nhau thì caption phải nói rõ.
 - **Bảng** khi so nhiều thứ theo cùng tiêu chí.
 - **Code**: sơ đồ khối trước, rồi vài dòng code lõi. Để người đọc nhìn sơ đồ và tự tìm ra vấn đề trước khi mình nói. Nếu code có chỗ dễ sai mà vẫn chạy, thêm vài câu nên hỏi AI để kiểm tra mà không phải đọc từng dòng.
 
@@ -108,7 +124,7 @@ Mặc định là đoạn văn. Chỉ đổi sang dạng khác khi nó làm rõ 
 
 Bốn tới sáu câu ở cuối trang. Ưu tiên câu buộc phải vận dụng: chẩn đoán một tình huống, tìm chỗ hỏng, sửa một mục tiêu viết dở. Có ít nhất một câu đi xa hơn bài một bước, ví dụ: "Model đổi qua đổi lại A, B, A, B… thì luật này có bắt được không?"
 
-Gợi ý chỉ chỗ để nghĩ, không lộ đáp án. Đáp án luôn kèm lý do.
+Gợi ý chỉ chỗ để nghĩ, không lộ đáp án. Đáp án luôn kèm lý do. Câu hỏi, gợi ý và đáp án cũng viết câu đầy đủ như trong bài.
 
 Flashcard 10–12 thẻ, dành cho điều cần nhớ nhanh. Mỗi thẻ một ý.
 
@@ -144,7 +160,10 @@ Mỗi con số nằm trong một câu nói rõ nó đo cái gì. Không nhắc m
 
 - Chỉ đọc các tiêu đề: có thấy một mạch câu hỏi không?
 - Bỏ đoạn đầu đi, bài có mất gì không? Nếu không thì đoạn đó là câu giới thiệu thừa.
-- Mỗi luật trong bài đã có lý do đứng trước chưa?
+- Mỗi luật trong bài đã có lý do đi kèm chưa?
+- Câu đầu của mỗi đoạn có nói luôn ý chính không, hay đang dẫn vòng?
+- Rà tám kiểu câu ở mục 4. Gặp hai câu cụt đứng liền nhau thì thử nối lại.
+- Mục nào có từ ba số so sánh với nhau mà chưa có biểu đồ?
 - Có bảng, danh sách hay ô ghi chú nào đang giấu một lập luận không?
-- Đọc to vài đoạn: có câu nào không ai nói như vậy không?
+- Đọc to vài đoạn: có câu nào gượng, hoặc nghe như lời dẫn của video không?
 - Đủ ý chính và số liệu của bài gốc chưa? Có số nào không có nguồn không?

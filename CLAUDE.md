@@ -17,7 +17,7 @@ Trước khi viết hay sửa trang, đọc cả hai file ở gốc repo:
 - `huong-dan-viet.md`: phân biệt bài lý thuyết và bài lab, cách dẫn dắt, giọng văn, quy trình và bước kiểm tra.
 - `template-giao-dien.html`: CSS, bố cục, cách trình bày hình, biểu đồ, ảnh, bảng, code. Copy file này để làm trang mới.
 
-`loop/noi-dung/index.html` là bài lý thuyết mẫu. Khi quy ước thay đổi, sửa ở hai file đó, không chép luật sang đây.
+`harness/noi-dung/index.html` là bài lý thuyết mẫu. Khi quy ước thay đổi, sửa ở hai file đó, không chép luật sang đây.
 
 ## Kiểm chứng kiến thức
 

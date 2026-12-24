@@ -191,17 +191,17 @@
     <div class="toc-h">Mục lục</div>
     <a href="#p1">1. Quyết định rẻ</a>
     <a class="sub" href="#p1-work">Việc nào thật sự cần model lớn?</a>
-    <a class="sub" href="#p1-shape">Vậy tách việc phân loại ra bằng cách nào?</a>
-    <a class="sub" href="#p1-tools">Lấy gì để làm gate?</a>
-    <a class="sub" href="#p1-where">Đặt nó ở đâu?</a>
+    <a class="sub" href="#p1-shape">Làm thế nào để tách việc phân loại ra?</a>
+    <a class="sub" href="#p1-tools">Có thể dùng gì để làm gate?</a>
+    <a class="sub" href="#p1-where">Nên đặt gate ở đâu?</a>
     <a href="#p2">2. Gate khi dùng thật</a>
-    <a class="sub" href="#p2-closed">Khi nào được đi đường nhanh?</a>
-    <a class="sub" href="#p2-price">Ngưỡng bao nhiêu là vừa?</a>
-    <a class="sub" href="#p2-why">Vì sao 0,9 chưa chắc là đúng 90%?</a>
-    <a class="sub" href="#p2-rank">Vậy confidence còn dùng vào việc gì?</a>
-    <a class="sub" href="#p2-check">Kiểm thế nào trước khi đặt ngưỡng?</a>
-    <a class="sub" href="#p2-sim">Thử: đặt ngưỡng trên ba dòng dữ liệu</a>
-    <a class="sub" href="#p2-fix">Lệch rồi thì sửa được không?</a>
+    <a class="sub" href="#p2-closed">Khi nào một email được đi đường nhanh?</a>
+    <a class="sub" href="#p2-price">Ngưỡng nên đặt ở mức nào?</a>
+    <a class="sub" href="#p2-why">Vì sao confidence 0,9 có thể không tương ứng với đúng 90%?</a>
+    <a class="sub" href="#p2-rank">Khi chưa kiểm tra thì confidence dùng được vào việc gì?</a>
+    <a class="sub" href="#p2-check">Kiểm tra gate thế nào trước khi đặt ngưỡng?</a>
+    <a class="sub" href="#p2-sim">Thử đặt ngưỡng trên ba nguồn dữ liệu</a>
+    <a class="sub" href="#p2-fix">Nếu confidence bị lệch thì có sửa được không?</a>
     <a class="sub" href="#p2-jev">Jev làm được tới đâu?</a>
     <a class="sub" href="#p2-lr">Khi nào logistic regression là đủ?</a>
     <a href="#tom-lai">Tóm lại</a>
@@ -213,20 +213,20 @@
   <main class="reader">
     <article class="prose">
       <p class="kick">Module 3 · Gate · việc nào không cần tới model lớn?</p>
-      <h1>Đặt một quyết định rẻ trước model đắt, và biết lúc nào đừng tin nó</h1>
+      <h1>Gate: đặt một quyết định rẻ trước model đắt và kiểm tra khi nào tin được nó</h1>
 
       <p class="part">Bài 1</p>
       <h2 id="p1">Quyết định rẻ</h2>
 
-      <p>Giả sử bạn có một agent đọc hộp thư. Một email mới tới, là bản tin tuần của một trang công nghệ. Agent gửi cả email cho model lớn, chờ vài giây, trả tiền cho từng token, rồi nhận về đúng một chữ: "newsletter". Email được cất vào thư mục. Hết.</p>
-      <p>Bây giờ đếm thử xem một email bình thường phải qua mấy câu hỏi kiểu đó. Có phải spam không? Có phải bản tin không? Thuộc dự án nào? Có cần trả lời không? Chỉ sau chừng ấy câu mới tới lượt viết, mà phần lớn email thì chẳng bao giờ tới lượt: chúng được cất, lưu trữ hoặc xoá. Bạn đang trả giá của phần viết cho rất nhiều thứ không cần viết gì.</p>
+      <p>Giả sử bạn có một agent đọc hộp thư, và một bản tin tuần của một trang công nghệ vừa được gửi tới. Agent gửi cả email cho model lớn, chờ vài giây, trả tiền cho từng token, rồi nhận về một chữ "newsletter" để cất email vào đúng thư mục.</p>
+      <p>Một email bình thường phải qua nhiều câu hỏi như vậy: nó có phải spam không, có phải bản tin không, thuộc dự án nào, có cần trả lời không. Chỉ sau những câu hỏi này agent mới cần viết thư trả lời, và phần lớn email không tới bước đó vì chúng được cất, lưu trữ hoặc xoá. Nếu mọi câu hỏi đều được gửi cho model lớn thì bạn đang trả chi phí của việc viết cho rất nhiều email không cần viết gì.</p>
 
       <h3 id="p1-work">Việc nào thật sự cần model lớn?</h3>
-      <p>Agent làm hai loại việc. Một là viết: tóm tắt, lập kế hoạch, trả lời thư, viết code. Loại này không có danh sách đáp án cho trước, nên cần model giỏi. Hai là quyết định: gấp hay không, bỏ vào thư mục nào, có cần người xem không. Ở loại này, bạn đã biết trước mọi đáp án có thể có, chỉ chưa biết lần này là đáp án nào.</p>
-      <p>Đa số hệ thống gửi cả hai loại tới cùng một model. Bài gốc ví chuyện đó như trả lương luật sư để ngồi phân loại phong bì. Luật sư phân loại được chứ, nhưng việc ấy đáng giá chưa tới một xu, còn bạn thì trả theo giờ luật sư.</p>
+      <p>Công việc của agent có thể chia thành hai loại. Loại thứ nhất là viết, gồm tóm tắt, lập kế hoạch, trả lời thư và viết code. Những việc này không có sẵn danh sách đáp án nên cần một model giỏi. Loại thứ hai là quyết định, chẳng hạn email có gấp hay không, nên bỏ vào thư mục nào, có cần người xem không. Ở loại này bạn đã biết trước mọi đáp án có thể có và chỉ cần xác định đáp án cho từng trường hợp.</p>
+      <p>Đa số hệ thống gửi cả hai loại tới cùng một model. Bài gốc so sánh việc này với trả lương luật sư để phân loại phong bì: luật sư làm được, nhưng việc đó đáng giá chưa tới một xu trong khi bạn phải trả theo giờ của luật sư.</p>
 
-      <h3 id="p1-shape">Vậy tách việc phân loại ra bằng cách nào?</h3>
-      <p>Đặt một lớp quyết định rẻ ở phía trước. Lớp đó gọi là <strong>gate</strong>. Với mỗi thứ đi qua, nó hỏi một câu hẹp, có sẵn các đáp án: một trong mấy nhãn này, có hay không, hoặc một điểm số. Rồi nó rẽ nhánh theo câu trả lời.</p>
+      <h3 id="p1-shape">Làm thế nào để tách việc phân loại ra?</h3>
+      <p>Bạn có thể đặt một lớp quyết định rẻ ở phía trước model lớn, gọi là <strong>gate</strong>. Với mỗi thứ đi qua, gate trả lời một câu hỏi hẹp có sẵn các đáp án, như chọn một trong vài nhãn, trả lời có hay không, hoặc cho một điểm số. Sau đó chương trình rẽ nhánh theo câu trả lời.</p>
       <figure>
         <svg viewBox="0 0 640 232" role="img" aria-label="Mọi thứ đi vào gate; chắc chắn và có sẵn cách xử lý thì đi đường nhanh bằng code, còn lại đi lên model lớn">
           <defs><marker id="arr-g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -241,12 +241,12 @@
           <path class="ln" d="M265,148 V188 H437" marker-end="url(#arr-g1)"/>
           <g font-size="12.5" font-style="italic"><text class="dim" x="275" y="36">chắc, và là việc quen</text><text class="dim" x="275" y="206">mọi trường hợp khác</text></g>
         </svg>
-        <figcaption><b>Hình 1.</b> Nhìn mũi tên đi xuống. Nó không ghi "khi gate thấy khó", mà ghi "mọi trường hợp khác".</figcaption>
+        <figcaption><b>Hình 1.</b> Mũi tên đi xuống ghi "mọi trường hợp khác", nên một email thuộc loại chưa từng gặp cũng được chuyển lên model lớn.</figcaption>
       </figure>
-      <p>Mũi tên đi xuống là phần quan trọng nhất của hình. Gate không cần giỏi như model lớn, vì nó luôn có quyền nói "tôi không chắc" và chuyển việc cho model lớn. Nó là đường nhanh, không bao giờ là đường duy nhất.</p>
+      <p>Gate không cần giỏi như model lớn vì nó luôn được phép trả lời "không chắc" và chuyển việc cho model lớn. Nhờ vậy gate là một đường đi nhanh cho những trường hợp dễ, và mọi trường hợp khác vẫn còn đường đi qua model lớn.</p>
 
-      <h3 id="p1-tools">Lấy gì để làm gate?</h3>
-      <p>Có bốn thứ có thể đứng vào ô đó. Bài gốc nói danh sách này xếp theo thứ tự đắt dần và dễ sai dần, nhưng ngay sau đó lại tả LLM nhỏ là thứ chậm và đắt nhất, dù nó đứng thứ ba. Nên đọc từng dòng, đừng dựa vào thứ tự.</p>
+      <h3 id="p1-tools">Có thể dùng gì để làm gate?</h3>
+      <p>Bảng dưới đây liệt kê bốn lựa chọn. Bài gốc nói danh sách này xếp theo thứ tự đắt dần và dễ sai dần, nhưng ngay sau đó lại mô tả LLM nhỏ là lựa chọn chậm và đắt nhất dù nó đứng thứ ba. Vì vậy bạn nên đọc nội dung từng dòng và không dựa vào thứ tự.</p>
       <table>
         <thead><tr><th>Loại</th><th>Được gì</th><th>Mất gì</th></tr></thead>
         <tbody>
@@ -256,22 +256,22 @@
           <tr><td><strong>System One model</strong>, ví dụ Jev</td><td>Trả thẳng đáp án có kiểu kèm xác suất, không sinh chữ</td><td>Mới, phải tự kiểm trên dữ liệu của mình</td></tr>
         </tbody>
       </table>
-      <p>TF-IDF là cách biến một đoạn chữ thành dãy số, từ nào hay gặp trong đoạn này mà hiếm ở nơi khác thì có số lớn. Còn Jev là model TypeSafe AI ra mắt ngày 15/9/2026<span class="src">[1]</span>. Bạn gửi cho nó một câu hỏi kèm kiểu đáp án: có/không, chọn một trong tối đa 255 lựa chọn, hoặc chấm điểm theo thang có thứ tự. Tên "System One" mượn từ Kahneman, chỉ kiểu suy nghĩ nhanh theo trực giác.</p>
-      <p>Bốn thứ này không loại trừ nhau. Luật đi trước vì nó miễn phí, và bắt được những ca hiển nhiên. Còn lại mới tới classifier. Còn lại nữa mới tới model. Luật luôn nên là lớp đầu, nhưng đừng để nó là lớp cuối, vì sớm muộn cũng có thứ bạn chưa nghĩ tới.</p>
-      <p>Cũng vì vậy mà module này tên là gate chứ không phải Jev. Câu hỏi hẹp, trả lời rẻ, nghi thì đẩy lên: kiến trúc ấy giữ nguyên dù bạn cắm thứ gì vào ô. Cắm thứ nào là câu hỏi phải trả lời bằng nhãn của chính bạn.</p>
+      <p>TF-IDF là cách biến một đoạn chữ thành dãy số, trong đó một từ có số lớn khi nó hay xuất hiện ở đoạn này mà hiếm ở nơi khác. Jev là model được TypeSafe AI ra mắt ngày 15/9/2026<span class="src">[1]</span>. Bạn gửi cho nó một câu hỏi kèm kiểu đáp án: có/không, chọn một trong tối đa 255 lựa chọn, hoặc chấm điểm theo thang có thứ tự. Tên "System One" lấy từ Kahneman, chỉ kiểu suy nghĩ nhanh theo trực giác.</p>
+      <p>Bốn lựa chọn này có thể dùng cùng nhau. Luật nên đứng trước vì nó miễn phí và bắt được những trường hợp hiển nhiên, phần còn lại được chuyển cho classifier, rồi tới model. Luật không nên là lớp duy nhất, vì sẽ có những trường hợp bạn chưa nghĩ tới khi viết luật.</p>
+      <p>Dù bạn chọn công cụ nào thì kiến trúc vẫn giữ nguyên: một câu hỏi hẹp, một câu trả lời rẻ, và khi không chắc thì chuyển lên model lớn. Đó là lý do module này có tên là gate thay vì tên của một công cụ cụ thể như Jev. Công cụ nào phù hợp thì cần được quyết định bằng dữ liệu có nhãn của chính bạn.</p>
 
-      <h3 id="p1-where">Đặt nó ở đâu?</h3>
-      <p>Ở những chỗ nhiều thứ dồn về một mối. Rõ nhất là cửa vào, trước khi agent chính nhìn thấy gì: spam, bản trùng, tài liệu chỉ để tham khảo không nên tốn token nào của model lớn. Chỗ thứ hai là trước một tool đắt, ví dụ hỏi "câu này có cần tìm trên web không" rồi mới tìm.</p>
-      <p>Chỗ thứ ba thì khác về mục đích: đặt quanh hành động, làm hàng rào. "Lệnh này có phá huỷ dữ liệu không?", điểm cao hơn ngưỡng thì chặn. Hai chỗ đầu để tiết kiệm, chỗ này để an toàn, và sai một lần ở đây đắt hơn nhiều.</p>
-      <p>Nói "cao hơn ngưỡng" thì dễ. Nhưng thử nghĩ tới lúc gate trả về: <em>newsletter, 0,9</em>. Con số đó bảo bạn làm gì?</p>
+      <h3 id="p1-where">Nên đặt gate ở đâu?</h3>
+      <p>Có ba vị trí thường dùng. Vị trí đầu tiên là cửa vào, trước khi agent chính nhìn thấy dữ liệu, để spam, bản trùng và tài liệu chỉ dùng để tham khảo không tốn token của model lớn. Vị trí thứ hai là trước một tool đắt, ví dụ gate trả lời câu "yêu cầu này có cần tìm trên web không" trước khi agent thực hiện tìm kiếm.</p>
+      <p>Vị trí thứ ba là quanh các hành động để làm hàng rào, ví dụ gate trả lời câu "lệnh này có phá huỷ dữ liệu không" và chặn lệnh khi điểm cao hơn ngưỡng. Hai vị trí đầu giúp tiết kiệm chi phí, còn vị trí này phục vụ an toàn nên hậu quả của mỗi lần sai lớn hơn nhiều.</p>
+      <p>Cả ba vị trí đều cần một ngưỡng để quyết định khi nào tin gate. Bài 2 nói về cách chọn ngưỡng đó, chẳng hạn khi gate trả về <em>newsletter, 0,9</em> thì nên làm gì.</p>
 
       <p class="part">Bài 2</p>
       <h2 id="p2">Gate khi dùng thật</h2>
 
-      <p>Phản xạ tự nhiên là đọc 0,9 thành "đúng 90%", thấy thế là cao, và cho đi đường nhanh. Có hai chỗ chưa ổn ở đây. Một là 90% chưa chắc đã đủ. Hai là 0,9 chưa chắc đã là 90%. Lần lượt từng cái.</p>
+      <p>Để dùng con số 0,9 mà gate trả về, bạn cần trả lời hai câu hỏi. Câu thứ nhất là công việc này cần độ đúng bao nhiêu, vì với một số việc thì 90% vẫn chưa đủ. Câu thứ hai là 0,9 có thật sự tương ứng với việc đúng 90% hay không. Các mục dưới đây lần lượt trả lời hai câu này.</p>
 
-      <h3 id="p2-closed">Khi nào được đi đường nhanh?</h3>
-      <p>Khi có đủ hai điều: nhãn đó có sẵn một đoạn code xử lý, <em>và</em> confidence vượt ngưỡng. Thiếu một trong hai thì đẩy lên model lớn.</p>
+      <h3 id="p2-closed">Khi nào một email được đi đường nhanh?</h3>
+      <p>Một email được đi đường nhanh khi có đủ hai điều kiện: nhãn của nó có sẵn một đoạn code xử lý, <em>và</em> confidence vượt ngưỡng của nhãn đó. Nếu thiếu một trong hai thì email được chuyển lên model lớn.</p>
 <pre><code>label, score = gate(email)
 handler = HANDLERS.get(label)          # nhãn lạ thì không có handler
 limit = LIMITS.get(label, 2.0)         # nhãn chưa đặt ngưỡng: không bao giờ qua
@@ -279,19 +279,19 @@ limit = LIMITS.get(label, 2.0)         # nhãn chưa đặt ngưỡng: không ba
 if handler and score &gt;= limit:
     return handler(email)
 return big_model(email)                # mọi trường hợp khác</code></pre>
-      <p>Cách viết này gọi là <strong>failing closed</strong>: khi có gì không ổn thì mặc định rơi về phía an toàn. Gate được phép không biết. Nó không được phép đoán. Một email kiểu chưa từng gặp phải tới tay model có khả năng phán đoán, chứ không phải bị lưu trữ vì gate nghiêng 51% về phía "bản tin". (Đoạn code là mình viết để minh hoạ, bài gốc để code đầy đủ ở trang khác.)</p>
-      <p>Để ý là ngưỡng nằm trong một bảng theo từng nhãn. Sao không dùng một số chung cho gọn?</p>
+      <p>Cách viết này gọi là <strong>failing closed</strong>, tức là khi có điều gì không ổn thì hệ thống mặc định chọn phía an toàn. Một email thuộc loại chưa từng gặp sẽ được chuyển cho model lớn, thay vì bị lưu trữ chỉ vì gate nghiêng 51% về phía "bản tin". (Đoạn code là mình viết để minh hoạ, bài gốc để code đầy đủ ở trang khác.)</p>
+      <p>Trong đoạn code này, mỗi nhãn có một ngưỡng riêng thay vì dùng chung một số. Mục tiếp theo giải thích lý do.</p>
 
-      <h3 id="p2-price">Ngưỡng bao nhiêu là vừa?</h3>
-      <p>Vì đi nhầm đường nhanh có giá khác nhau. Cất nhầm một bản tin thì chẳng sao, bạn tìm lại được. Tự động lưu trữ một thư mời làm việc thì có thể mất luôn cơ hội.</p>
-      <p>Thử gán số giả định. Đẩy một email lên model lớn tốn 1 đơn vị. Cất nhầm bản tin thiệt hại 5. Lấy 100 email mà gate đúng 90%. Cho đi nhanh cả thì sai 10 cái, thiệt 50. Đẩy lên hết thì tốn 100. Vậy cứ cho đi nhanh, dù biết trước là sẽ sai 10 cái.</p>
-      <p>Giữ nguyên gate, giữ nguyên 90%, chỉ đổi sang thư mời làm việc với thiệt hại 1.000. Đi nhanh thì thiệt 10.000, đẩy lên vẫn chỉ tốn 100. Cùng một độ chính xác mà quyết định đảo ngược.</p>
-      <p>Điểm hoà vốn nằm ở chỗ tỉ lệ sai bằng <em>giá đẩy lên chia cho giá làm sai</em>. Với bản tin là 1/5, tức được sai tối đa 20%, nên chỉ cần đúng 80%. Với thư mời là 1/1.000, tức phải đúng 99,9%. Vì thế bài gốc mới nói ngưỡng là <strong>quyết định kinh doanh</strong>: hai con số trong phép chia ấy không nằm trong model, chúng nằm ở công việc của bạn. Và cũng vì thế có những nhãn nên để ngưỡng rất cao, hoặc không cho đi nhanh luôn.</p>
-      <p>Nhưng phép chia đó cho ra <em>độ đúng cần có</em>. Thứ gate đưa cho bạn là <em>confidence</em>. Muốn đặt "đúng 80%" thành "confidence từ 0,8", hai thứ phải là một. Chúng có là một không?</p>
+      <h3 id="p2-price">Ngưỡng nên đặt ở mức nào?</h3>
+      <p>Mỗi nhãn cần một ngưỡng riêng vì hậu quả của việc xử lý nhầm khác nhau. Nếu một bản tin bị cất nhầm thì bạn vẫn tìm lại được, còn nếu một thư mời làm việc bị tự động lưu trữ thì bạn có thể mất cơ hội đó.</p>
+      <p>Chúng ta thử tính với số giả định. Chuyển một email lên model lớn tốn 1 đơn vị, và cất nhầm một bản tin gây thiệt hại 5 đơn vị. Với 100 email mà gate đúng 90%, nếu cho tất cả đi đường nhanh thì có 10 email sai và thiệt hại là 50, còn nếu chuyển hết lên model lớn thì tốn 100. Trong trường hợp này đường nhanh rẻ hơn, dù bạn biết trước sẽ có 10 email sai.</p>
+      <p>Với thư mời làm việc, giả sử mỗi lần sai gây thiệt hại 1.000. Vẫn gate đó với độ đúng 90%, đường nhanh gây thiệt hại 10.000, trong khi chuyển hết lên model lớn vẫn chỉ tốn 100. Cùng một độ chính xác nhưng lần này bạn nên chọn cách ngược lại.</p>
+      <p>Hai cách có chi phí bằng nhau khi tỉ lệ sai bằng <em>chi phí chuyển lên chia cho thiệt hại của một lần sai</em>. Với bản tin, tỉ lệ này là 1/5, tức là gate được phép sai tối đa 20% và cần đúng ít nhất 80%. Với thư mời, tỉ lệ là 1/1.000, tức là gate cần đúng 99,9%. Bài gốc gọi ngưỡng là một <strong>quyết định kinh doanh</strong> vì hai con số trong phép chia này đến từ công việc của bạn chứ không đến từ model. Với những nhãn có thiệt hại lớn, bạn có thể đặt ngưỡng rất cao hoặc không cho đi đường nhanh.</p>
+      <p>Phép chia trên cho biết <em>độ đúng cần có</em>, còn gate thì trả về <em>confidence</em>. Bạn chỉ có thể đổi yêu cầu "đúng 80%" thành "confidence từ 0,8" khi hai con số này khớp với nhau, và điều đó cần được kiểm tra.</p>
 
-      <h3 id="p2-why">Vì sao 0,9 chưa chắc là đúng 90%?</h3>
-      <p>Trước hết, "0,9 nghĩa là đúng 90%" nói về cái gì? Với một email, nó hoặc đúng hoặc sai, không có chuyện đúng 90%. Câu đó chỉ có nghĩa với một nhóm: gom mọi lần gate nói khoảng 0,9 lại, đếm xem bao nhiêu lần đúng. Nếu ra khoảng 90%, và ở các mức khác cũng khớp như vậy, thì gate được gọi là <strong>calibrated</strong>. Nghĩa là đây là điều phải đếm mới biết, nhìn vào con số thì không thấy được.</p>
-      <p>Có người đã đếm. Anisse Lebadi hỏi Jev về 2.000 email, một nửa là lừa đảo<span class="src">[2]</span>. Trong đó có 287 email Jev trả lời với xác suất từ 0,90 tới 0,95, trung bình 92,1%. Trước khi xem hình, đoán thử: trong 287 cái đó, đúng bao nhiêu phần trăm?</p>
+      <h3 id="p2-why">Vì sao confidence 0,9 có thể không tương ứng với đúng 90%?</h3>
+      <p>Câu "0,9 nghĩa là đúng 90%" nói về một nhóm câu trả lời, vì từng email riêng lẻ thì chỉ có đúng hoặc sai. Để kiểm tra, bạn gom mọi lần gate trả về khoảng 0,9 lại rồi đếm xem bao nhiêu lần đúng. Nếu kết quả khoảng 90%, và ở các mức khác cũng khớp như vậy, thì gate được gọi là <strong>calibrated</strong>. Bạn chỉ biết được điều này bằng cách đếm trên dữ liệu có nhãn.</p>
+      <p>Anisse Lebadi đã làm phép đếm này khi hỏi Jev về 2.000 email, trong đó một nửa là lừa đảo<span class="src">[2]</span>. Có 287 email mà Jev trả lời với xác suất từ 0,90 tới 0,95, trung bình 92,1%. Trước khi xem hình, bạn có thể đoán thử bao nhiêu phần trăm trong số đó là đúng.</p>
       <figure>
         <svg viewBox="0 0 640 316" role="img" aria-label="Mười dải confidence của Jev trên bài toán phishing. Ở dải trung bình 92,1% chỉ đúng 60,6%, thấp hơn hẳn đường chéo">
           <g style="stroke:var(--rule);stroke-width:1"><path d="M70,250 H550"/><path d="M70,178 H550"/><path d="M70,106 H550"/><path d="M70,34 H550"/></g>
@@ -307,21 +307,21 @@ return big_model(email)                # mọi trường hợp khác</code></pre
           <circle cx="448.9" cy="175.8" r="7" style="fill:var(--accent);stroke:var(--card);stroke-width:2"><title>nói 92,1%, đúng 60,6% (287 email)</title></circle>
           <text x="462" y="196" font-size="13" font-weight="700">nói 92,1%</text><text x="462" y="213" font-size="13" font-weight="700">đúng 60,6%</text>
         </svg>
-        <figcaption><b>Hình 2.</b> Mỗi chấm gom các email mà Jev 1.13 cho xác suất gần bằng nhau, tổng cộng 2.000 email. Đoạn đỏ là khoảng cách giữa lời nói và sự thật. Trục đứng bắt đầu từ 40%. Số liệu: jev-phishing-bench<span class="src">[2]</span>.</figcaption>
+        <figcaption><b>Hình 2.</b> Mỗi chấm gom các email mà Jev 1.13 cho xác suất gần bằng nhau, tổng cộng 2.000 email. Đoạn đỏ là khoảng cách giữa xác suất Jev đưa ra và tỉ lệ đúng thực tế. Trục đứng bắt đầu từ 40%. Số liệu: jev-phishing-bench<span class="src">[2]</span>.</figcaption>
       </figure>
-      <p>Đúng 60,6%. Nếu bạn đọc 0,9 thành 90% rồi cho đi đường nhanh, bạn chuẩn bị tinh thần sai một trên mười, và nhận về gần bốn trên mười. Model không báo lỗi gì cả, vì theo nó thì mọi thứ vẫn ổn.</p>
-      <p>Sao lại lệch được như vậy? Có ba lý do, và chỉ cần một cái là đủ lệch.</p>
-      <p>Lý do thứ nhất: con số do chính model tính ra, chưa có ai đem nó so với đáp án của bạn. Lúc model trả lời, nó không biết mình sai, nên cũng không biết phải hạ số xuống. Guo và cộng sự<span class="src">[3]</span> chỉ ra từ năm 2017 rằng mạng neural hiện đại thường lệch kiểu này. TypeSafe nói họ huấn luyện Jev riêng để xác suất khớp thực tế<span class="src">[1]</span>, và có nơi nó khớp thật. Một nhóm ở Đại học Bonn<span class="src">[4]</span> đo trên 22 bộ dữ liệu dạng chọn một đáp án: gộp lại thì lệch trung bình chỉ 2,8 điểm phần trăm. Nhưng tách từng bộ ra thì có bộ lệch tới 27,9 điểm, và 20 trên 22 bộ lệch về phía tự tin quá mức. Khớp ở chỗ người ta đo chưa nói được gì về chỗ của bạn.</p>
-      <p>Lý do thứ hai: đổi dòng dữ liệu thì ý nghĩa của con số đổi theo. Trong bộ jev-test của pniessen<span class="src">[5]</span>, cùng một câu hỏi "có phải spam không" được đem hỏi trên tin nhắn SMS và trên email của Enron. Mình tính lại từ dữ liệu thô họ công bố. Những tin được chấm 0,1 tới 0,2, tức "gần như chắc không phải spam": bên SMS có 1 trên 68 tin là spam, bên Enron là 10 trên 29. Cùng model, cùng câu hỏi, cùng mức điểm, mà một bên gần như sạch, bên kia một phần ba là spam. Một phần có thể vì bộ Enron có sẵn khoảng 50% spam còn SMS chỉ 13%, phần còn lại thì mình chưa biết. Dù sao thì calibrated cũng không phải tính chất của riêng model. Nó là tính chất của model trên một dòng dữ liệu cụ thể.</p>
-      <p>Lý do thứ ba thì ít người ngờ: có khi con số ấy vốn không phải là xác suất. Jev trả về hai thứ khác nhau, <code>probabilities</code> và <code>confidence</code>. Tài liệu của hãng<span class="src">[6]</span> viết rõ <code>confidence</code> là số đo xem xác suất dồn vào một đáp án nhiều tới đâu, 0 khi chia đều và 1 khi dồn hết. Nên với câu hỏi hai lựa chọn, <code>confidence</code> 0,9 ứng với xác suất 0,95. Ba lựa chọn thì là 0,933, mười lựa chọn là 0,91. Còn câu hỏi có/không thì không có trường <code>confidence</code>, chỉ có xác suất của "có". Đọc nhầm trường là sai ngay từ trước khi bàn tới chuyện khớp hay không.</p>
+      <p>Trong nhóm này chỉ có 60,6% câu trả lời đúng. Nếu bạn coi 0,9 là đúng 90% và cho các email này đi đường nhanh thì bạn dự tính sai một trên mười, nhưng thực tế sai gần bốn trên mười. Hệ thống cũng không báo lỗi nào, vì model không biết rằng mình đang sai.</p>
+      <p>Có ba nguyên nhân có thể gây ra độ lệch như vậy, và chỉ cần một nguyên nhân là đủ.</p>
+      <p>Nguyên nhân thứ nhất là con số do chính model tính ra và chưa được so với đáp án của bạn. Guo và cộng sự<span class="src">[3]</span> chỉ ra từ năm 2017 rằng mạng neural hiện đại thường bị lệch kiểu này. TypeSafe nói họ huấn luyện Jev riêng để xác suất khớp thực tế<span class="src">[1]</span>, và ở một số nơi nó khớp thật. Một nhóm ở Đại học Bonn<span class="src">[4]</span> đo trên 22 bộ dữ liệu dạng chọn một đáp án và thấy khi gộp lại thì độ lệch trung bình chỉ là 2,8 điểm phần trăm. Khi xét từng bộ thì có bộ lệch tới 27,9 điểm, và 20 trên 22 bộ lệch về phía tự tin quá mức. Vì vậy, kết quả tốt trên dữ liệu của người khác chưa cho biết Jev có khớp trên dữ liệu của bạn hay không.</p>
+      <p>Nguyên nhân thứ hai là ý nghĩa của con số thay đổi theo nguồn dữ liệu. Trong bộ jev-test của pniessen<span class="src">[5]</span>, câu hỏi "có phải spam không" được dùng cho cả tin nhắn SMS và email của Enron. Mình tính lại từ dữ liệu thô họ công bố, xét những tin được chấm từ 0,1 tới 0,2, tức là Jev cho rằng khó có khả năng là spam. Ở SMS có 1 trên 68 tin là spam, còn ở Enron là 10 trên 29, dù model, câu hỏi và mức điểm đều giống nhau. Một phần có thể vì bộ Enron có sẵn khoảng 50% spam còn SMS chỉ 13%, và mình chưa biết phần còn lại do đâu. Do đó, calibrated là tính chất của một model trên một nguồn dữ liệu cụ thể, và cần được kiểm tra lại khi nguồn dữ liệu thay đổi.</p>
+      <p>Nguyên nhân thứ ba là con số bạn đọc có thể không phải là xác suất. Jev trả về hai trường khác nhau là <code>probabilities</code> và <code>confidence</code>. Tài liệu của hãng<span class="src">[6]</span> giải thích rằng <code>confidence</code> đo mức độ xác suất dồn vào một đáp án, bằng 0 khi chia đều và bằng 1 khi dồn hết. Vì vậy, <code>confidence</code> 0,9 ứng với xác suất 0,95 ở câu hỏi hai lựa chọn, 0,933 ở câu hỏi ba lựa chọn và 0,91 ở câu hỏi mười lựa chọn. Câu hỏi có/không thì không có trường <code>confidence</code> mà chỉ có xác suất của "có". Nếu đọc nhầm trường thì ngưỡng đã sai ngay cả khi model được calibrated.</p>
 
-      <h3 id="p2-rank">Vậy confidence còn dùng vào việc gì?</h3>
-      <p>Vào việc xếp hàng. Bài gốc khuyên coi mọi điểm confidence, của bất kỳ hãng nào, là thứ hạng cho tới khi bạn kiểm xong: 0,9 đáng tin hơn 0,6, còn đáng tin bao nhiêu thì chưa biết. Thế cũng đã có ích, vì chỉ cần thứ tự đúng là bạn cắt được phần đầu hàng cho đi nhanh và đẩy phần còn lại lên.</p>
-      <p>Có điều, ngay cả thứ tự cũng phải kiểm. Nhìn lại Hình 2, đoạn từ 0,70 tới 0,95: điểm tăng đều mà độ đúng cứ loanh quanh 59 tới 67%, không tăng theo. Ở bài toán đó, email được chấm 0,92 không đáng tin hơn email được chấm 0,72. Nâng ngưỡng từ 0,7 lên 0,9 chỉ khiến bạn đẩy thêm nhiều email lên model lớn, còn những email sát ngưỡng thì vẫn sai như cũ. Phải lên trên 0,95 mới thấy khác. Lời khuyên "coi là thứ hạng" của bài gốc là mức tin tối đa khi chưa kiểm, chưa phải mức được đảm bảo.</p>
+      <h3 id="p2-rank">Khi chưa kiểm tra thì confidence dùng được vào việc gì?</h3>
+      <p>Bài gốc khuyên coi mọi điểm confidence, của bất kỳ hãng nào, là một thứ hạng cho tới khi bạn kiểm tra xong. Theo cách hiểu này, 0,9 đáng tin hơn 0,6 nhưng chưa biết đáng tin tới mức nào. Thứ hạng đã đủ để dùng, vì bạn có thể cho phần có điểm cao nhất đi đường nhanh và chuyển phần còn lại lên model lớn.</p>
+      <p>Tuy nhiên, thứ hạng cũng cần được kiểm tra. Trong Hình 2, ở đoạn từ 0,70 tới 0,95, điểm tăng đều nhưng độ đúng chỉ dao động quanh 59 tới 67% mà không tăng theo, nên một email được chấm 0,92 không đáng tin hơn một email được chấm 0,72. Nếu bạn nâng ngưỡng từ 0,7 lên 0,9 thì nhiều email hơn sẽ được chuyển lên model lớn, còn những email sát ngưỡng vẫn sai với tỉ lệ như cũ. Độ đúng chỉ tăng rõ khi điểm trên 0,95.</p>
 
-      <h3 id="p2-check">Kiểm thế nào trước khi đặt ngưỡng?</h3>
-      <p>Ngắn thôi. Để riêng ra một ít ví dụ đã có nhãn mà gate chưa từng thấy. Cho gate chấm. Gom kết quả thành từng dải confidence, rồi đếm độ đúng trong mỗi dải. Ngưỡng đặt ở chỗ độ đúng <em>của dải</em> đạt mức bạn đã tính ở phần giá.</p>
-      <p>Một gate khoẻ trông thế nào? Bài gốc lấy ví dụ từ jev-test. Mình tính lại, và để thêm cột Enron cạnh cột SMS:</p>
+      <h3 id="p2-check">Kiểm tra gate thế nào trước khi đặt ngưỡng?</h3>
+      <p>Bạn cần để riêng một số ví dụ đã có nhãn mà gate chưa từng thấy, cho gate chấm, rồi gom kết quả thành từng dải confidence và đếm độ đúng trong mỗi dải. Ngưỡng được đặt ở chỗ độ đúng <em>của dải</em> đạt mức bạn đã tính từ chi phí ở trên.</p>
+      <p>Bảng dưới đây là kết quả đếm trên jev-test, bộ dữ liệu mà bài gốc dùng làm ví dụ cho một gate tốt. Mình tính lại từ dữ liệu thô và thêm cột Enron bên cạnh cột SMS:</p>
       <table>
         <thead><tr><th>Jev chấm khả năng là spam</th><th>1.000 tin SMS</th><th>1.000 email Enron</th></tr></thead>
         <tbody>
@@ -331,12 +331,12 @@ return big_model(email)                # mọi trường hợp khác</code></pre
           <tr class="hl"><td>từ 0,9 trở lên</td><td>119 tin, sai 0</td><td>376 email, sai 1</td></tr>
         </tbody>
       </table>
-      <p>Bên SMS đẹp như sách. Hai dải ngoài cùng không sai cái nào và chiếm 83% lưu lượng, gần như mọi lỗi dồn vào khoảng giữa. Đẩy khoảng giữa lên model lớn thì 82,7% tin được xử lý rẻ mà không sai. Bài gốc kể kết quả này như thể đúng cho cả SMS lẫn Enron, nhưng nguồn chỉ nói về SMS. Bên Enron, với một câu hỏi viết chung hơn cho cả hai bộ, cùng cách cắt ấy cũng cho đi nhanh 82,7% email, nhưng lọt 7 lỗi. Vẫn là gate tốt, chỉ không còn là "không lỗi".</p>
-      <p>Có hai cái bẫy lúc đếm. Bẫy đầu là nhìn trung bình của <em>mọi thứ trên ngưỡng</em> thay vì nhìn từng dải. Trong bài toán phishing, mọi câu trả lời từ 0,90 trở lên đúng 73,9%. Con số ấy là hai nhóm trộn lại: trên 0,95 đúng 85,4%, còn ngay sát ngưỡng chỉ đúng 60,6%. Nhóm tốt gánh nhóm xấu, và những email sát ngưỡng vẫn đi đường nhanh trong khi đáng lẽ phải đẩy lên.</p>
-      <p>Bẫy thứ hai là đếm quá ít. Không sai lần nào trong 119 tin nghe rất chắc. Nhưng một gate sai thật 2% vẫn có khoảng 9% khả năng may mắn qua được 119 tin như vậy. Có một quy tắc nhẩm: không sai lần nào trong <em>n</em> lần thì tỉ lệ sai thật vẫn có thể lên tới khoảng <em>3/n</em> (ở mức tin cậy 95%). Với 119 tin là 2,5%. Muốn chứng minh được mức 99,9% của thư mời làm việc thì cần khoảng 3.000 ví dụ không sai cái nào. Đó là lý do thực tế để có những nhãn không nên cho đi nhanh: bạn không đủ dữ liệu để biết nó an toàn.</p>
+      <p>Ở SMS, hai dải ngoài cùng không có lỗi nào và chiếm 83% số tin, còn gần như mọi lỗi nằm ở khoảng giữa. Nếu khoảng giữa được chuyển lên model lớn thì 82,7% tin được xử lý rẻ mà không sai. Ở Enron, với một câu hỏi viết chung hơn cho cả hai bộ, cách chia này cũng cho 82,7% email đi đường nhanh nhưng để lọt 7 lỗi. Bài gốc trình bày kết quả không lỗi như thể đúng cho cả hai bộ, trong khi nguồn chỉ nói về SMS. Gate trên Enron vẫn tốt, nhưng bạn không nên chờ đợi nó không có lỗi nào.</p>
+      <p>Khi đếm, bạn cần xem từng dải thay vì chỉ xem trung bình của <em>mọi thứ trên ngưỡng</em>. Trong bài toán phishing, các câu trả lời từ 0,90 trở lên đúng 73,9%, nhưng con số này gộp hai nhóm rất khác nhau: nhóm trên 0,95 đúng 85,4%, còn nhóm sát ngưỡng chỉ đúng 60,6%. Nếu chỉ xem trung bình thì bạn sẽ không thấy rằng những email sát ngưỡng đáng lẽ phải được chuyển lên.</p>
+      <p>Bạn cũng cần đủ số ví dụ. Kết quả không sai lần nào trong 119 tin vẫn chưa chắc chắn, vì một gate có tỉ lệ sai thật là 2% vẫn có khoảng 9% khả năng đạt được kết quả đó nhờ may mắn. Có một quy tắc ước lượng nhanh: nếu không sai lần nào trong <em>n</em> lần thì tỉ lệ sai thật vẫn có thể lên tới khoảng <em>3/n</em> (ở mức tin cậy 95%). Với 119 tin, mức này là 2,5%. Để chứng minh được mức 99,9% của thư mời làm việc thì cần khoảng 3.000 ví dụ không sai lần nào. Vì vậy, với những nhãn mà bạn không có đủ dữ liệu để biết là an toàn thì không nên cho đi đường nhanh.</p>
 
-      <h3 id="p2-sim">Thử: đặt ngưỡng trên ba dòng dữ liệu</h3>
-      <p>Mô phỏng này dùng số đo thật của Jev 1.13 trên ba bộ dữ liệu vừa nói. SMS và Enron ở đây lấy từ lần chạy dùng chung một câu hỏi, nên số SMS hơi khác bảng trên. Giá thì giả định: đẩy một cái lên model lớn tốn 1 đơn vị, và coi như model lớn luôn đúng. Chọn bộ phishing, để giá làm sai là 5, rồi đoán: ngưỡng 0,9 có rẻ hơn việc đẩy hết lên không?</p>
+      <h3 id="p2-sim">Thử đặt ngưỡng trên ba nguồn dữ liệu</h3>
+      <p>Mô phỏng này dùng số đo thật của Jev 1.13 trên ba bộ dữ liệu vừa nói. SMS và Enron ở đây lấy từ lần chạy dùng chung một câu hỏi, nên số SMS hơi khác bảng trên. Chi phí thì giả định: chuyển một email lên model lớn tốn 1 đơn vị, và model lớn được coi là luôn đúng. Bạn chọn bộ phishing, để thiệt hại mỗi lần sai là 5, rồi đoán xem ngưỡng 0,9 có rẻ hơn việc chuyển hết lên model lớn không.</p>
       <div class="sim">
         <label><span>Dòng dữ liệu</span>
           <select id="simSet"><option value="phish">Email phishing (2.000)</option><option value="sms">SMS spam (1.000)</option><option value="enron">Email Enron (1.000)</option></select></label>
@@ -346,18 +346,30 @@ return big_model(email)                # mọi trường hợp khác</code></pre
         <button class="tbtn" id="simRun"><span class="lbl">▶ chạy</span></button>
         <div id="simLog" class="sim-log" aria-live="polite">Đoán trước đã.</div>
       </div>
-      <p>Rồi giữ nguyên mọi thứ, chỉ đổi dòng dữ liệu, và xem ngưỡng rẻ nhất nhảy đi đâu. Ngưỡng rẻ nhất ở đây được chọn trên chính dữ liệu đang chấm, nên khi làm thật phải kiểm lại nó trên một phần nhãn khác.</p>
+      <p>Sau đó bạn giữ nguyên các thiết lập khác, chỉ đổi nguồn dữ liệu, và xem ngưỡng rẻ nhất thay đổi ra sao. Ngưỡng rẻ nhất ở đây được chọn trên chính dữ liệu đang chấm, nên khi làm thật bạn cần kiểm tra lại nó trên một phần nhãn khác.</p>
 
-      <h3 id="p2-fix">Lệch rồi thì sửa được không?</h3>
-      <p>Thường là được, và rẻ. Cách phổ biến nhất là <strong>temperature scaling</strong><span class="src">[3]</span>: tìm một con số duy nhất để kéo mọi confidence bớt tự tin lại, hoặc tự tin hơn, sao cho khớp với nhãn của bạn nhất. Với câu hỏi có/không, nó kéo giãn hay ép lại cả hàng mà không đổi chỗ ai. Vì vậy nó chữa được bệnh "nói quá". Còn khi điểm cao không đáng tin hơn điểm thấp, như đoạn giữa của Hình 2, thì nó chịu.</p>
-      <p>Bài gốc nói nghe đâu chỉ cần 50 nhãn. Mình lần theo ý này mà không xác minh được cho Jev. Bài điểm lại các phép đo độc lập mà mình tìm thấy<span class="src">[7]</span> có một kết quả đúng kiểu "một temperature, 50 nhãn", nhưng là đo trên Gemma 4 26B. Kết quả 50 nhãn của Jev trong đó dùng cách khác: mượn hệ số đã tìm ở bộ khác, chỉ chỉnh lại phần còn lại. Và cũng bài đó dẫn một nghiên cứu kết luận không có một temperature nào hợp cho mọi việc. Nên hãy coi 50 là chỗ bắt đầu, rồi kiểm lại trên nhãn chưa dùng.</p>
-      <p>Có một cách sửa sâu hơn, là đổi câu hỏi.</p>
+      <h3 id="p2-fix">Nếu confidence bị lệch thì có sửa được không?</h3>
+      <p>Thường thì sửa được với chi phí thấp. Cách phổ biến nhất là <strong>temperature scaling</strong><span class="src">[3]</span>, tức là tìm một con số duy nhất để điều chỉnh mọi confidence giảm xuống hoặc tăng lên sao cho khớp nhất với nhãn của bạn. Với câu hỏi có/không, cách này không làm thay đổi thứ tự của các điểm, nên nó sửa được trường hợp model tự tin quá mức. Khi điểm cao không đáng tin hơn điểm thấp, như đoạn giữa của Hình 2, thì nó không giúp được.</p>
+      <p>Bài gốc nhắc tới một thông tin rằng chỉ cần 50 nhãn, và mình không xác minh được điều này cho Jev. Bài tổng hợp các phép đo độc lập mà mình tìm thấy<span class="src">[7]</span> có một kết quả dùng một temperature với 50 nhãn, nhưng là đo trên Gemma 4 26B. Kết quả 50 nhãn của Jev trong bài đó dùng cách khác, trong đó hệ số được lấy từ một bộ dữ liệu khác và chỉ phần còn lại được chỉnh. Bài này cũng dẫn một nghiên cứu kết luận rằng không có một temperature nào phù hợp cho mọi việc. Do đó bạn có thể bắt đầu với 50 nhãn rồi kiểm tra lại trên những nhãn chưa dùng.</p>
+      <p>Một cách sửa khác có tác động lớn hơn là thay đổi câu hỏi gửi cho gate, như ví dụ trong mục sau.</p>
 
       <h3 id="p2-jev">Jev làm được tới đâu?</h3>
-      <p>Quay lại 2.000 email phishing. Hỏi Jev một câu gộp, "đây có phải lừa đảo không", nó đúng 62,6%, còn Claude Haiku 4.5 đúng 81,3%<span class="src">[2]</span>. Câu đó thật ra chứa nhiều câu nhỏ. Tác giả tách nó thành năm: tên miền người gửi có khác tên miền trong link không, link có nằm trên dịch vụ hosting miễn phí không, có giục đăng nhập không, có doạ hay hối thúc không, có dùng webmail mà tự xưng là công ty không. Rồi lấy 1.000 nhãn để tìm cách cộng năm câu trả lời bằng logistic regression, và chấm trên 1.000 email còn lại. Jev lên 95,0%. Haiku với cùng năm câu được 93,2%, chênh lệch chưa đủ để kết luận bên nào hơn (p = 0,063). Xác suất sau khi cộng cũng khớp hơn hẳn: độ lệch trung bình từ 15,4 xuống 2,4 điểm phần trăm.</p>
-      <p>Cùng model, cùng email. Độ chính xác tới từ cách đặt câu hỏi, cộng thêm 1.000 nhãn. Nhưng bài gốc bỏ qua một dòng trong chính repo đó: một luật viết tay, chỉ xem link có nằm trong danh sách dịch vụ rút gọn hay hosting miễn phí không, đã đúng 91,6% mà không cần model nào. Tác giả nói thẳng là bộ dữ liệu này vốn dễ tách bằng luật. Đó là lý do luật đứng ở dòng đầu của bảng công cụ.</p>
-      <p>Hãng còn quảng cáo Jev không "hallucinate". Đọc phần ghi chú của chính họ<span class="src">[1]</span> thì ý là câu trả lời luôn nằm trong các đáp án bạn cho, và con số 0% là suy ra từ thiết kế chứ không phải đo. Chọn sai một đáp án hợp lệ thì vẫn hoàn toàn có thể, và mọi độ chính xác ở trên chính là đang đo chuyện đó.</p>
-      <p>Mình đã tra lại từng số liệu về Jev trong bài gốc. Các phép đo độc lập ở đây đều chạy trên bản 1.13, trong khi bản mới nhất là 1.16, ra ngày 16/12/2026<span class="src">[8]</span>.</p>
+      <p>Trên 2.000 email phishing ở trên, khi được hỏi một câu gộp là "đây có phải lừa đảo không", Jev đúng 62,6% còn Claude Haiku 4.5 đúng 81,3%<span class="src">[2]</span>. Tác giả sau đó tách câu này thành năm câu nhỏ: tên miền người gửi có khác tên miền trong link không, link có nằm trên dịch vụ hosting miễn phí không, email có giục đăng nhập không, có doạ hay hối thúc không, và có dùng webmail mà tự xưng là công ty không. Năm câu trả lời được cộng lại bằng logistic regression học từ 1.000 nhãn, rồi chấm trên 1.000 email còn lại. Với cách này, Jev đạt 95,0% và Haiku đạt 93,2%, chênh lệch chưa đủ để kết luận bên nào hơn (p = 0,063). Xác suất sau khi cộng cũng khớp hơn nhiều, với độ lệch trung bình giảm từ 15,4 xuống 2,4 điểm phần trăm.</p>
+      <figure>
+        <svg viewBox="0 0 640 176" role="img" aria-label="Độ đúng trên email phishing. Hỏi một câu gộp: Jev 62,6%, Haiku 4.5 81,3%. Tách năm câu và học cách cộng: Jev 95,0%, Haiku 4.5 93,2%. Luật viết tay: 91,6%">
+          <g text-anchor="end" font-size="13"><text x="196" y="24">Một câu gộp · Jev</text><text x="196" y="50">Haiku 4.5</text><text x="196" y="88">Tách năm câu · Jev</text><text x="196" y="114">Haiku 4.5</text><text x="196" y="152">Một luật viết tay</text></g>
+          <rect x="206" y="11" width="225" height="18" rx="3" style="fill:var(--accent)"><title>Một câu gộp, Jev: 62,6%</title></rect>
+          <rect x="206" y="37" width="293" height="18" rx="3" style="fill:var(--faint)"><title>Một câu gộp, Haiku 4.5: 81,3%</title></rect>
+          <rect x="206" y="75" width="342" height="18" rx="3" style="fill:var(--accent)"><title>Tách năm câu, Jev: 95,0%</title></rect>
+          <rect x="206" y="101" width="336" height="18" rx="3" style="fill:var(--faint)"><title>Tách năm câu, Haiku 4.5: 93,2%</title></rect>
+          <rect x="206" y="139" width="330" height="18" rx="3" style="fill:var(--faint)"><title>Một luật viết tay: 91,6%</title></rect>
+          <g font-size="13"><text x="439" y="25">62,6%</text><text x="507" y="51">81,3%</text><text x="556" y="89">95,0%</text><text x="550" y="115">93,2%</text><text x="544" y="153">91,6%</text></g>
+        </svg>
+        <figcaption><b>Hình 3.</b> Tỉ lệ trả lời đúng trên bộ email phishing<span class="src">[2]</span>. Hai hàng "tách năm câu" được chấm trên 1.000 email không dùng để học.</figcaption>
+      </figure>
+      <p>Mức tăng này đến từ cách đặt câu hỏi và 1.000 nhãn, vì model và email không thay đổi. Trong cùng repo còn có một kết quả mà bài gốc không nhắc tới: một luật viết tay, chỉ xem link có nằm trong danh sách dịch vụ rút gọn hay hosting miễn phí không, đã đúng 91,6% mà không cần model nào. Tác giả cũng nói rằng bộ dữ liệu này vốn dễ tách bằng luật. Kết quả đó cho thấy vì sao nên thử luật trước khi dùng model.</p>
+      <p>Hãng còn quảng cáo rằng Jev không "hallucinate". Theo phần ghi chú của chính họ<span class="src">[1]</span>, điều này có nghĩa là câu trả lời luôn nằm trong các đáp án bạn cho, và con số 0% được suy ra từ thiết kế chứ không phải đo được. Jev vẫn có thể chọn sai một đáp án hợp lệ, và các độ chính xác ở trên đo chính khả năng đó.</p>
+      <p>Mình đã tra lại từng số liệu về Jev trong bài gốc và ghi kết quả ở bảng dưới. Các phép đo độc lập ở đây đều chạy trên bản 1.13, trong khi bản mới nhất là 1.16, ra ngày 16/12/2026<span class="src">[8]</span>.</p>
       <table>
         <thead><tr><th>Bài gốc nói</th><th>Tra lại</th><th>Cần biết thêm</th></tr></thead>
         <tbody>
@@ -374,54 +386,54 @@ return big_model(email)                # mọi trường hợp khác</code></pre
       </table>
 
       <h3 id="p2-lr">Khi nào logistic regression là đủ?</h3>
-      <p>Hoà với một phương pháp cũ, chạy trên laptop, học trong vài giây, thì câu hỏi tự nhiên là cần Jev làm gì. Nếu câu hỏi của bạn cố định, dữ liệu là của riêng bạn, và bạn gắn nhãn được vài trăm ví dụ, bài gốc khuyên dùng logistic regression: miễn phí mỗi lần gọi, chạy tại chỗ, dữ liệu không ra ngoài, và cùng đầu vào thì luôn cùng đầu ra.</p>
-      <p>"Vài trăm" thì nên hiểu là để bắt đầu. Trong bài đo 18.514 email, tác giả ước tính cần khoảng 10.000 nhãn mới đuổi kịp Jev, còn ở một bộ khác thì chỉ khoảng 200<span class="src">[9]</span>.</p>
-      <p>Bài gốc cũng viết rằng theo bằng chứng tới lúc đó, logistic regression chưa thua thứ gì. Câu này đúng khi email mới giống email cũ. Trong chính repo 18.514 email ấy, nó bắt được 75,3% thư lừa đảo của năm 2024–25 sau khi học từ thư cũ hơn, còn Jev bắt được 95,3% với cùng thông tin đầu vào<span class="src">[9]</span>. Ở jev-test, classifier học từ Enron đem sang SMS thì xếp hạng gần như đoán mò<span class="src">[5]</span>.</p>
-      <p>Đó cũng là chỗ Jev có lý do để tồn tại: khi chưa có nhãn nào, khi cần hỏi nhiều câu một lượt, khi có rất nhiều lựa chọn, hoặc khi dữ liệu trôi nhanh hơn tốc độ bạn huấn luyện lại. Nhưng lý do đó phải được chứng minh trên dữ liệu của bạn. Luật của bài gốc là không thứ gì được vào hệ thống trước khi thắng một baseline làm trong ba mươi phút.</p>
+      <p>Trong bảng trên, TF-IDF với logistic regression đạt kết quả ngang Jev, dù nó chạy được trên laptop và chỉ cần vài giây để học. Bài gốc khuyên dùng cách này nếu câu hỏi của bạn cố định, dữ liệu là của riêng bạn, và bạn gắn nhãn được vài trăm ví dụ. Mỗi lần gọi không tốn tiền, dữ liệu không ra khỏi máy, và cùng một đầu vào luôn cho cùng một đầu ra.</p>
+      <p>Con số vài trăm nên được hiểu là đủ để bắt đầu. Trong bài đo 18.514 email, tác giả ước tính cần khoảng 10.000 nhãn mới đuổi kịp Jev, còn ở một bộ khác thì chỉ khoảng 200<span class="src">[9]</span>.</p>
+      <p>Bài gốc cũng viết rằng theo bằng chứng tới lúc đó, logistic regression chưa thua lựa chọn nào. Nhận định này đúng khi email mới giống email cũ. Trong chính repo 18.514 email ấy, sau khi học từ thư cũ hơn, logistic regression bắt được 75,3% thư lừa đảo của năm 2024–25, còn Jev bắt được 95,3% với cùng thông tin đầu vào<span class="src">[9]</span>. Ở jev-test, classifier học từ Enron khi áp dụng cho SMS thì xếp hạng gần như ngẫu nhiên<span class="src">[5]</span>.</p>
+      <p>Vì vậy, Jev phù hợp hơn khi bạn chưa có nhãn, khi cần hỏi nhiều câu một lượt, khi có rất nhiều lựa chọn, hoặc khi dữ liệu thay đổi nhanh hơn tốc độ bạn huấn luyện lại. Bạn vẫn cần kiểm tra lợi thế này trên dữ liệu của mình. Bài gốc đặt ra quy định rằng một công cụ chỉ được đưa vào hệ thống sau khi thắng một baseline làm trong ba mươi phút.</p>
 
       <h2 id="tom-lai">Tóm lại</h2>
-      <p>Phần lớn việc của một agent là chọn trong các đáp án đã biết, và chọn thì không cần tới model đắt nhất. Hãy để một lớp rẻ chọn trước, với điều kiện nó được phép nói "không chắc" và khi ấy việc luôn đi lên trên. Mức chắc cần có thì suy từ giá của một lần sai so với giá của một lần đẩy lên. Còn con số mà gate tự báo chỉ là lời nó nói về mình, trên dữ liệu của người khác. Nó chỉ thành ngưỡng dùng được sau khi bạn đếm lại từng dải trên nhãn của mình, và phải đếm lại mỗi khi đổi model, đổi câu hỏi hay đổi dòng dữ liệu.</p>
+      <p>Phần lớn công việc của một agent là chọn trong các đáp án đã biết, nên có thể giao cho một lớp rẻ hơn đứng trước model lớn. Lớp này cần được phép trả lời "không chắc", và khi đó công việc luôn được chuyển lên model lớn. Độ đúng cần có được tính từ chi phí chuyển lên và thiệt hại của một lần sai. Confidence mà gate trả về chỉ dùng làm ngưỡng được sau khi bạn đếm độ đúng của từng dải trên nhãn của mình, và cần đếm lại mỗi khi đổi model, đổi câu hỏi hay đổi nguồn dữ liệu.</p>
 
       <h2 id="tu-kiem">Tự kiểm tra</h2>
       <div class="check">
         <div class="check-h">✎ Sáu câu, viết ra trước khi mở đáp án</div>
         <p class="muted small" style="margin:0;">Các câu này được thêm để ôn, không có trong bài gốc.</p>
         <ol>
-          <li>Đẩy một ticket lên model lớn tốn 2 xu. Đóng nhầm một ticket làm mất khoảng 40 xu công xử lý lại. Gate phải đúng ít nhất bao nhiêu phần trăm ở một dải thì mới nên cho dải đó tự đóng?
+          <li>Chuyển một ticket lên model lớn tốn 2 xu. Đóng nhầm một ticket làm mất khoảng 40 xu công xử lý lại. Ở một dải confidence, gate phải đúng ít nhất bao nhiêu phần trăm thì mới nên cho dải đó tự đóng ticket?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Lấy 100 ticket trong dải, tính tiền của hai đường.</div></details>
-            <details><summary>đáp án</summary><div>95%. Hoà vốn khi tỉ lệ sai là 2/40 = 5%. Con số này là độ đúng phải đo được, chưa phải confidence. Muốn biết nó ứng với confidence nào thì phải đếm theo dải.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn lấy 100 ticket trong dải và tính chi phí của hai cách.</div></details>
+            <details><summary>đáp án</summary><div>Gate phải đúng ít nhất 95%, vì hai cách có chi phí bằng nhau khi tỉ lệ sai là 2/40 = 5%. Đây là độ đúng phải đo được chứ chưa phải confidence. Muốn biết nó ứng với confidence nào thì bạn phải đếm theo dải.</div></details>
           </li>
-          <li>Đồng nghiệp báo: "Mình đặt ngưỡng 0,85. Mọi thứ trên đó đúng 97%, vượt yêu cầu 95% rồi." Bạn hỏi lại câu gì?
+          <li>Đồng nghiệp báo: "Mình đặt ngưỡng 0,85. Mọi thứ trên đó đúng 97%, vượt yêu cầu 95% rồi." Bạn sẽ hỏi lại câu gì?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>97% là của những ai? Ai đang được ai gánh?</div></details>
-            <details><summary>đáp án</summary><div>"Riêng dải 0,85 tới 0,90 thì đúng bao nhiêu, và có mấy ví dụ?" Nếu phần lớn nằm trên 0,95 và đúng 99%, dải sát ngưỡng có thể chỉ đúng 70% mà trung bình vẫn đẹp. Dải đó nên được đẩy lên.</div></details>
+            <details><summary>gợi ý</summary><div>Con số 97% là trung bình của nhiều dải. Bạn thử nghĩ xem dải nào có thể kém hơn mức đó nhiều.</div></details>
+            <details><summary>đáp án</summary><div>Bạn nên hỏi riêng dải 0,85 tới 0,90 đúng bao nhiêu và có mấy ví dụ. Nếu phần lớn ví dụ nằm trên 0,95 và đúng 99% thì dải sát ngưỡng có thể chỉ đúng 70% mà trung bình vẫn cao. Khi đó dải này nên được chuyển lên model lớn.</div></details>
           </li>
-          <li>Gate chọn một trong hai nhãn, và Jev trả <code>confidence</code> 0,5. Có phải nó đang tung đồng xu không?
+          <li>Gate chọn một trong hai nhãn, và Jev trả <code>confidence</code> 0,5. Như vậy có nghĩa là nó đang chọn ngẫu nhiên không?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Ở trường này, chia đều hai bên thì ra số mấy?</div></details>
-            <details><summary>đáp án</summary><div>Không. Tung đồng xu là 50/50, và khi đó <code>confidence</code> bằng 0. Mức 0,5 nằm giữa "chia đều" và "dồn hết", ứng với xác suất 0,75 cho đáp án được chọn. Xác suất đó có khớp thực tế không lại là chuyện khác.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn thử tính xem trường này có giá trị bao nhiêu khi xác suất chia đều cho hai nhãn.</div></details>
+            <details><summary>đáp án</summary><div>Không. Chọn ngẫu nhiên ứng với xác suất 50/50, và khi đó <code>confidence</code> bằng 0. Mức 0,5 nằm giữa "chia đều" và "dồn hết", ứng với xác suất 0,75 cho đáp án được chọn. Xác suất đó có khớp thực tế hay không thì vẫn cần kiểm tra riêng.</div></details>
           </li>
-          <li>Gate spam chạy tốt suốt sáu tháng trên email nội bộ. Công ty mở hộp thư hỗ trợ cho khách, dùng lại y nguyên gate và ngưỡng. Hỏng ở đâu trước?
+          <li>Một gate spam chạy tốt suốt sáu tháng trên email nội bộ. Công ty mở hộp thư hỗ trợ cho khách và dùng lại nguyên gate cùng ngưỡng cũ. Vấn đề nào có thể xảy ra trước tiên?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Nhớ lại SMS và Enron ở cùng mức điểm 0,1 tới 0,2.</div></details>
-            <details><summary>đáp án</summary><div>Ngưỡng cũ được kiểm trên dòng email cũ. Dòng mới có tỉ lệ spam khác và kiểu viết khác, nên cùng một điểm số có thể ứng với độ đúng khác. Gate không báo lỗi gì, chỉ âm thầm sai nhiều hơn. Phải gắn nhãn một mẫu từ hộp thư mới và đếm lại, trong lúc đó để ngưỡng cao hoặc đẩy lên hết.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn nhớ lại kết quả của SMS và Enron ở cùng mức điểm 0,1 tới 0,2.</div></details>
+            <details><summary>đáp án</summary><div>Ngưỡng cũ được kiểm tra trên nguồn email cũ. Nguồn mới có tỉ lệ spam và kiểu viết khác, nên cùng một điểm số có thể ứng với độ đúng khác, và gate sẽ sai nhiều hơn mà không báo lỗi. Bạn cần gắn nhãn một mẫu từ hộp thư mới rồi đếm lại, và trong lúc đó nên đặt ngưỡng cao hoặc chuyển hết lên model lớn.</div></details>
           </li>
-          <li>Bạn chỉnh temperature xong, confidence trung bình khớp với độ đúng trung bình. Nhưng dải 0,9 vẫn sai nhiều hơn dải 0,7. Chỉnh temperature tiếp có giúp không?
+          <li>Sau khi bạn chỉnh temperature, confidence trung bình đã khớp với độ đúng trung bình, nhưng dải 0,9 vẫn sai nhiều hơn dải 0,7. Chỉnh temperature tiếp có giúp không?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Ép cả hàng lại gần nhau thì người đứng trước có thành người đứng sau không?</div></details>
-            <details><summary>đáp án</summary><div>Không, ít nhất với câu hỏi có/không: temperature giữ nguyên thứ tự, mà lỗi ở đây là thứ tự. Phải đổi tín hiệu đầu vào: tách câu hỏi thành vài câu hẹp rồi học cách cộng lại, đưa thêm thông tin, hoặc đổi công cụ. Chưa sửa được thì đẩy hết lên model lớn.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn thử xét xem temperature có làm thay đổi thứ tự của các điểm không.</div></details>
+            <details><summary>đáp án</summary><div>Không, ít nhất với câu hỏi có/không, vì temperature giữ nguyên thứ tự trong khi lỗi ở đây nằm ở thứ tự. Bạn cần thay đổi thông tin đầu vào bằng cách tách câu hỏi thành vài câu hẹp rồi học cách cộng lại, đưa thêm thông tin, hoặc đổi công cụ. Khi chưa sửa được thì nên chuyển hết lên model lớn.</div></details>
           </li>
-          <li>Gate làm hàng rào: hỏi "lệnh này có phá huỷ dữ liệu không", chặn khi điểm trên 0,9, còn lại cho chạy. Đây có phải failing closed không?
+          <li>Một gate làm hàng rào trả lời câu hỏi "lệnh này có phá huỷ dữ liệu không", chặn lệnh khi điểm trên 0,9 và cho chạy trong các trường hợp còn lại. Cách này có phải failing closed không?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Gate chấm 0,5, tức là không biết. Lệnh có chạy không?</div></details>
-            <details><summary>đáp án</summary><div>Không. Lúc gate không chắc, lệnh vẫn chạy, nên đây là hỏng về phía nguy hiểm. Ở hàng rào, đường nhanh là "cho chạy", nên phải đòi sự chắc chắn ở phía đó: chỉ cho chạy khi điểm phá huỷ rất thấp, còn lại thì hỏi người.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn thử xét trường hợp gate chấm 0,5, tức là không biết, và xem lệnh có được chạy không.</div></details>
+            <details><summary>đáp án</summary><div>Không, vì khi gate không chắc thì lệnh vẫn chạy, tức là hệ thống mặc định chọn phía nguy hiểm. Ở hàng rào, đường nhanh là "cho chạy", nên sự chắc chắn cần được yêu cầu ở phía đó: lệnh chỉ được chạy khi điểm phá huỷ rất thấp, còn lại thì hỏi người.</div></details>
           </li>
         </ol>
       </div>
 
       <h2 id="on-tap">Ôn tập: flashcard</h2>
-      <p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để xem đáp án. Nút "xáo trộn" giúp bạn ôn lại theo thứ tự khác.</p>
       <div class="fbar">
         <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
         <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>

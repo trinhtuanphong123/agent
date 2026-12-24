@@ -189,16 +189,16 @@
     <div class="toc-h">Mục lục</div>
     <a href="#p1">1. Loop và workflow</a>
     <a class="sub" href="#p1-who">Ai chọn bước tiếp theo?</a>
-    <a class="sub" href="#p1-when">Khi nào mới cần loop?</a>
-    <a class="sub" href="#p1-cost">Cái giá của việc để model chọn</a>
-    <a class="sub" href="#p1-rule">Vậy chọn thế nào?</a>
+    <a class="sub" href="#p1-when">Khi nào cần dùng loop?</a>
+    <a class="sub" href="#p1-cost">Để model chọn bước thì tốn thêm bao nhiêu?</a>
+    <a class="sub" href="#p1-rule">Nên chọn giữa workflow và loop như thế nào?</a>
     <a href="#p2">2. Bốn phần của một loop</a>
-    <a class="sub" href="#p2-goal">Thế nào là xong?</a>
-    <a class="sub" href="#p2-checker">Ai nói là xong?</a>
-    <a class="sub" href="#p2-stop">Nếu mãi không xong?</a>
-    <a class="sub" href="#p2-budget">Chặn lượt rồi, sao còn chặn tiền?</a>
-    <a class="sub" href="#p2-skeleton">Ghép lại thành một loop</a>
-    <a class="sub" href="#p2-sim">Thử: loop thoát ở đâu?</a>
+    <a class="sub" href="#p2-goal">Mục tiêu nên viết thế nào để loop biết khi nào xong?</a>
+    <a class="sub" href="#p2-checker">Ai nên chấm là đã xong?</a>
+    <a class="sub" href="#p2-stop">Loop nên dừng thế nào khi model không làm được?</a>
+    <a class="sub" href="#p2-budget">Vì sao cần giới hạn cả số lượt lẫn chi phí?</a>
+    <a class="sub" href="#p2-skeleton">Bốn phần ghép lại thành một loop ra sao?</a>
+    <a class="sub" href="#p2-sim">Thử đoán loop sẽ thoát ở đâu</a>
     <a href="#tom-lai">Tóm lại</a>
     <a href="#tu-kiem">Tự kiểm tra</a>
     <a href="#on-tap">Ôn tập: flashcard</a>
@@ -208,17 +208,16 @@
   <main class="reader">
     <article class="prose">
       <p class="kick">Module 2 · Loop · ai quyết định bước tiếp?</p>
-      <h1>Để model tự chọn bước tiếp theo: khi nào nên, và làm sao để nó biết dừng</h1>
+      <h1>Loop: khi nào nên để model tự chọn bước tiếp theo và làm sao để nó dừng đúng lúc</h1>
 
       <p class="part">Bài 1</p>
       <h2 id="p1">Loop và workflow</h2>
 
-      <p>Giả sử bạn đang mô tả một agent trực hệ thống: "Khi có cảnh báo, agent sẽ đọc log, rồi xem lần deploy gần nhất, rồi viết báo cáo."</p>
-      <p>Nghe rất giống agent. Nhưng đọc lại câu đó xem: đọc log trước, xem deploy sau, báo cáo cuối cùng. Bạn vừa tự chọn hết các bước rồi. Model có thể giúp tóm tắt log hay viết báo cáo cho hay, nhưng nó không quyết định đi đâu tiếp. Thứ bạn vừa mô tả là một <strong>workflow</strong>, một chuỗi bước viết sẵn.</p>
-      <p>Giờ thử một cảnh báo khác, loại chưa ai gặp bao giờ. Log cho thấy database chậm thì phải xem query. Log sạch trơn thì phải nghi sang mạng. Mạng cũng ổn thì… chưa biết. Bạn không viết trước được câu "rồi làm gì nữa", vì nó phụ thuộc vào thứ vừa nhìn thấy. Lúc này mới cần tới <strong>loop</strong>, tức là vòng lặp trong đó model nhìn kết quả vừa có rồi tự chọn bước kế tiếp.</p>
+      <p>Giả sử bạn mô tả một agent trực hệ thống như sau: "Khi có cảnh báo, agent sẽ đọc log, rồi xem lần deploy gần nhất, rồi viết báo cáo." Trong mô tả này, bạn đã chọn sẵn cả ba bước và thứ tự của chúng. Model có thể giúp tóm tắt log hay viết báo cáo, nhưng nó không quyết định bước tiếp theo là gì. Một chuỗi bước được viết sẵn như vậy gọi là <strong>workflow</strong>.</p>
+      <p>Với một loại cảnh báo chưa ai gặp, bạn khó viết sẵn các bước, vì mỗi bước phụ thuộc vào kết quả của bước trước. Nếu log cho thấy database chậm thì cần xem query, còn nếu log không có gì lạ thì cần kiểm tra mạng, và nếu mạng cũng ổn thì phải xem tiếp mới biết nên làm gì. Trường hợp này cần tới <strong>loop</strong>, tức là vòng lặp trong đó model nhìn kết quả vừa có rồi tự chọn bước kế tiếp.</p>
 
       <h3 id="p1-who">Ai chọn bước tiếp theo?</h3>
-      <p>Đó là toàn bộ khác biệt giữa hai bên. Workflow thì bạn chọn, từ lúc ngồi viết code. Loop thì model chọn, trong lúc đang chạy.</p>
+      <p>Đây là điểm khác nhau chính giữa hai cách. Trong workflow, bạn chọn các bước khi viết code. Trong loop, model chọn từng bước khi chương trình đang chạy.</p>
       <figure>
         <svg viewBox="0 0 600 292" role="img" aria-label="Workflow là đường thẳng cố định; loop là vòng quay mà model chọn hành động ở mỗi vòng">
           <defs><marker id="arr-p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -244,61 +243,66 @@
           <path class="ln" d="M398,257 H105 V207" marker-end="url(#arr-p1)"/>
           <text x="250" y="249" text-anchor="middle" font-size="12.5" font-style="italic" class="dim">thêm một vòng</text>
         </svg>
-        <figcaption><b>Hình 1.</b> Ô viền xanh là chỗ model chọn bước. Ở workflow không có ô nào như vậy.</figcaption>
+        <figcaption><b>Hình 1.</b> Ô viền xanh là chỗ model chọn bước. Workflow không có ô nào như vậy.</figcaption>
       </figure>
-      <p>Một vòng của loop có bốn nhịp: model nghĩ xem nên làm gì (think), việc đó được chạy (act), kết quả được ghi vào lịch sử (observe), rồi có thứ gì đó quyết định đi tiếp hay thôi (decide). Whitepaper của Google<span class="src">[1]</span> gọi các nhịp này bằng tên khác, nhưng vẽ ra vẫn là cái vòng ấy.</p>
-      <p>Chuyển quyền chọn sang cho model kéo theo một hệ quả. Workflow chỉ phát lại những gì bạn đã quyết, nên cùng một input thì lần nào cũng đi cùng một đường. Với loop, hai lần chạy trên cùng input có thể đi hai đường khác nhau. Đó chính là lý do người ta dùng loop, vì nó xoay xở được với tình huống lạ. Và cũng là lý do người ta khổ vì loop, vì hôm nay nó chạy đúng chưa chắc mai nó đi lại đường đó.</p>
-      <p>Google có một cách ví dễ nhớ<span class="src">[1]</span>: bạn chuyển từ thợ xây sang đạo diễn. Thợ xây đặt từng viên gạch. Đạo diễn thì đưa mục tiêu, chọn công cụ, rồi để người khác diễn. Làm đạo diễn tốn kém hơn, và khi cảnh quay hỏng thì cũng khó lần ra hỏng từ đâu hơn.</p>
+      <p>Mỗi vòng của loop gồm bốn phần: model nghĩ xem nên làm gì (think), hành động đó được chạy (act), kết quả được ghi vào lịch sử (observe), và sau đó có một phép kiểm quyết định loop đi tiếp hay dừng lại (decide). Whitepaper của Google<span class="src">[1]</span> dùng tên khác cho các phần này nhưng mô tả cùng một vòng lặp.</p>
+      <p>Vì model được chọn bước nên kết quả của loop khó đoán hơn. Một workflow luôn đi cùng một đường với cùng một input, còn một loop có thể đi hai đường khác nhau trong hai lần chạy. Nhờ vậy loop xử lý được những tình huống chưa lường trước, nhưng một lần chạy đúng hôm nay cũng không bảo đảm lần sau nó sẽ làm giống như thế.</p>
+      <p>Google so sánh việc chuyển từ workflow sang loop với việc chuyển từ thợ xây sang đạo diễn<span class="src">[1]</span>. Người thợ xây tự đặt từng viên gạch, còn đạo diễn đưa ra mục tiêu, chọn công cụ rồi để người khác thực hiện. Cách làm thứ hai tốn kém hơn, và khi kết quả không tốt thì cũng khó tìm ra nguyên nhân hơn.</p>
 
-      <h3 id="p1-when">Khi nào mới cần loop?</h3>
-      <p>Nhiều người chọn loop vì thấy việc của mình phức tạp. Nhưng phức tạp chưa phải lý do. Một quy trình hai mươi bước, bước nào cũng nặng, mà bạn vẽ được hết lên bảng trắng thì vẫn là workflow. Thứ khiến bạn cần loop là <strong>không biết trước sẽ rẽ hướng nào</strong>, chứ không phải có nhiều việc phải làm.</p>
-      <p>Những việc như vậy có thật: lần theo một lỗi lạ, điều tra một cảnh báo có thể do cả trăm nguyên nhân, sửa code cho tới khi bộ test qua. Điểm chung là bước này hé ra điều gì thì mới biết bước sau làm gì.</p>
-      <p>Còn nếu vẽ được đường đi, hãy viết nó thành code bình thường. Mỗi nhánh chạy trong vài mili giây, không tốn token, không bao giờ tự bịa thêm một bước, và khi hỏng thì hỏng ngay trước mắt, mở debugger ra là thấy. Phần lớn những thứ đang được gọi là "agent" thật ra nên là một workflow có một hai lời gọi model ở bên trong.</p>
-      <p>Vậy nên có một cách tự bắt lỗi mình rất nhanh. Khi thấy mình viết "agent sẽ kiểm tra X, rồi Y, rồi Z", hãy dừng lại: bạn vừa viết xong workflow. Dùng luôn nó.</p>
+      <h3 id="p1-when">Khi nào cần dùng loop?</h3>
+      <p>Bạn cần loop khi <strong>không biết trước đường đi</strong>, ví dụ khi lần theo một lỗi lạ, điều tra một cảnh báo có thể do cả trăm nguyên nhân, hoặc sửa code cho tới khi bộ test qua. Trong những việc này, kết quả của mỗi bước quyết định bước sau. Số bước hay độ khó của từng bước thì không phải là tiêu chí, nên một quy trình hai mươi bước nặng mà bạn vẽ được hết lên bảng thì vẫn nên là workflow.</p>
+      <p>Khi đã vẽ được đường đi, bạn nên viết nó thành code thông thường. Mỗi nhánh của code chạy trong vài mili giây, không tốn token, không tự thêm bước nào ngoài dự kiến, và khi có lỗi thì bạn mở debugger ra là tìm được. Theo bài gốc, phần lớn những hệ thống đang được gọi là "agent" nên được viết thành một workflow có một hai lời gọi model bên trong.</p>
+      <p>Bạn có thể tự kiểm tra bằng chính câu mô tả của mình. Nếu câu đó có dạng "agent sẽ kiểm tra X, rồi Y, rồi Z" thì các bước đã được biết trước, và bạn có thể dùng luôn nó làm workflow.</p>
 
-      <h3 id="p1-cost">Cái giá của việc để model chọn</h3>
-      <p>Sao phải khắt khe vậy? Cứ dùng loop cho mọi thứ, đằng nào nó cũng làm được cả việc dễ lẫn việc khó?</p>
-      <p>Vì mỗi lần model chọn là một lần gọi model, và lần gọi sau lại gửi kèm mọi thứ đã xảy ra trước đó. Anthropic đo trên hệ thống nghiên cứu của họ<span class="src">[2]</span>: agent chạy loop dùng khoảng <strong>4 lần</strong> token so với một lượt chat, còn hệ nhiều agent là khoảng <strong>15 lần</strong>. Tức là kết quả của loop phải đáng giá hơn hẳn thì mới bõ.</p>
-      <p>Đắt mà biết trước thì còn tính được. Khó ở chỗ là không biết trước. Đường đi được ráp lại trong lúc chạy, nên trước khi chạy bạn không biết lần này tốn bao nhiêu và mất bao lâu<span class="src">[3]</span>. Muốn đưa nó ra cho người thật dùng, bạn phải xây thêm cả một lớp để giữ nó trong khuôn khổ. Google ước tính khoảng 80% công sức đưa agent lên production nằm ở hạ tầng, bảo mật và kiểm định, chứ không nằm ở phần "thông minh"<span class="src">[3]</span>.</p>
+      <h3 id="p1-cost">Để model chọn bước thì tốn thêm bao nhiêu?</h3>
+      <p>Loop tốn nhiều token vì mỗi lần model chọn bước là một lần gọi model, và mỗi lần gọi lại gửi kèm mọi thứ đã xảy ra trước đó. Anthropic đo trên hệ thống nghiên cứu của họ<span class="src">[2]</span> và thấy agent chạy loop dùng khoảng <strong>4 lần</strong> token so với một lượt chat, còn hệ nhiều agent dùng khoảng <strong>15 lần</strong>. Vì vậy loop chỉ đáng dùng khi kết quả của nó tốt hơn hẳn những cách rẻ hơn.</p>
+      <figure>
+        <svg viewBox="0 0 640 96" role="img" aria-label="Lượng token so với một lượt chat: chat 1 lần, agent chạy loop khoảng 4 lần, hệ nhiều agent khoảng 15 lần">
+          <g font-size="13" text-anchor="end"><text x="170" y="23">Một lượt chat</text><text x="170" y="53">Agent chạy loop</text><text x="170" y="83">Hệ nhiều agent</text></g>
+          <rect x="180" y="10" width="26" height="18" rx="3" style="fill:var(--faint)"><title>Một lượt chat: 1 lần</title></rect>
+          <rect x="180" y="40" width="104" height="18" rx="3" style="fill:var(--c-loop)"><title>Agent chạy loop: khoảng 4 lần</title></rect>
+          <rect x="180" y="70" width="390" height="18" rx="3" style="fill:var(--faint)"><title>Hệ nhiều agent: khoảng 15 lần</title></rect>
+          <g font-size="13"><text x="214" y="24">1 lần</text><text x="292" y="54">khoảng 4 lần</text><text x="578" y="84">~15 lần</text></g>
+        </svg>
+        <figcaption><b>Hình 2.</b> Lượng token so với một lượt chat, theo số đo của Anthropic trên hệ thống nghiên cứu của họ<span class="src">[2]</span>.</figcaption>
+      </figure>
+      <p>Chi phí của loop cũng khó dự tính. Đường đi được quyết định trong lúc chạy, nên trước khi chạy bạn không biết lần này sẽ tốn bao nhiêu và mất bao lâu<span class="src">[3]</span>. Để đưa một hệ thống như vậy cho người dùng thật, bạn phải xây thêm những phần giữ nó trong giới hạn. Google ước tính khoảng 80% công sức đưa agent lên production nằm ở hạ tầng, bảo mật và kiểm định, còn phần "thông minh" chiếm ít hơn nhiều<span class="src">[3]</span>.</p>
 
-      <h3 id="p1-rule">Vậy chọn thế nào?</h3>
-      <p>Hỏi đúng một câu: <strong>mình viết trước được các bước không?</strong></p>
-      <p>Viết được hết thì dùng workflow, model không cần có mặt trong phần điều khiển. Viết được gần hết, chỉ vướng một chỗ cần phán đoán, chẳng hạn đọc email rồi xem khách đang phàn nàn hay hỏi giá, thì vẫn là workflow, và gọi model đúng một lần ở chỗ đó. Chỉ khi đường đi thật sự phụ thuộc vào điều mỗi bước hé ra thì mới tới loop.</p>
-      <p>Cứ bắt đầu từ cái rẻ nhất. Khi nào có bằng chứng là nó không đủ, hẵng nâng lên.</p>
-      <p>Lời khuyên này đáng tiền thật. Trong <a href="lab/lab3.html#bo-loop">Lab 3</a>, mình thay loop bằng một lời gọi có sẵn bằng chứng, giữ nguyên phần kiểm và fallback. Kết quả tương đương, token còn khoảng một phần tư. Nhưng đó là khi mọi bằng chứng nằm gọn trong một prompt.</p>
-      <p>Và nếu đã phải dùng loop, còn một câu nữa phải trả lời. Trong Hình 1 có một ô nét đứt, "đi tiếp?", mà nãy giờ mình chưa nói ai quyết định nó. Model đã được quyền chọn bước. Có nên cho nó luôn quyền nói "xong rồi" không?</p>
+      <h3 id="p1-rule">Nên chọn giữa workflow và loop như thế nào?</h3>
+      <p>Bạn có thể quyết định bằng một câu hỏi: <strong>mình có viết trước được các bước không?</strong></p>
+      <p>Nếu bạn viết được hết các bước thì nên dùng workflow, và phần điều khiển không cần tới model. Nếu bạn viết được gần hết và chỉ có một chỗ cần phán đoán, chẳng hạn đọc email để biết khách đang phàn nàn hay hỏi giá, thì đó vẫn là workflow với một lời gọi model ở chỗ đó. Bạn chỉ cần tới loop khi đường đi thật sự phụ thuộc vào kết quả của từng bước.</p>
+      <p>Bài gốc khuyên bắt đầu từ cách rẻ nhất và chỉ chuyển sang cách đắt hơn khi có bằng chứng rằng nó không đủ. Kết quả trong <a href="lab/lab3.html#bo-loop">Lab 3</a> của mình ủng hộ lời khuyên này: khi mình thay loop bằng một lời gọi model có sẵn bằng chứng và giữ nguyên phần kiểm cùng fallback, kết quả tương đương mà token chỉ còn khoảng một phần tư. Kết quả đó có được trong điều kiện mọi bằng chứng nằm gọn trong một prompt.</p>
+      <p>Khi đã dùng loop, bạn còn cần quyết định ai được phép cho nó dừng, tức là ô "đi tiếp?" có viền nét đứt trong Hình 1. Bài 2 nói về phần này.</p>
 
       <p class="part">Bài 2</p>
       <h2 id="p2">Bốn phần của một loop</h2>
 
-      <p>Câu trả lời ngắn là không. Để hiểu vì sao, hãy giao cho một loop việc này: "Cải thiện phần xử lý lỗi của dự án." Rồi để nó chạy.</p>
+      <p>Model được chọn bước tiếp theo, nhưng việc quyết định khi nào dừng nên do code đảm nhận. Bốn phần dưới đây gồm mục tiêu, checker, luật dừng và ngân sách. Để thấy vì sao cần từng phần, chúng ta xét một loop được giao việc "Cải thiện phần xử lý lỗi của dự án."</p>
 
-      <h3 id="p2-goal">Thế nào là xong?</h3>
-      <p>Model sửa một file. Xong chưa? Nó sửa thêm file nữa. Giờ thì xong chưa? Không ai trả lời được, vì "cải thiện" không có điểm kết thúc. Loop này hoặc chạy mãi, hoặc dừng ở một chỗ ngẫu nhiên nào đó.</p>
-      <p>Đổi lại thành: "Mọi test trong thư mục <code>tests/</code> đều qua, và linter không báo gì." Bây giờ thì có câu trả lời rõ ràng sau mỗi lượt, và quan trọng hơn, <strong>một chương trình</strong> trả lời được câu đó. Không cần bạn ngồi xem, cũng không cần hỏi model.</p>
-      <p>Đó là phần đầu tiên của loop: một mục tiêu mà chương trình có thể chấm đúng hay sai. Nếu nghĩ mãi vẫn không viết nổi "xong" thành một phép kiểm, thì có lẽ việc này chưa hợp để thả cho chạy một mình. Bạn nên ngồi làm cùng model, nhìn từng kết quả rồi chỉnh.</p>
+      <h3 id="p2-goal">Mục tiêu nên viết thế nào để loop biết khi nào xong?</h3>
+      <p>Mục tiêu trên không có điểm kết thúc, vì sau mỗi file model sửa thì phần xử lý lỗi vẫn có thể được cải thiện thêm. Loop nhận mục tiêu này sẽ chạy mãi hoặc dừng ở một chỗ ngẫu nhiên.</p>
+      <p>Nếu mục tiêu được viết lại thành "Mọi test trong thư mục <code>tests/</code> đều qua, và linter không báo gì" thì sau mỗi lượt đều có câu trả lời rõ ràng là đã xong hay chưa. Câu trả lời này do <strong>một chương trình</strong> đưa ra, nên bạn không cần ngồi theo dõi và cũng không cần hỏi model.</p>
+      <p>Như vậy, phần đầu tiên của loop là một mục tiêu mà chương trình có thể chấm đúng hay sai. Nếu bạn không viết được điều kiện "xong" thành một phép kiểm thì công việc đó có lẽ chưa phù hợp để chạy tự động, và bạn nên làm cùng model, xem từng kết quả rồi chỉnh.</p>
 
-      <h3 id="p2-checker">Ai nói là xong?</h3>
-      <p>Chương trình đứng ra chấm đó gọi là <strong>checker</strong>. Nó có thể là bộ test, compiler, linter, hay một đoạn code kiểm tra đúng định dạng. Phần thứ hai của loop chỉ có một yêu cầu: checker phải nằm ngoài model.</p>
-      <p>Nhưng model giờ giỏi vậy, bảo nó tự xem lại bài thì có sao đâu?</p>
-      <p>Nghĩ thử xem ai đang chấm bài. Vẫn là model vừa làm sai. Nếu nó hiểu nhầm đề lúc làm, thì lúc xem lại nó vẫn mang theo đúng cách hiểu nhầm ấy, chỉ khác là giờ nó tự tin hơn. Huang và cộng sự<span class="src">[4]</span> đã thử chuyện này trên các model thời đó: khi không có phản hồi từ bên ngoài, model khó tự sửa được lập luận của mình, và có lúc sửa xong còn sai nhiều hơn.</p>
-      <p>Mình thử lại với Gemini 3.5 Flash-Lite trong <a href="lab/lab3.html#ket-qua-cham">Lab 3</a>: tự xem lại bài, nó chặn được 2 trên 66 lượt chấm bài sai. Hỏi trong một cuộc trò chuyện mới cũng chỉ được 6.</p>
-      <p>Nên thứ kéo loop về đích không phải là model nghĩ thêm một lần nữa. Đó là một tín hiệu mới từ bên ngoài, kiểu "test số 7 vẫn hỏng, đây là dòng lỗi". Cũng vì vậy mà loop chạy tốt nhất ở việc viết code: compiler và bộ test đã có sẵn, chấm nhanh, và không nể nang ai.</p>
-      <p>Nằm ngoài model thôi thì chưa đủ, còn phải xem checker kiểm cái gì. Trong <a href="lab/lab2.html">Lab 2</a>, một checker bằng code chỉ xem câu trả lời có điền đủ ô hay không đã cho qua cả 48 lượt chẩn đoán của Gemini 3.5 Flash-Lite, và 23 lượt trong đó sai.</p>
+      <h3 id="p2-checker">Ai nên chấm là đã xong?</h3>
+      <p>Phần thứ hai là <strong>checker</strong>, tức là chương trình chấm kết quả sau mỗi lượt. Checker có thể là bộ test, compiler, linter hay một đoạn code kiểm tra định dạng, và nó cần nằm ngoài model.</p>
+      <p>Model không nên tự chấm bài của mình vì nó thường lặp lại đúng chỗ hiểu sai đã gây ra lỗi. Nếu model hiểu nhầm đề khi làm thì khi xem lại nó vẫn dựa trên cách hiểu đó, nên bài sai vẫn có vẻ đúng. Huang và cộng sự<span class="src">[4]</span> đã thử điều này trên các model thời đó và thấy rằng khi không có phản hồi từ bên ngoài, model khó tự sửa được lập luận của mình, và có lúc sửa xong còn sai nhiều hơn.</p>
+      <p>Mình thử lại với Gemini 3.5 Flash-Lite trong <a href="lab/lab3.html#ket-qua-cham">Lab 3</a> và cũng thấy như vậy. Khi tự xem lại bài, model chặn được 2 trên 66 lượt chấm bài sai, còn khi được hỏi trong một cuộc trò chuyện mới thì chặn được 6.</p>
+      <p>Để sửa được bài, model cần một thông tin mới từ bên ngoài, ví dụ "test số 7 vẫn hỏng, đây là dòng lỗi". Đây cũng là lý do loop hoạt động tốt nhất ở việc viết code, nơi compiler và bộ test đã có sẵn và cho kết quả nhanh.</p>
+      <p>Checker còn cần kiểm đúng điều bạn quan tâm. Trong <a href="lab/lab2.html">Lab 2</a>, mình dùng một checker bằng code chỉ xem câu trả lời có điền đủ các ô hay không. Checker này cho qua cả 48 lượt chẩn đoán của Gemini 3.5 Flash-Lite, trong đó 23 lượt sai.</p>
 
-      <h3 id="p2-stop">Nếu mãi không xong?</h3>
-      <p>Checker cho qua thì dừng, dễ rồi. Nhưng có những việc model không làm nổi, và checker sẽ không bao giờ gật đầu. Loop cần biết bỏ cuộc.</p>
-      <p>Cách đơn giản nhất là đặt trần số lượt, chẳng hạn 20 lượt rồi thôi. Có điều, hãy tưởng tượng từ lượt 3 trở đi model cứ gửi lại y nguyên một bản sửa, và vẫn đúng test đó hỏng. Còn 17 lượt nữa mới chạm trần, và 17 lượt đó chỉ để đốt tiền. Kiểu hỏng này gọi là quay tại chỗ (spinning). Nó rất dễ bị bỏ qua, vì không có lỗi nào nổ ra cả, nhìn từ ngoài vẫn thấy agent đang "làm việc" chăm chỉ.</p>
-      <p>Thế nên luật dừng, phần thứ ba, có ba lối ra: checker cho qua, hết lượt, hoặc <strong>hai lần thử liền nhau giống hệt nhau</strong>.</p>
-      <p>Lối ra thứ ba có một điều kiện dễ quên: nó chỉ có việc để làm khi checker đã từ chối. Trong <a href="lab/lab1.html#sai-y-het">Lab 1</a>, mình cho model giả lặp mãi một câu sai nhưng đúng định dạng, và checker dễ tính cho nó qua ngay lượt 1.</p>
+      <h3 id="p2-stop">Loop nên dừng thế nào khi model không làm được?</h3>
+      <p>Có những việc model không làm nổi, và khi đó checker sẽ không bao giờ cho qua. Vì vậy phần thứ ba của loop là luật dừng, và cách đơn giản nhất là giới hạn số lượt, chẳng hạn 20 lượt.</p>
+      <p>Giới hạn số lượt chưa xử lý được trường hợp model lặp lại chính nó. Giả sử từ lượt 3 trở đi model luôn gửi cùng một bản sửa và cùng một test vẫn hỏng, thì 17 lượt còn lại chỉ tốn tiền mà không đem lại gì. Hiện tượng này gọi là quay tại chỗ (spinning). Nó khó nhận ra vì chương trình không báo lỗi, và khi nhìn từ ngoài thì agent vẫn đang chạy bình thường.</p>
+      <p>Do đó luật dừng cần có ba lối ra: checker cho qua, hết số lượt, hoặc <strong>hai lần thử liền nhau giống hệt nhau</strong>. Lối ra thứ ba chỉ có tác dụng khi checker đã từ chối kết quả. Trong <a href="lab/lab1.html#sai-y-het">Lab 1</a>, mình cho một model giả lặp lại mãi một câu trả lời sai nhưng đúng định dạng, và checker dễ tính đã cho nó qua ngay ở lượt 1.</p>
 
-      <h3 id="p2-budget">Chặn lượt rồi, sao còn chặn tiền?</h3>
-      <p>Vì các lượt không tốn như nhau. Đa số lượt rẻ. Rồi có một lượt model gọi tool đọc file, và file đó hoá ra là một cục log khổng lồ. Riêng lượt đó có thể đắt hơn mười lượt bình thường cộng lại, trong khi bộ đếm chỉ nhích lên một.</p>
-      <p>Trần số lượt chặn việc thử mãi. Trần tiền chặn thiệt hại khi một lượt bất ngờ phình to. Phần thứ tư, <strong>ngân sách</strong>, cần cả hai. Chỉ có trần lượt thì bạn biết loop sẽ dừng, nhưng không biết lúc dừng hoá đơn là bao nhiêu.</p>
-      <p>Trần tiền cũng phải cộng chi phí thật. <a href="lab/lab1.html#tien">Lab 1</a> thử với giá giả định: loop cộng một hằng số mỗi lượt thì tiêu tới $1.50 mà vẫn tưởng mình ở dưới trần $0.10.</p>
+      <h3 id="p2-budget">Vì sao cần giới hạn cả số lượt lẫn chi phí?</h3>
+      <p>Chi phí của mỗi lượt rất khác nhau, nên giới hạn số lượt chưa đủ để kiểm soát số tiền. Phần lớn các lượt khá rẻ, nhưng nếu model gọi tool đọc trúng một file log rất lớn thì riêng lượt đó có thể đắt hơn mười lượt bình thường cộng lại, trong khi bộ đếm vẫn chỉ tính là một lượt.</p>
+      <p>Phần thứ tư của loop là <strong>ngân sách</strong>, gồm cả hai giới hạn này. Giới hạn số lượt ngăn loop thử mãi, còn giới hạn chi phí ngăn thiệt hại khi một lượt tốn hơn dự kiến. Nếu chỉ có giới hạn số lượt thì bạn biết chắc loop sẽ dừng nhưng không biết khi đó đã tốn bao nhiêu tiền.</p>
+      <p>Giới hạn chi phí chỉ đúng khi loop cộng chi phí thật của từng lượt. Trong <a href="lab/lab1.html#tien">Lab 1</a>, với mức giá giả định, một loop cộng một hằng số cho mỗi lượt đã tiêu tới $1.50 trong khi sổ của nó vẫn cho là dưới giới hạn $0.10.</p>
 
-      <h3 id="p2-skeleton">Ghép lại thành một loop</h3>
-      <p>Bốn phần đứng cạnh nhau thì trông như sau. Đi theo mũi tên từ trên xuống là một lượt, còn mỗi mũi tên sang phải là một lối ra.</p>
+      <h3 id="p2-skeleton">Bốn phần ghép lại thành một loop ra sao?</h3>
+      <p>Hình dưới đây ghép bốn phần lại với nhau. Các mũi tên từ trên xuống là một lượt, và mỗi mũi tên sang phải là một lối ra.</p>
       <figure>
         <svg viewBox="0 0 640 478" role="img" aria-label="Sơ đồ một lượt của loop: model chọn bước, chạy, ghi lịch sử, rồi qua bốn câu hỏi, mỗi câu có một lối ra">
           <defs><marker id="arr-sk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -330,11 +334,11 @@
             <text class="dim" x="85" y="433" text-anchor="middle">còn</text>
           </g>
         </svg>
-        <figcaption><b>Hình 2.</b> Bộ khung của bài gốc, vẽ đúng như code của nó chạy. Fallback là một đường xử lý viết sẵn, không dùng model, luôn cho ra một câu trả lời chấp nhận được.</figcaption>
+        <figcaption><b>Hình 3.</b> Bộ khung của bài gốc, vẽ đúng theo thứ tự chạy của code. Fallback là một đường xử lý viết sẵn, không dùng model và luôn cho ra một câu trả lời chấp nhận được.</figcaption>
       </figure>
-      <p>Trước khi đọc tiếp, nhìn bốn ô bên phải: ở lối ra nào thì người đang chờ kết quả sẽ không nhận được gì cả?</p>
-      <p>Là hai ô ở giữa. Loop phát hiện mình đang quay tại chỗ, hoặc đã tiêu quá tiền, nên thoát ra. Thoát là đúng. Nhưng thoát xong thì hết, không có kết quả, cũng không có fallback. Chỉ khi hết lượt mới có fallback.</p>
-      <p>Lỗi này nằm ở một chi tiết của Python. Bài gốc đặt fallback trong nhánh <code>else</code> của vòng <code>for</code>, mà nhánh đó chỉ chạy khi vòng lặp đi hết <em>không gặp</em> <code>break</code>. Hai lối ra kia đều dùng <code>break</code>. Bài gốc cũng tự chỉ ra điều này, và dặn rằng khi dùng thật thì mọi lối ra không phải "checker cho qua" đều phải dẫn về fallback. Viết theo lời dặn đó thì code gọn thế này:</p>
+      <p>Trước khi đọc tiếp, bạn thử nhìn bốn ô bên phải và tìm xem ở lối ra nào thì người đang chờ kết quả sẽ không nhận được gì.</p>
+      <p>Đó là hai ô ở giữa. Khi loop phát hiện mình đang quay tại chỗ hoặc đã tiêu quá ngân sách, việc thoát ra là hợp lý, nhưng ở hai lối này loop kết thúc mà không trả kết quả và cũng không chạy fallback. Fallback chỉ chạy khi loop hết số lượt.</p>
+      <p>Nguyên nhân nằm ở cách Python xử lý vòng <code>for</code>. Bài gốc đặt fallback trong nhánh <code>else</code> của vòng <code>for</code>, và nhánh này chỉ chạy khi vòng lặp đi hết mà <em>không gặp</em> <code>break</code>, trong khi hai lối ra ở giữa đều dùng <code>break</code>. Bài gốc cũng nêu điều này và dặn rằng khi dùng thật, mọi lối ra ngoài "checker cho qua" đều cần dẫn về fallback. Nếu làm theo lời dặn đó thì code sẽ như sau:</p>
 <pre><code>for turn in range(MAX_TURNS):
     action = model.next_step(goal, history)
     result = run(action)
@@ -344,7 +348,7 @@
     if repeated(history, 2) or spent() &gt; BUDGET:
         break
 return fallback_workflow(goal)         # mọi lối ra còn lại đều về đây</code></pre>
-      <p>"Mọi lối ra" ở đây là mọi lối ra có người viết sẵn. Khi thử phá một khung cùng kiểu trong <a href="lab/lab1.html#exception">Lab 1</a>, mình thấy model ném lỗi mạng hay trả về rỗng thì chương trình chết luôn, không về fallback.</p>
+      <p>Đoạn code này chỉ bao gồm những lối ra đã được viết sẵn. Khi thử phá một khung cùng kiểu trong <a href="lab/lab1.html#exception">Lab 1</a>, mình thấy nếu model báo lỗi mạng hoặc trả về rỗng thì chương trình dừng hẳn mà không chạy fallback.</p>
       <details class="layer" style="margin-bottom:20px"><summary><span class="name">Xem code gốc của bài</span><span class="q">để so với bản trên</span><span class="chev">›</span></summary><div class="body">
 <pre><code>for turn in range(MAX_TURNS):
     action = model.next_step(goal, history)
@@ -358,12 +362,12 @@ return fallback_workflow(goal)         # mọi lối ra còn lại đều về �
         break
 else:
     fallback_workflow(goal)</code></pre></div></details>
-      <p>Chuyện "ra khỏi loop mà tay không" không hiếm. Trong <a href="../../context/noi-dung/lab/lab1-2.html">Lab 1–2</a> của module Context, agent của mình có lần đã ghi xong báo cáo đúng hết ở lượt 25, cũng là lượt cuối cùng, nên không còn lượt nào để trả lời. Việc thì xong mà người hỏi không nhận được gì.</p>
-      <p>Nếu bạn nhờ AI viết một loop, không cần đọc từng dòng code. Hãy hỏi nó ba câu: checker có gọi model không, mỗi lối ra trả về cái gì, và tiền được kiểm trước hay sau khi gọi model. Ba câu này soi trúng những chỗ mà code vẫn chạy ngon lành cho tới hôm nó hỏng.</p>
-      <p>Cuối cùng, để ý thứ <em>không</em> có trong sơ đồ: không ô nào hỏi model "bạn thấy ổn chưa?". Model được chọn đi đường nào. Nó không được bỏ phiếu xem đã tới nơi hay chưa.</p>
+      <p>Việc loop kết thúc mà không trả kết quả cũng đã xảy ra trong <a href="../../context/noi-dung/lab/lab1-2.html">Lab 1–2</a> của module Context. Agent của mình ghi xong báo cáo đúng hoàn toàn ở lượt 25, cũng là lượt cuối cùng, nên không còn lượt nào để trả lời và người hỏi không nhận được gì.</p>
+      <p>Khi nhờ AI viết một loop, bạn có thể kiểm tra nó bằng ba câu hỏi mà không cần đọc từng dòng code: checker có gọi model không, mỗi lối ra trả về cái gì, và chi phí được kiểm tra trước hay sau khi gọi model. Đây là những chỗ mà code có thể chạy bình thường trong thời gian dài rồi mới lộ ra lỗi.</p>
+      <p>Trong cả sơ đồ, không có ô nào hỏi model xem kết quả đã ổn chưa. Model được chọn bước tiếp theo, còn việc xác nhận đã xong thuộc về checker.</p>
 
-      <h3 id="p2-sim">Thử: loop thoát ở đâu?</h3>
-      <p>Mô phỏng này chạy theo code gốc trong Hình 2, với số liệu giả. Chọn một tình huống, đoán xem loop ra ở lối nào và sau mấy lượt, rồi hẵng bấm chạy.</p>
+      <h3 id="p2-sim">Thử đoán loop sẽ thoát ở đâu</h3>
+      <p>Mô phỏng này chạy theo code gốc trong Hình 3 với số liệu giả. Bạn chọn một tình huống, đoán xem loop sẽ ra ở lối nào và sau mấy lượt, rồi bấm chạy để kiểm tra.</p>
       <div class="sim">
         <label><span>Tình huống</span>
           <select id="simCase">
@@ -377,46 +381,46 @@ else:
         <button class="tbtn" id="simRun"><span class="lbl">▶ chạy</span></button>
         <div id="simLog" class="sim-log" aria-live="polite">Đoán trước đã.</div>
       </div>
-      <p>Thử thêm hai điều. Với tình huống "mỗi lượt hỏng một kiểu khác", chỉnh hai thanh trượt sao cho nó đổi lối ra. Với tình huống dữ liệu khổng lồ, so số tiền đã tiêu với ngân sách bạn đặt: trần tiền có chặn được đúng ở mức đó không?</p>
+      <p>Bạn có thể thử thêm hai việc. Với tình huống "mỗi lượt hỏng một kiểu khác", bạn chỉnh hai thanh trượt sao cho loop đổi lối ra. Với tình huống dữ liệu khổng lồ, bạn so số tiền đã tiêu với ngân sách đã đặt để xem giới hạn chi phí có chặn được đúng ở mức đó không.</p>
 
       <h2 id="tom-lai">Tóm lại</h2>
-      <p>Loop khác workflow ở chỗ ai chọn bước tiếp theo. Viết trước được các bước thì dùng workflow, vì để model chọn thì vừa đắt hơn vừa khó đoán hơn. Còn khi thật sự phải dùng loop, hãy cho model quyền chọn đường, và giữ lại ba quyền khác cho code: định nghĩa thế nào là xong, chấm xem đã xong chưa, và quyết định khi nào thì thôi.</p>
+      <p>Loop khác workflow ở chỗ model, thay vì bạn, chọn bước tiếp theo. Nếu bạn viết trước được các bước thì nên dùng workflow, vì để model chọn sẽ đắt hơn và khó đoán hơn. Khi thật sự cần loop, bạn để model chọn đường đi và giữ lại cho code ba việc: định nghĩa thế nào là xong, chấm xem đã xong chưa, và quyết định khi nào thì dừng. Mọi lối ra của loop cũng cần trả về một kết quả cho người đang chờ, kể cả khi model không làm được việc.</p>
 
       <h2 id="tu-kiem">Tự kiểm tra</h2>
       <div class="check">
         <div class="check-h">✎ Năm câu, viết ra trước khi mở đáp án</div>
         <p class="muted small" style="margin:0;">Các câu này được thêm để ôn, không có trong bài gốc.</p>
         <ol>
-          <li>Đồng nghiệp muốn xây "agent xử lý hoá đơn": đọc PDF, trích các trường, đối chiếu với đơn đặt hàng, lệch thì gửi người duyệt. Bạn khuyên gì?
+          <li>Đồng nghiệp muốn xây một "agent xử lý hoá đơn" có nhiệm vụ đọc PDF, trích các trường, đối chiếu với đơn đặt hàng, và nếu lệch thì gửi người duyệt. Bạn sẽ khuyên gì?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Đọc lại câu mô tả. Có chỗ nào mà bước sau phải chờ xem bước trước hé ra điều gì không?</div></details>
-            <details><summary>đáp án</summary><div>Workflow, với một lời gọi model ở bước trích trường từ PDF. "Lệch thì gửi người duyệt" cũng là rẽ nhánh, nhưng là nhánh đã biết trước, nên chỉ cần một câu <code>if</code>.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn đọc lại câu mô tả và tìm xem có bước nào chỉ xác định được sau khi biết kết quả của bước trước không.</div></details>
+            <details><summary>đáp án</summary><div>Nên dùng workflow với một lời gọi model ở bước trích trường từ PDF. Việc "nếu lệch thì gửi người duyệt" cũng là rẽ nhánh, nhưng nhánh này đã biết trước nên chỉ cần một câu <code>if</code>.</div></details>
           </li>
-          <li>Viết lại mục tiêu "làm trang web nhanh hơn" để một loop có thể dừng được.
+          <li>Hãy viết lại mục tiêu "làm trang web nhanh hơn" để một loop có thể dừng được.
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Chương trình nào sẽ chạy, và nó so con số nào với ngưỡng nào?</div></details>
-            <details><summary>đáp án</summary><div>Ví dụ: "đo tải trang chủ 5 lần, trung vị dưới 1,5 giây, và mọi test vẫn qua". Vế cuối quan trọng: thiếu nó, model có thể làm trang nhanh hơn bằng cách xoá bớt tính năng.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn cần xác định chương trình nào sẽ chạy, và nó so con số nào với ngưỡng nào.</div></details>
+            <details><summary>đáp án</summary><div>Ví dụ: "đo tải trang chủ 5 lần, trung vị dưới 1,5 giây, và mọi test vẫn qua". Điều kiện về test cần có mặt, vì nếu thiếu nó thì model có thể làm trang nhanh hơn bằng cách xoá bớt tính năng.</div></details>
           </li>
-          <li>Cuối mỗi lượt, loop hỏi một model <em>khác</em>: "kết quả này đúng chưa?", rồi dừng khi nó nói đúng. Đã đủ là checker ngoài chưa?
+          <li>Cuối mỗi lượt, loop hỏi một model <em>khác</em>: "kết quả này đúng chưa?", rồi dừng khi nó nói đúng. Cách này đã đủ để coi là checker nằm ngoài model chưa?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Đổi người chấm thì bớt được lỗi nào, và còn lại lỗi nào?</div></details>
-            <details><summary>đáp án</summary><div>Theo định nghĩa của bài thì chưa: checker phải là thứ máy móc, không hỏi ý kiến model. Model khác có thể bắt được vài lỗi mà model đầu bỏ qua, nhưng nó vẫn đưa ra ý kiến chứ không đưa bằng chứng. Có test hay phép so sánh được thì dùng chúng trước.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn thử xét xem việc đổi người chấm giúp bớt được lỗi nào và còn lại lỗi nào.</div></details>
+            <details><summary>đáp án</summary><div>Theo định nghĩa của bài thì chưa, vì checker phải là một chương trình chấm mà không hỏi ý kiến model. Một model khác có thể bắt được vài lỗi mà model đầu bỏ qua, nhưng kết quả của nó vẫn là ý kiến và không kèm bằng chứng. Nếu có thể dùng test hay phép so sánh thì bạn nên dùng chúng trước.</div></details>
           </li>
-          <li>Model cứ đổi qua đổi lại giữa hai bản sửa: A, B, A, B… Luật "hai lần liền nhau giống hệt" có bắt được không?
+          <li>Model cứ đổi qua đổi lại giữa hai bản sửa: A, B, A, B… Luật "hai lần liền nhau giống hệt" có phát hiện được không?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Viết ra bốn lượt rồi so từng cặp đứng cạnh nhau.</div></details>
-            <details><summary>đáp án</summary><div>Không. Không cặp nào đứng cạnh nhau giống nhau, nên loop chạy tới khi hết lượt hoặc hết tiền. Muốn bắt được thì phải so với vài lượt gần nhất, không chỉ lượt liền trước. Đây cũng là lý do cần nhiều lối ra chứ không chỉ một.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn viết ra bốn lượt rồi so từng cặp đứng cạnh nhau.</div></details>
+            <details><summary>đáp án</summary><div>Luật này không phát hiện được, vì không có cặp nào đứng cạnh nhau giống nhau, nên loop sẽ chạy tới khi hết lượt hoặc hết tiền. Muốn phát hiện được thì phải so với vài lượt gần nhất thay vì chỉ lượt liền trước. Ví dụ này cũng cho thấy vì sao loop cần nhiều lối ra.</div></details>
           </li>
-          <li>Trong code ở trên, trần tiền có đảm bảo không bao giờ tiêu quá <code>BUDGET</code> không?
+          <li>Trong code ở trên, giới hạn chi phí có bảo đảm không bao giờ tiêu quá <code>BUDGET</code> không?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Dòng kiểm tra tiền nằm trước hay sau lúc lượt đó đã tiêu tiền?</div></details>
-            <details><summary>đáp án</summary><div>Không. Tiền được kiểm sau khi lượt đã chạy, nên lượt cuối vẫn có thể vượt trần; nó chỉ chặn được các lượt sau. Muốn chặt hơn thì giới hạn kích thước kết quả tool, hoặc ước tính chi phí trước khi gọi.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn xem dòng kiểm tra chi phí nằm trước hay sau lúc lượt đó đã tiêu tiền.</div></details>
+            <details><summary>đáp án</summary><div>Nó không bảo đảm được, vì chi phí được kiểm tra sau khi lượt đã chạy. Lượt cuối vẫn có thể vượt giới hạn, và phép kiểm chỉ ngăn được các lượt sau. Muốn chặt hơn thì bạn có thể giới hạn kích thước kết quả tool hoặc ước tính chi phí trước khi gọi.</div></details>
           </li>
         </ol>
       </div>
 
       <h2 id="on-tap">Ôn tập: flashcard</h2>
-      <p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để xem đáp án. Nút "xáo trộn" giúp bạn ôn lại theo thứ tự khác.</p>
       <div class="fbar">
         <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
         <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>

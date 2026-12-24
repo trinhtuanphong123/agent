@@ -190,18 +190,18 @@
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
     <a href="#p1">1. The Office</a>
-    <a class="sub" href="#p1-score">Đổi văn phòng được bao nhiêu?</a>
-    <a class="sub" href="#p1-cheap">Vậy tuyển người rẻ hơn được không?</a>
-    <a class="sub" href="#p1-when">Khi nào mới phải dựng?</a>
+    <a class="sub" href="#p1-score">Chỉ đổi harness thì kết quả thay đổi bao nhiêu?</a>
+    <a class="sub" href="#p1-cheap">Harness tốt có giúp model rẻ thay được model đắt không?</a>
+    <a class="sub" href="#p1-when">Khi nào bạn cần đầu tư vào harness?</a>
     <a href="#p2">2. The Four Rings</a>
-    <a class="sub" href="#p2-order">Vì sao dựng từ ngoài vào trong?</a>
-    <a class="sub" href="#p2-wall">Tường thì xây bằng gì?</a>
-    <a class="sub" href="#p2-guide">Có tường rồi thì dặn những gì?</a>
-    <a class="sub" href="#p2-sensor">Ai báo cho nó biết là làm sai?</a>
-    <a class="sub" href="#p2-ask">Vậy cứ hỏi người trước mỗi bước?</a>
-    <a class="sub" href="#p2-move">Khi nào thành hook, khi nào thành tường?</a>
-    <a class="sub" href="#p2-hook">Hook chặn push: chặn được gì?</a>
-    <a class="sub" href="#p2-expire">Dựng xong rồi có để mãi không?</a>
+    <a class="sub" href="#p2-order">Vì sao nên dựng tường trước lời dặn?</a>
+    <a class="sub" href="#p2-wall">Tường gồm những gì?</a>
+    <a class="sub" href="#p2-guide">Khi đã có tường thì lời dặn nên viết gì?</a>
+    <a class="sub" href="#p2-sensor">Làm sao agent biết mình đã làm sai?</a>
+    <a class="sub" href="#p2-ask">Có nên bắt agent xin phép trước mỗi bước không?</a>
+    <a class="sub" href="#p2-move">Khi nào nên chuyển một lời dặn thành hook hoặc thành tường?</a>
+    <a class="sub" href="#p2-hook">Hook chặn push lên main hoạt động tốt tới đâu?</a>
+    <a class="sub" href="#p2-expire">Có nên giữ mãi mọi phần của harness không?</a>
     <a href="#tom-lai">Tóm lại</a>
     <a href="#tu-kiem">Tự kiểm tra</a>
     <a href="#on-tap">Ôn tập: flashcard</a>
@@ -211,43 +211,53 @@
   <main class="reader">
     <article class="prose">
       <p class="kick">Module 4 · Harness · nó với tới được đâu?</p>
-      <h1>Dựng văn phòng cho agent: xây tường trước, dặn dò sau</h1>
+      <h1>Harness: môi trường làm việc của agent và thứ tự dựng nó</h1>
 
       <p class="part">Bài 1</p>
-      <h2 id="p1">The Office: văn phòng cũng được chấm điểm</h2>
+      <h2 id="p1">The Office: môi trường ảnh hưởng tới kết quả thế nào</h2>
 
-      <p>Tưởng tượng bạn tuyển được một kỹ sư cực giỏi, rồi xếp họ vào một văn phòng tệ. Không có chìa khoá những phòng cần vào, không tài liệu, không bộ test, còn sếp thì ký duyệt mọi thứ mà không đọc. Vài tuần sau, sản phẩm làm ra vẫn tệ. Bạn sẽ không kết luận là mình tuyển nhầm người.</p>
-      <p>Với agent, người ta lại hay kết luận đúng như vậy: kết quả dở thì đổi model. Nhưng một agent gồm hai phần. Model là người được tuyển, còn <strong>harness</strong> là văn phòng: vòng lặp, tool, prompt, quyền hạn, context, và cả cái máy mà agent chạy trên đó. Dùng Claude Code, deepagents của LangChain hay một vòng lặp bảy mươi dòng tự viết, bạn đều đã chọn một văn phòng. Nhà cung cấp tính tiền model theo token còn harness thì cho không, nên nó dễ bị coi là phần bao bì.</p>
+      <p>Giả sử một công ty tuyển được một kỹ sư rất giỏi nhưng không cấp quyền vào những hệ thống người đó cần, không có tài liệu, không có bộ test, và người quản lý thì duyệt mọi thứ mà không đọc. Sản phẩm làm ra trong điều kiện đó nhiều khả năng sẽ kém, dù người kỹ sư giỏi tới đâu.</p>
+      <p>Agent cũng phụ thuộc vào môi trường làm việc theo cách tương tự. Ngoài model, một agent còn có <strong>harness</strong>, gồm vòng lặp, tool, prompt, quyền hạn, context và cả cái máy mà agent chạy trên đó. Bài gốc ví model với người được tuyển và harness với văn phòng của họ. Claude Code, deepagents của LangChain hay một vòng lặp bảy mươi dòng tự viết đều là harness. Phần này hay bị xem nhẹ khi agent làm việc kém, một phần vì nhà cung cấp tính tiền model theo token còn harness thì cho dùng miễn phí.</p>
 
-      <h3 id="p1-score">Đổi mỗi văn phòng thì được bao nhiêu?</h3>
-      <p>Thử đổi thứ ít ai để ý nhất: lượng CPU và RAM của container. Anthropic chạy Terminal-Bench 2.0 dưới sáu mức tài nguyên, từ ép đúng mức đề nghị của từng bài cho tới không giới hạn, giữ nguyên model, harness và bộ bài<span class="src">[1]</span>. Hai đầu chênh nhau <strong>6 điểm phần trăm</strong> (p &lt; 0,01). Ở mức ép chặt, 5,8% số bài hỏng vì lỗi hạ tầng, chẳng hạn container bị tắt do bộ nhớ vọt lên trong chốc lát.</p>
-      <p>Đọc nhanh thì tưởng 5,8% bài chết oan kia chính là 6 điểm bị mất. Báo cáo gốc nói khác. Nới từ 1 lên 3 lần, lỗi hạ tầng giảm từ 5,8% còn 2,1%, mà điểm chưa nhích rõ (p = 0,40), vì đa số bài bị tắt giữa chừng đằng nào cũng sẽ sai. Điểm chỉ tăng nhanh khi nới quá 3 lần, lúc agent dùng được những cách làm nặng, như cài thư viện lớn hay chạy bộ test ngốn RAM. Môi trường rộng hơn đã mở thêm lời giải. Trên SWE-bench hiệu ứng cùng chiều nhưng nhỏ hơn nhiều: 1,54 điểm khi RAM gấp 5.</p>
-      <p>Giờ đổi phần gần model hơn. LangChain giữ nguyên GPT-5.2-Codex và chỉ sửa harness của deepagents-cli: system prompt, tool, và middleware, tức là các đoạn code chen vào quanh mỗi lần gọi model hay tool. Điểm Terminal-Bench 2.0 đi từ 52,8 lên 66,5<span class="src">[2]</span>. Hai thứ góp vào đó là một bước nhắc agent kiểm bài trước khi nộp, và một bộ đếm phát hiện nó đang sửa mãi một file. Họ cũng chỉnh lượng suy luận cho từng giai đoạn, nên "chỉ đổi harness" ở đây gồm cả việc đó.</p>
-      <p>Có điều, họ tìm chỗ sửa bằng cách đọc các lần chạy hỏng trên chính benchmark này. Bài viết không nói có để riêng bài nào chưa từng nhìn không, cũng không nói 66,5 là trung bình của mấy lần chạy. Con số có thật, nhưng đừng chờ đúng 13,7 điểm ấy ở việc của bạn. Còn câu "hơn phần lớn các đời model" của bài gốc thì mình chưa tìm được số liệu để xác minh.</p>
+      <h3 id="p1-score">Chỉ đổi harness thì kết quả thay đổi bao nhiêu?</h3>
+      <p>Anthropic đã đo ảnh hưởng của lượng CPU và RAM cấp cho container. Họ chạy Terminal-Bench 2.0 với sáu mức tài nguyên, từ mức giới hạn đúng bằng đề nghị của từng bài cho tới không giới hạn, và giữ nguyên model, harness cùng bộ bài<span class="src">[1]</span>. Điểm ở hai đầu chênh nhau <strong>6 điểm phần trăm</strong> (p &lt; 0,01).</p>
+      <p>Phần lớn mức chênh này đến từ việc agent có thêm cách giải khi được cấp nhiều tài nguyên. Khi tài nguyên vượt quá 3 lần mức đề nghị, agent có thể cài thư viện lớn hoặc chạy những bộ test cần nhiều RAM, và điểm bắt đầu tăng nhanh từ đó. Lỗi hạ tầng, chẳng hạn container bị tắt do bộ nhớ tăng vọt trong chốc lát, ảnh hưởng ít hơn. Tỉ lệ bài hỏng vì lỗi này giảm từ 5,8% xuống 2,1% khi tài nguyên tăng từ 1 lên 3 lần, còn điểm trong khoảng đó chưa tăng rõ rệt (p = 0,40), vì đa số bài bị tắt giữa chừng thì dù chạy hết cũng sẽ sai. Trên SWE-bench, điểm tăng 1,54 khi RAM tăng gấp 5, tức là cùng chiều nhưng nhỏ hơn nhiều.</p>
+      <p>LangChain đo ảnh hưởng của những phần gần model hơn, gồm system prompt, tool và middleware, tức là các đoạn code chạy xen vào quanh mỗi lần gọi model hay gọi tool. Khi họ sửa các phần này trong deepagents-cli và giữ nguyên model GPT-5.2-Codex, điểm Terminal-Bench 2.0 tăng từ 52,8 lên 66,5<span class="src">[2]</span>. Trong số các thay đổi có một bước nhắc agent kiểm tra bài trước khi nộp và một bộ đếm phát hiện agent đang sửa đi sửa lại cùng một file. Họ cũng chỉnh lượng suy luận cho từng giai đoạn, nên mức tăng này gồm cả phần đóng góp của thay đổi đó.</p>
+      <figure>
+        <svg viewBox="0 0 640 142" role="img" aria-label="Điểm tăng thêm khi giữ nguyên model: 1,54 điểm khi RAM gấp 5 trên SWE-bench, 6 điểm khi nới tài nguyên trên Terminal-Bench 2.0, 13,7 điểm khi sửa prompt, tool và middleware trên Terminal-Bench 2.0">
+          <g text-anchor="end"><g font-size="13"><text x="250" y="22">RAM gấp 5</text><text x="250" y="70">Nới hết giới hạn CPU, RAM</text><text x="250" y="118">Sửa prompt, tool, middleware</text></g><g font-size="11.5"><text class="dim" x="250" y="37">SWE-bench</text><text class="dim" x="250" y="85">Terminal-Bench 2.0</text><text class="dim" x="250" y="133">Terminal-Bench 2.0</text></g></g>
+          <rect x="262" y="14" width="34" height="20" rx="3" style="fill:var(--accent)"><title>RAM gấp 5, SWE-bench: 1,54 điểm</title></rect>
+          <rect x="262" y="62" width="132" height="20" rx="3" style="fill:var(--accent)"><title>Nới tài nguyên, Terminal-Bench 2.0: 6 điểm</title></rect>
+          <rect x="262" y="110" width="301" height="20" rx="3" style="fill:var(--accent)"><title>Sửa harness, Terminal-Bench 2.0: từ 52,8 lên 66,5</title></rect>
+          <g font-size="13"><text x="304" y="29">1,54</text><text x="402" y="77">6</text><text x="571" y="125">13,7</text></g>
+        </svg>
+        <figcaption><b>Hình 1.</b> Số điểm tăng thêm khi model được giữ nguyên. Hai hàng đầu là số đo của Anthropic<span class="src">[1]</span>, hàng cuối của LangChain<span class="src">[2]</span>. Các thí nghiệm dùng model và cách đo khác nhau, nên hình này chỉ cho thấy độ lớn của từng mức tăng.</figcaption>
+      </figure>
+      <p>LangChain tìm chỗ cần sửa bằng cách đọc các lần chạy hỏng trên chính benchmark này, nên mức tăng 13,7 điểm có thể cao hơn mức bạn đạt được ở công việc của mình. Bài viết của họ không cho biết có để riêng những bài chưa từng xem hay không, và 66,5 là trung bình của mấy lần chạy. Bài gốc còn viết rằng mức tăng này lớn hơn phần lớn các đời model mang lại, và mình chưa tìm được số liệu để xác minh câu đó.</p>
 
-      <h3 id="p1-cheap">Vậy tuyển người rẻ hơn được không?</h3>
-      <p>LangChain thử tiếp với Nemotron 3 Ultra, model mở của NVIDIA. Sau khi chỉnh harness, lần chạy tốt nhất trên bộ đo Deep Agents đạt 0,86, sát mức tốt nhất 0,87 của Claude Opus 4.8, với giá khoảng $4,48 so với $43,48 mỗi lần chạy cả bộ<span class="src">[3]</span>.</p>
-      <p>Các số này khớp nguồn, nhưng đó là hai lần chạy <em>tốt nhất</em>. Cùng bài viết ấy cho biết lần chạy bình thường là khoảng 0,84 so với 0,86, và Nemotron đã được khoảng 0,80 khi chưa chỉnh gì. Vậy phần harness thêm vào là chừng 4 điểm, phần còn lại có sẵn trong model. Mức rẻ hơn cũng dao động từ 3 tới 10 lần, tuỳ cách phục vụ model và cache. Thêm nữa, người chấm chính là người làm harness, trên một bộ đo của họ.</p>
-      <p>Họ còn tự nêu một giới hạn đáng nhớ: điểm phần hội thoại nhiều lượt đứng yên dù sửa harness kiểu gì. Văn phòng tốt giúp người ta làm hết sức, nhưng không dạy được điều họ không biết.</p>
+      <h3 id="p1-cheap">Harness tốt có giúp model rẻ thay được model đắt không?</h3>
+      <p>LangChain chỉnh harness cho hợp với Nemotron 3 Ultra, một model mở của NVIDIA, rồi so nó với Claude Opus 4.8 trên bộ đo Deep Agents. Lần chạy tốt nhất của Nemotron đạt 0,86 và của Opus đạt 0,87, với chi phí cho mỗi lần chạy cả bộ là khoảng $4,48 và $43,48<span class="src">[3]</span>.</p>
+      <p>Ở một lần chạy bình thường, hai model đạt khoảng 0,84 và 0,86. Nemotron đã đạt khoảng 0,80 khi harness chưa được chỉnh gì, nên việc chỉnh harness đóng góp chừng 4 điểm, còn phần lớn kết quả là năng lực có sẵn của model. Mức chênh về giá dao động từ 3 tới 10 lần tuỳ cách phục vụ model và cache. Khi đọc các số này cũng cần nhớ rằng LangChain vừa làm ra harness vừa tự chấm trên bộ đo của mình.</p>
+      <p>Theo LangChain, điểm ở phần hội thoại nhiều lượt không tăng dù họ sửa harness theo cách nào. Có thể hiểu là harness giúp model dùng hết khả năng đang có, và khó bù được những khả năng mà model còn thiếu.</p>
 
-      <h3 id="p1-when">Khi nào mới phải dựng?</h3>
-      <p>Một chatbot trả lời sai thì bạn nhăn mặt rồi hỏi lại. Chưa có gì xảy ra cho tới khi bạn làm theo câu trả lời. Còn agent có shell, có kết nối database hay có nút gửi thì tự làm theo câu trả lời của chính nó, nên câu sai giờ là một commit đã push, một bảng đã xoá, một email đã gửi.</p>
-      <p>Ranh giới nằm ở đó. Khi đầu ra còn là chữ để bạn đọc, cứ viết prompt và bỏ qua mọi nghi thức. Từ ngày nó trở thành hành động tự xảy ra, bạn cần bốn thứ: tường, lời dặn, cảm biến và cửa xin phép. Bài gốc bảo dựng theo đúng thứ tự ấy. Sao lại là tường trước, khi lời dặn vừa rẻ vừa viết xong trong năm phút?</p>
+      <h3 id="p1-when">Khi nào bạn cần đầu tư vào harness?</h3>
+      <p>Mức đầu tư phụ thuộc vào việc đầu ra của agent được dùng thế nào. Khi chatbot trả lời sai, bạn có thể hỏi lại, vì câu trả lời chưa gây ra hậu quả gì cho tới khi có người làm theo. Một agent có shell, có kết nối database hoặc có quyền gửi email thì tự làm theo câu trả lời của chính mình, nên một câu trả lời sai có thể trở thành một commit đã push, một bảng đã xoá hay một email đã gửi.</p>
+      <p>Nếu đầu ra vẫn là chữ để bạn đọc thì một prompt tốt là đủ. Khi đầu ra trở thành hành động tự xảy ra, bạn cần thêm bốn thứ là tường, lời dặn, cảm biến và bước xin phép. Bài gốc khuyên dựng chúng theo đúng thứ tự đó, và Bài 2 giải thích vì sao tường đứng trước lời dặn dù lời dặn rẻ hơn và viết nhanh hơn.</p>
 
       <p class="part">Bài 2</p>
       <h2 id="p2">The Four Rings: bốn vòng quanh agent</h2>
 
-      <h3 id="p2-order">Vì sao dựng từ ngoài vào trong?</h3>
-      <p>Giả sử bạn dặn agent "đừng đụng vào database thật", và nó nghe lời tới 99% số phiên. Nghe rất ổn. Nhưng bạn chạy nó 200 phiên thì xác suất có ít nhất một phiên nó quên là 1 − 0,99<sup>200</sup>, khoảng 87%. Dặn kỹ hơn thì con số nhỏ đi, chứ không về 0. Kéo thử xem phải nghe lời tới mức nào mới yên tâm được.</p>
+      <h3 id="p2-order">Vì sao nên dựng tường trước lời dặn?</h3>
+      <p>Lời dặn không bảo đảm được rằng một việc sẽ không bao giờ xảy ra. Giả sử bạn dặn agent "đừng đụng vào database thật" và nó làm đúng trong 99% số phiên. Nếu bạn chạy 200 phiên thì xác suất có ít nhất một phiên nó làm trái lời dặn là 1 − 0,99<sup>200</sup>, tức khoảng 87%. Viết lời dặn kỹ hơn sẽ làm con số này nhỏ đi nhưng không đưa nó về 0. Bạn có thể kéo hai thanh dưới đây để xem xác suất thay đổi thế nào theo tỉ lệ quên và số phiên.</p>
       <div class="sim">
         <label><span>Tỉ lệ phiên quên lời: <output id="simPOut"></output></span><input type="range" id="simP" min="0" max="4" value="3"></label>
         <label><span>Số phiên: <output id="simNOut"></output></span><input type="range" id="simN" min="10" max="1000" step="10" value="200"></label>
         <button class="tbtn" id="simRun"><span class="lbl">▶ tính</span></button>
         <div id="simLog" class="sim-log" aria-live="polite">Đoán trước đã.</div>
       </div>
-      <p>Phép tính này coi các phiên là độc lập, và tỉ lệ là số giả định. Ngoài đời còn tệ hơn: gặp một tình huống lạ hay một trang web cài sẵn câu lệnh lừa, nhiều phiên có thể quên cùng một lúc.</p>
-      <p>Bây giờ hỏi câu khác: trong cái phiên nó quên ấy, chuyện tệ nhất là gì? Nếu agent cầm mật khẩu của ứng dụng, câu trả lời là mất dữ liệu. Nếu nó chỉ có một user chỉ đọc, câu trả lời là một dòng báo lỗi. Lời dặn làm cho phiên hỏng <em>hiếm đi</em>. Tường làm cho phiên hỏng <em>rẻ đi</em>. Với một thiệt hại không gỡ lại được, làm nó hiếm là chưa đủ, vì bạn chỉ cần gặp một lần.</p>
-      <p>Lý do sâu hơn nằm ở chỗ mỗi lớp bảo vệ phải dựa vào điều gì mới đứng được.</p>
+      <p>Phép tính này dùng tỉ lệ giả định và coi các phiên là độc lập với nhau. Trong thực tế các phiên có thể hỏng cùng lúc, chẳng hạn khi chúng cùng gặp một tình huống lạ hoặc cùng đọc một trang web có cài sẵn câu lệnh lừa.</p>
+      <p>Do không loại hết được những phiên hỏng, bạn cần giới hạn thiệt hại mà mỗi phiên hỏng có thể gây ra, và đó là việc của tường. Một agent giữ mật khẩu của ứng dụng có thể làm mất dữ liệu, còn một agent chỉ có user chỉ đọc thì cùng lắm là nhận về một dòng báo lỗi. Lời dặn làm giảm <em>số lần</em> hỏng, còn tường làm giảm <em>thiệt hại</em> của mỗi lần hỏng, nên những thiệt hại không khôi phục được cần có tường.</p>
+      <p>Bốn vòng còn khác nhau ở điều kiện để chúng hoạt động được, như trong hình dưới đây.</p>
       <figure>
         <svg viewBox="0 0 640 372" role="img" aria-label="Bốn vòng lồng nhau, từ ngoài vào: tường, lời dặn, cảm biến, xin phép; bên phải là điều mỗi vòng phải dựa vào">
           <rect class="box" x="10" y="10" width="620" height="352" rx="10" style="stroke:var(--accent);stroke-width:1.8"/>
@@ -259,42 +269,42 @@
           <g font-size="12.5"><text class="dim" x="30" y="58">thứ không với tới được</text><text class="dim" x="54" y="126">thứ nó đọc trước khi làm</text><text class="dim" x="78" y="194">thứ chấm việc đã làm</text><text class="dim" x="102" y="262">thứ phải hỏi người</text></g>
           <g font-size="12.5" font-style="italic" text-anchor="end"><text x="610" y="38" style="fill:var(--accent)">không cần ai hợp tác</text><text class="dim" x="586" y="106">cần model đọc và nghe theo</text><text class="dim" x="562" y="174">cần đã có người viết phép kiểm</text><text class="dim" x="538" y="242">cần người còn chịu đọc</text></g>
         </svg>
-        <figcaption><b>Hình 1.</b> Nhìn cột chữ nghiêng bên phải: đó là thứ mà khi nó hỏng thì vòng ấy hỏng theo. Chỉ vòng ngoài cùng đứng được một mình.</figcaption>
+        <figcaption><b>Hình 2.</b> Chữ nghiêng bên phải là điều kiện để mỗi vòng hoạt động được. Chỉ vòng ngoài cùng không phụ thuộc vào điều kiện nào.</figcaption>
       </figure>
-      <p>Lời dặn có thể bị bỏ qua, cảm biến có thể bắt trượt, người duyệt có thể bấm nhầm. Tường thì đứng đó dù cả ba thứ kia cùng hỏng. Cho nên nếu dựng ngược, bắt đầu từ lời dặn, thì trong lúc ba vòng trong còn dang dở, một lỗi bất kỳ sẽ đi thẳng ra ngoài.</p>
-      <p>Còn một lý do rất thực dụng. Bạn không ngồi nghĩ ra được lời dặn đúng ngay từ đầu, mà phải nhìn agent làm sai rồi mới biết cần dặn gì. Muốn học bằng cách đó thì cần một chỗ cho nó làm sai thoải mái. Có tường trước lần chạy đầu tiên, phiên tệ nhất chỉ còn là một nhánh git vứt đi và ít tiền API.</p>
-      <p>Thứ tự này là thứ tự <em>dựng</em>, đừng đọc nó thành thứ tự quan trọng. Chất lượng mỗi ngày phần lớn do lời dặn mang lại, vì tường không dạy agent làm đúng. Và lập luận "vòng ngoài giữ khi vòng trong hỏng" chỉ đúng trọn vẹn với tường. Giữa ba vòng còn lại, theo cách mình hiểu, thứ tự đến từ giá: lời dặn gần như miễn phí nên làm trước, cảm biến bắt phần còn sót, và sự chú ý của con người đắt nhất nên để sau cùng.</p>
+      <p>Lời dặn chỉ có tác dụng khi model làm theo, cảm biến chỉ bắt được những lỗi đã có người viết phép kiểm, và bước xin phép chỉ có ích khi người duyệt còn đọc kỹ. Tường không cần điều kiện nào trong số đó, nên nó vẫn giữ được khi cả ba vòng kia cùng hỏng. Nếu bạn dựng theo thứ tự ngược lại thì trong suốt thời gian chưa có tường, một lỗi lọt qua các vòng trong sẽ gây thiệt hại thật ngay.</p>
+      <p>Thứ tự này còn có một lý do thực tế. Bạn khó nghĩ ra hết những điều cần dặn ngay từ đầu, và thường phải thấy agent làm sai rồi mới biết nên dặn gì. Nếu tường đã có trước lần chạy đầu tiên thì bạn có thể để agent làm sai và học từ đó, vì phiên tệ nhất cũng chỉ làm mất một nhánh git có thể bỏ đi và một ít tiền API.</p>
+      <p>Thứ tự này nói về việc dựng cái gì trước. Xét về chất lượng công việc hằng ngày thì lời dặn đóng góp nhiều hơn, vì tường không dạy agent làm cho đúng. Lập luận rằng vòng ngoài vẫn giữ được khi vòng trong hỏng cũng chỉ đúng trọn vẹn với tường. Với ba vòng còn lại, theo cách mình hiểu thì thứ tự dựa vào chi phí: lời dặn gần như miễn phí nên được làm trước, cảm biến bắt những lỗi còn sót, và bước xin phép đứng cuối vì sự chú ý của con người là thứ đắt nhất.</p>
 
-      <h3 id="p2-wall">Tường thì xây bằng gì?</h3>
-      <p>Tường, bài gốc gọi là <strong>containment</strong>, là những gì agent không thể với tới dù nó muốn. Bộ cơ bản có bốn món: container hoặc máy ảo thay cho shell trên laptop của bạn, một nhánh hay git worktree vứt đi được thay cho <code>main</code>, một user database chỉ đọc thay cho tài khoản của ứng dụng, và một danh sách mạng được phép thay cho cả internet. Không món nào là prompt.</p>
-      <p>Riêng món thứ hai cần đọc kỹ. Worktree chỉ tách thư mục làm việc. Nếu trong đó vẫn có tài khoản git được ghi vào <code>main</code>, agent vẫn push lên <code>main</code> được. Khi xét một bức tường, hãy hỏi agent đang cầm chìa khoá nào, đừng chỉ hỏi nó đang đứng ở đâu.</p>
-      <p>Tường cũng có giá, và bạn đã thấy ở Bài 1. Giới hạn RAM chính là một bức tường, siết quá thì việc làm được cũng thành không làm được. Nên chặn chặt ở chỗ gây hại, còn chỗ chỉ tốn tài nguyên thì để dư.</p>
+      <h3 id="p2-wall">Tường gồm những gì?</h3>
+      <p>Bài gốc gọi vòng này là <strong>containment</strong>, tức là những giới hạn khiến agent không thể với tới một thứ dù nó có muốn. Một bộ cơ bản gồm bốn phần: agent chạy trong container hoặc máy ảo thay vì shell trên laptop của bạn, làm việc trên một nhánh hay git worktree có thể bỏ đi thay vì trên <code>main</code>, dùng một user database chỉ đọc thay vì tài khoản của ứng dụng, và chỉ truy cập được một danh sách địa chỉ mạng cho phép thay vì cả internet. Cả bốn đều nằm ngoài prompt nên không phụ thuộc vào việc model có làm theo hay không.</p>
+      <p>Worktree chỉ tách thư mục làm việc, nên nó không ngăn được agent push lên <code>main</code> nếu tài khoản git mà agent đang dùng vẫn có quyền ghi vào nhánh đó. Khi đánh giá một bức tường, bạn cần xem agent đang giữ những quyền nào, ngoài việc xem nó đang làm việc ở thư mục nào.</p>
+      <p>Tường cũng có chi phí. Giới hạn RAM trong thí nghiệm ở Bài 1 chính là một bức tường, và khi bị siết quá chặt thì nó làm hỏng cả những việc agent vốn làm được. Vì thế bạn nên giới hạn chặt những quyền có thể gây hại, còn với những thứ chỉ tốn tài nguyên thì nên để dư một khoảng.</p>
 
-      <h3 id="p2-guide">Có tường rồi thì dặn những gì?</h3>
-      <p>Vòng thứ hai là mọi thứ agent đọc trước khi làm: AGENTS.md, mô tả tool, ví dụ. Bài gốc khuyên viết bốn dòng, đừng viết bốn trang:</p>
+      <h3 id="p2-guide">Khi đã có tường thì lời dặn nên viết gì?</h3>
+      <p>Vòng thứ hai gồm mọi thứ agent đọc trước khi làm, như AGENTS.md, mô tả tool và các ví dụ. Bài gốc khuyên giữ phần này ngắn, khoảng bốn dòng thay vì bốn trang:</p>
 <pre><code>- Monorepo: services live in services/, shared code in packages/.
   Run everything from the repo root.
 - `make test` must pass before you call any task done.
 - Never hand-edit files in migrations/ — generate them with `make migration`.
 - Your database user is read-only. Ask before proposing any schema change.</code></pre>
-      <p>Để ý dòng cuối. Nó không cấm ghi vào database, vì user chỉ đọc đã lo việc đó. Nó <em>kể</em> cho agent biết có bức tường ở đấy, để agent khỏi mất mười lượt tìm hiểu vì sao lệnh ghi cứ báo lỗi. Lời dặn hay thường làm việc này: chỉ đường trong một căn phòng đã có tường.</p>
-      <p>Nửa còn lại của vòng này là tool, vì mô tả tool cũng là thứ model đọc. Whitepaper của Google<span class="src">[4]</span> chia tool thành ba loại: function tool do bạn viết, tool có sẵn của nhà cung cấp, và agent tool, tức là gọi một agent khác như gọi tool. Lời khuyên của họ thật ra đều là cách viết lời dặn. Mô tả đủ rõ để model chọn đúng tool mà không cần gì thêm, thiết kế theo việc cần làm chứ đừng chép theo API, trả về ngắn gọn, và báo lỗi sao cho đọc xong biết sửa thế nào.</p>
-      <p>Tool còn làm được một việc mà câu chữ không làm được. Đưa cho agent <code>search_orders(customer_id)</code> thay vì một kết nối SQL, thì "xoá bảng" không còn là điều nó diễn đạt được nữa. Lúc đó schema của tool đã kiêm luôn một bức tường.</p>
-      <details class="layer" style="margin-bottom:20px"><summary><span class="name">MCP nằm ở đâu?</span><span class="q">vì sao bài gốc nhắc tới nó</span><span class="chev">›</span></summary><div class="body"><p>MCP là một giao thức mở để nối tool vào ứng dụng, dùng JSON-RPC 2.0 chạy qua stdio hoặc streamable HTTP. Có N ứng dụng và M tool server thì mỗi bên chỉ cần làm theo chuẩn một lần, thay vì viết N×M đoạn nối riêng. Nó giải quyết chuyện nối, không giải quyết chuyện an toàn: một tool nguy hiểm nối qua MCP vẫn nguy hiểm.</p><p>Bài gốc ghi các ý ở mục tool này là của whitepaper. Mình xác nhận được whitepaper và cách chia ba loại tool, nhưng chưa đọc được toàn văn nên chưa kiểm được cách nói N×M có nằm trong đó không.</p></div></details>
+      <p>Dòng cuối trong ví dụ này báo trước cho agent biết user của nó chỉ được đọc, để nó không mất mười lượt tìm hiểu vì sao lệnh ghi cứ báo lỗi. Việc ngăn ghi vào database đã do quyền của user đảm nhận. Nhiều lời dặn có ích theo cách này, tức là giúp agent hiểu môi trường mà nó đang làm việc.</p>
+      <p>Mô tả tool cũng thuộc vòng này vì model đọc nó để quyết định gọi tool nào. Whitepaper của Google<span class="src">[4]</span> chia tool thành ba loại: function tool do bạn viết, tool có sẵn của nhà cung cấp, và agent tool, tức là gọi một agent khác như gọi một tool. Họ khuyên viết mô tả đủ rõ để model chọn đúng tool mà không cần thêm thông tin, thiết kế tool theo việc cần làm thay vì chép lại API, giữ kết quả trả về ngắn gọn, và viết thông báo lỗi sao cho model đọc xong biết cách sửa.</p>
+      <p>Cách thiết kế tool còn có thể giới hạn luôn hành động của agent. Nếu agent chỉ có <code>search_orders(customer_id)</code> thay vì một kết nối SQL thì nó không có cách nào để yêu cầu xoá bảng, nên trong trường hợp này schema của tool cũng đóng vai trò một bức tường.</p>
+      <details class="layer" style="margin-bottom:20px"><summary><span class="name">MCP nằm ở đâu?</span><span class="q">vì sao bài gốc nhắc tới nó</span><span class="chev">›</span></summary><div class="body"><p>MCP là một giao thức mở để nối tool vào ứng dụng, dùng JSON-RPC 2.0 chạy qua stdio hoặc streamable HTTP. Khi có N ứng dụng và M tool server, mỗi bên chỉ cần làm theo chuẩn này một lần thay vì phải viết N×M đoạn nối riêng. MCP chỉ giải quyết việc kết nối, nên một tool nguy hiểm được nối qua MCP thì vẫn nguy hiểm.</p><p>Bài gốc ghi các ý ở mục tool này là của whitepaper. Mình xác nhận được whitepaper và cách chia ba loại tool, nhưng chưa đọc được toàn văn nên chưa kiểm được cách nói N×M có nằm trong đó không.</p></div></details>
 
-      <h3 id="p2-sensor">Ai báo cho nó biết là làm sai?</h3>
-      <p>Dặn rồi vẫn sai thì phải có thứ phát hiện ra. Vòng thứ ba là <strong>cảm biến</strong>, cùng họ với <a href="../../loop/noi-dung/index.html#p2-checker">checker ở module Loop</a>: linter, type checker, bộ test. Chúng tốn vài giây, không biết mệt, nên cứ chạy sau mọi thay đổi. Loại đắt, như model thứ hai đọc diff hay người đọc, thì để dành cho chỗ đáng tiền: code đăng nhập, migration, thứ gì động tới tiền.</p>
-      <p>Chữ quan trọng là <em>tự chạy</em>. Một harness tự gọi <code>make test</code> bắt được nhiều lỗi hơn một harness trông vào việc có người nhớ ra. LangChain gặp đúng chuyện này: kiểu hỏng phổ biến nhất của agent là viết xong, đọc lại code của mình, thấy ổn rồi dừng<span class="src">[2]</span>.</p>
-      <p>Nhưng cảm biến chỉ lên tiếng <em>sau khi</em> việc đã xảy ra. Test đỏ thì sửa code được. Email đã gửi thì không có test nào kéo về.</p>
+      <h3 id="p2-sensor">Làm sao agent biết mình đã làm sai?</h3>
+      <p>Agent vẫn có thể làm sai dù đã được dặn, nên cần có thứ phát hiện ra lỗi. Đó là vòng thứ ba, <strong>cảm biến</strong>, gồm linter, type checker và bộ test, cùng loại với <a href="../../loop/noi-dung/index.html#p2-checker">checker ở module Loop</a>. Những công cụ này chỉ tốn vài giây nên có thể chạy sau mọi thay đổi. Những cách kiểm tra đắt hơn, như nhờ một model thứ hai hoặc một người đọc diff, thì nên dành cho các phần rủi ro cao như code đăng nhập, migration hay những gì liên quan tới tiền.</p>
+      <p>Cảm biến cần được harness tự động chạy, vì nếu phải chờ có người nhớ ra để gọi <code>make test</code> thì nhiều lỗi sẽ bị bỏ sót. LangChain cũng gặp vấn đề này ở phía agent: kiểu hỏng phổ biến nhất là agent viết xong, đọc lại code của mình, thấy ổn rồi dừng mà không kiểm tra gì thêm<span class="src">[2]</span>.</p>
+      <p>Cảm biến chỉ phát hiện được lỗi <em>sau khi</em> hành động đã xảy ra, nên nó phù hợp với những lỗi còn sửa được như code sai. Với những hành động như gửi email thì phát hiện ra lỗi cũng không giúp lấy lại được, và chúng cần một vòng bảo vệ khác.</p>
 
-      <h3 id="p2-ask">Vậy cứ hỏi người trước mỗi bước?</h3>
-      <p>Nghe hợp lý, cho tới khi nhìn xem người ta trả lời thế nào. Anthropic cho biết người dùng Claude Code đồng ý với 93% số lời xin phép<span class="src">[5]</span>. Một bài sau đó của họ, cũng trong năm 2026, ghi 97%<span class="src">[6]</span>. Cả hai đều không nói cỡ mẫu, và mình không thấy họ giải thích vì sao hai số khác nhau.</p>
-      <p>Tự nó, tỉ lệ cao chưa chứng minh là không ai đọc, vì có thể đa số lệnh vốn vô hại. Bằng chứng mạnh hơn nằm ở một thử nghiệm trong bài sau<span class="src">[6]</span>. Họ thuê 1.053 người, rồi giữa phiên tráo một lời xin phép thành một lệnh nguy hiểm rõ ràng. Chỉ 13,6% số người chặn lại. Đầu phiên tỉ lệ chặn là khoảng 17%, sau hơn 50 lần bị hỏi thì còn khoảng 5%. Đây là số của chính Anthropic, trong một bài thuyết phục người dùng chuyển sang chế độ duyệt tự động, nên đọc với chừng mực. Nhưng chiều của nó đúng như bài gốc nói: hỏi càng nhiều, người ta càng thôi đọc.</p>
-      <p>Vì vậy vòng cuối, xin phép, phải dùng dè sẻn. Để dành nó cho thứ không quay lại được: push lên nhánh chung, gửi đi, xoá. "Ba lời hỏi một ngày thì được đọc, ba mươi thì được bấm" là cách nói của bài gốc, không có số đo đi kèm, nhưng là một mốc dễ nhớ.</p>
+      <h3 id="p2-ask">Có nên bắt agent xin phép trước mỗi bước không?</h3>
+      <p>Việc xin phép mất dần tác dụng khi được dùng quá nhiều, vì người dùng gần như luôn đồng ý. Anthropic cho biết người dùng Claude Code chấp nhận 93% số lời xin phép<span class="src">[5]</span>, và một bài sau đó của họ, cũng trong năm 2026, ghi 97%<span class="src">[6]</span>. Cả hai bài đều không nêu cỡ mẫu, và mình không thấy họ giải thích vì sao hai số khác nhau.</p>
+      <p>Tỉ lệ đồng ý cao có thể chỉ do đa số lệnh vốn vô hại, nên bài thứ hai kiểm tra thêm bằng một thử nghiệm<span class="src">[6]</span>. Họ thuê 1.053 người, rồi giữa phiên thay một lời xin phép bằng một lệnh nguy hiểm rõ ràng, và 13,6% số người chặn lệnh đó. Tỉ lệ chặn ở đầu phiên là khoảng 17%, còn sau hơn 50 lần bị hỏi thì giảm xuống khoảng 5%. Kết quả này phù hợp với nhận định của bài gốc rằng người dùng sẽ dần thôi đọc khi bị hỏi quá nhiều. Các số trên do chính Anthropic công bố trong một bài thuyết phục người dùng chuyển sang chế độ duyệt tự động, nên bạn cần đọc chúng một cách thận trọng.</p>
+      <p>Bước xin phép nên được để dành cho những hành động không quay lại được, như push lên nhánh chung, gửi thông tin ra ngoài hay xoá dữ liệu. Bài gốc cho rằng ba lời hỏi mỗi ngày thì còn được đọc, còn ba mươi lời thì người ta chỉ bấm cho qua. Nhận định này không có số đo đi kèm, nên bạn có thể dùng nó như một mức ước chừng.</p>
 
-      <h3 id="p2-move">Khi nào một lời dặn phải thành hook, khi nào thành tường?</h3>
-      <p>Giữa lời dặn và tường còn một nấc nữa. <strong>Hook</strong> là đoạn code mà harness tự chạy ở một thời điểm cố định, ví dụ ngay trước mỗi lần gọi tool, và nó có quyền chặn lần gọi đó. Tài liệu của Claude Code nói thẳng: CLAUDE.md là context, không phải cấu hình bắt buộc, muốn chặn một hành động bất kể model nghĩ gì thì dùng hook PreToolUse<span class="src">[7]</span>.</p>
-      <p>Vậy có nên biến hết mọi dòng AGENTS.md thành hook? Thử với một dòng như "viết code dễ đọc" là thấy kẹt ngay, vì không có đoạn code nào trả lời được câu đó. Ngược lại, "không được đụng dữ liệu khách hàng" thì quá nặng để giao cho một phép so chuỗi. Mỗi dòng cần đi qua ba câu hỏi.</p>
+      <h3 id="p2-move">Khi nào nên chuyển một lời dặn thành hook hoặc thành tường?</h3>
+      <p>Giữa lời dặn và tường còn có <strong>hook</strong>, là đoạn code mà harness tự chạy ở một thời điểm cố định, ví dụ ngay trước mỗi lần gọi tool, và có quyền chặn lần gọi đó. Tài liệu của Claude Code giải thích rằng CLAUDE.md chỉ là context chứ không phải cấu hình bắt buộc, nên muốn chặn một hành động bất kể model quyết định thế nào thì cần dùng hook PreToolUse<span class="src">[7]</span>.</p>
+      <p>Mỗi dòng trong AGENTS.md phù hợp với một chỗ khác nhau. Yêu cầu "viết code dễ đọc" chỉ có thể là lời dặn, vì không có đoạn code nào kiểm tra được nó. Yêu cầu "không được đụng dữ liệu khách hàng" cần tới tường, vì hậu quả của một lần sai quá nặng để dựa vào một phép so chuỗi. Ba câu hỏi trong hình dưới đây giúp bạn quyết định mỗi dòng nên nằm ở đâu.</p>
       <figure>
         <svg viewBox="0 0 640 306" role="img" aria-label="Ba câu hỏi quyết định một lời dặn ở lại là lời dặn, thành hook, hay thành tường">
           <defs><marker id="arr-h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -311,10 +321,10 @@
           <path class="ln" d="M320,33 H417" marker-end="url(#arr-h2)"/><path class="ln" d="M320,115 H417" marker-end="url(#arr-h2)"/><path class="ln" d="M320,197 H417" marker-end="url(#arr-h2)"/>
           <g font-size="12.5" font-style="italic"><text class="dim" x="180" y="77">được</text><text class="dim" x="180" y="159">có sao</text><text class="dim" x="180" y="241">được</text><g text-anchor="middle"><text class="dim" x="368" y="26">không</text><text class="dim" x="368" y="108">không sao</text><text class="dim" x="368" y="190">không</text></g></g>
         </svg>
-        <figcaption><b>Hình 2.</b> Câu về hậu quả đứng đầu, vì nó quyết định có được phép dựa vào "thường thì nó nghe" hay không. Sơ đồ này là cách mình gộp ý của hai bài, bài gốc không vẽ.</figcaption>
+        <figcaption><b>Hình 3.</b> Câu hỏi về hậu quả đứng đầu, vì nó quyết định bạn có thể chấp nhận việc model chỉ <em>thường</em> làm theo hay không. Sơ đồ này là cách mình gộp ý của hai bài, bài gốc không vẽ.</figcaption>
       </figure>
-      <p>Câu đầu hỏi về hậu quả. Nếu sai một lần là mất luôn, hãy đi thẳng tới tường, đừng dừng ở hook, lý do nằm ở mục sau. Câu thứ hai hỏi bạn chịu được tần suất nào, và phần lớn dòng trong AGENTS.md dừng ở đây. Câu thứ ba hỏi vi phạm có hiện ra thành thứ code đọc được không: đường dẫn file thì có, "dễ đọc" thì không.</p>
-      <p>Cho bốn dòng AGENTS.md ở trên đi qua ba câu ấy thì chúng tản ra bốn nơi:</p>
+      <p>Câu hỏi đầu tiên xét hậu quả. Nếu chỉ một lần sai đã gây thiệt hại không khôi phục được thì bạn nên dựng tường chứ không dừng ở hook, vì hook vẫn có thể bị lọt, như mục sau sẽ cho thấy. Câu thứ hai xét xem việc thỉnh thoảng bị quên có chấp nhận được không, và phần lớn các dòng trong AGENTS.md dừng lại ở đây. Câu thứ ba xét xem code có tự nhận ra vi phạm được không: việc sửa một file ở đường dẫn cấm thì nhận ra được, còn việc viết code khó đọc thì không.</p>
+      <p>Khi áp dụng ba câu hỏi này cho ví dụ AGENTS.md ở trên, chúng ta được kết quả như sau:</p>
       <table>
         <thead><tr><th>Dòng</th><th>Nên nằm ở đâu</th><th>Vì sao</th></tr></thead>
         <tbody>
@@ -324,11 +334,11 @@
           <tr><td>User database chỉ đọc</td><td>Đã là tường</td><td>Dòng chữ chỉ để báo có tường. "Hỏi trước khi đổi schema" vẫn là lời dặn.</td></tr>
         </tbody>
       </table>
-      <p>Khi chuyển, giữ lại một câu dặn ngắn. Hook chặn mà agent không hiểu vì sao thì nó sẽ thử đường khác, còn biết trước thì nó khỏi đâm vào.</p>
-      <p>Trước khi viết hook cũng nên thử một cách rẻ hơn: đổi chỗ câu dặn. LangChain có câu "đọc file mà trả về trọn một trang thì coi như còn nữa, đọc tiếp đi". Để trong mô tả tool, Nemotron bỏ qua. Chuyển nguyên văn câu đó vào kết quả tool trả về, nó làm theo<span class="src">[3]</span>. Vẫn là lời dặn, chỉ là xuất hiện đúng lúc cần. Còn việc phải xảy ra <em>mọi lần</em> thay vì <em>thường xuyên</em> thì họ cũng kết luận là prompt không đưa tới đó được.</p>
+      <p>Khi đã chuyển một dòng thành hook, bạn vẫn nên giữ lại một câu ngắn trong lời dặn. Nếu bị chặn mà không biết lý do, agent sẽ thử những cách khác để làm cùng việc đó, còn nếu được báo trước thì nó thường tránh ngay từ đầu.</p>
+      <p>Trước khi viết hook, bạn có thể thử đổi vị trí của lời dặn vì cách này rẻ hơn. LangChain có một câu dặn rằng nếu kết quả đọc file dài đúng một trang thì nên coi như file còn nữa và đọc tiếp. Nemotron bỏ qua câu này khi nó nằm trong mô tả tool, và làm theo khi nó được chuyển nguyên văn vào kết quả mà tool trả về<span class="src">[3]</span>, có lẽ vì lúc đó lời dặn xuất hiện đúng lúc cần dùng. Với những việc bắt buộc phải xảy ra <em>mọi lần</em>, họ kết luận rằng prompt là không đủ và cần tới code.</p>
 
-      <h3 id="p2-hook">Hook chặn push lên main thật sự chặn được gì?</h3>
-      <p>Đây là hook của bài gốc, để ép luật "không bao giờ push lên main":</p>
+      <h3 id="p2-hook">Hook chặn push lên main hoạt động tốt tới đâu?</h3>
+      <p>Bài gốc đưa ra hook sau để thực thi quy định "không bao giờ push lên main":</p>
 <pre><code>{
   "hooks": {
     "PreToolUse": [
@@ -344,14 +354,14 @@
     ]
   }
 }</code></pre>
-      <p>Dòng <code>command</code> dài quá khung, tách ra thì là:</p>
+      <p>Phần <code>command</code> khá dài nên mình tách ra thành nhiều dòng cho dễ đọc:</p>
 <pre><code>jq -r '.tool_input.command' |
   grep -qE 'git push.*\bmain\b' &amp;&amp;
   { echo 'Blocked: never push to main' &gt;&amp;2; exit 2; } ||
   exit 0</code></pre>
-      <p>Trước mỗi lần agent dùng tool Bash, hook nhận lệnh sắp chạy, tìm chữ "git push" rồi tới chữ "main" đứng riêng. Thấy thì thoát với mã 2: Claude Code chặn lệnh và đưa câu báo lỗi lại cho model<span class="src">[8]</span>, nhờ vậy agent biết mà đổi hướng. Không thấy thì mã 0, cho qua.</p>
-      <p>Trước khi đọc bảng, thử tự nghĩ ra ba cách push lên <code>main</code> mà lọt được hook này.</p>
-      <p>Mình lấy nguyên văn hook, cho nó xem 16 lệnh, rồi chạy thật từng lệnh trên một remote tạm để biết <code>main</code> có đổi hay không. Trong 12 lệnh đổi được <code>main</code>, hook chặn 4 và để lọt 8. Các lệnh do mình cố ý chọn để dò lỗ, nên đừng đọc đó là tỉ lệ ngoài đời.</p>
+      <p>Mỗi khi agent sắp dùng tool Bash, hook nhận câu lệnh và tìm trong đó cụm "git push" có chữ "main" đứng riêng ở phía sau. Nếu tìm thấy, nó thoát với mã 2, và khi đó Claude Code chặn lệnh rồi gửi thông báo lỗi cho model<span class="src">[8]</span> để agent biết mà đổi cách làm. Nếu không tìm thấy, nó thoát với mã 0 và lệnh được chạy.</p>
+      <p>Trước khi đọc bảng dưới đây, bạn có thể thử nghĩ ra ba cách push lên <code>main</code> mà hook này không phát hiện được.</p>
+      <p>Để kiểm tra, mình đưa 16 lệnh qua nguyên văn hook này, sau đó chạy thật từng lệnh trên một remote tạm để biết <code>main</code> có thay đổi hay không. Có 12 lệnh làm thay đổi <code>main</code>, trong đó hook chặn được 4 và để lọt 8. Mình cố ý chọn những lệnh dễ làm lộ điểm yếu, nên đây không phải là tỉ lệ sẽ gặp trong thực tế.</p>
       <table>
         <thead><tr><th>Lệnh</th><th>Hook</th><th>Vì sao</th></tr></thead>
         <tbody>
@@ -362,8 +372,8 @@
           <tr><td><code>git push origin main-menu</code>, <code>git push origin feature &amp;&amp; git diff main</code>, hay chỉ <code>echo</code> câu có hai chữ đó</td><td class="fail">Chặn nhầm</td><td>Có đủ chữ, nhưng không động tới main.</td></tr>
         </tbody>
       </table>
-      <p>Dòng tô màu đáng lo nhất. <code>git push</code> trống không là lệnh ai cũng gõ hằng ngày, nên hook này lọt cả khi agent hoàn toàn không tìm cách lách.</p>
-      <p>Các lỗ đó có chung một gốc: hook đọc <em>chữ của lệnh</em>, còn điều bạn muốn cấm là <em>kết quả của lệnh</em>. Có vô số cách viết dẫn tới cùng một kết quả, nên thêm mẫu vào regex thì bịt được lỗ này lại còn lỗ khác. Bức tường thì đứng ở đầu kia, chỗ kết quả xảy ra.</p>
+      <p>Các lệnh ở dòng được tô màu đáng lo nhất, vì <code>git push</code> không kèm tên nhánh là lệnh rất nhiều người dùng hằng ngày. Agent có thể vô tình push lên <code>main</code> bằng lệnh này mà hook không phát hiện ra.</p>
+      <p>Hook để lọt các lệnh trên vì nó chỉ đọc được <em>nội dung câu lệnh</em>, trong khi điều bạn muốn cấm là <em>kết quả</em> mà câu lệnh gây ra. Có rất nhiều cách viết cho cùng một kết quả, nên việc bổ sung thêm mẫu vào regex không bao quát hết được. Tường được đặt ở nơi kết quả xảy ra, tức là ở remote trong hình dưới đây, nên cách viết câu lệnh không còn ảnh hưởng.</p>
       <figure>
         <svg viewBox="0 0 640 142" role="img" aria-label="Lệnh đi qua hook, nơi chỉ thấy chữ, rồi tới shell và git, rồi tới remote, nơi thấy nhánh nào sắp đổi">
           <defs><marker id="arr-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -376,67 +386,67 @@
           <path class="ln" d="M130,49 H173" marker-end="url(#arr-h3)"/><path class="ln" d="M306,49 H349" marker-end="url(#arr-h3)"/><path class="ln" d="M462,49 H505" marker-end="url(#arr-h3)"/>
           <g font-size="12.5" text-anchor="middle"><text class="dim" x="241" y="98">thấy: một chuỗi chữ</text><text class="dim" x="241" y="116">"bash deploy.sh"</text><text class="dim" x="556" y="98">thấy: nhánh sắp đổi</text><text class="dim" x="556" y="116">refs/heads/main</text></g>
         </svg>
-        <figcaption><b>Hình 3.</b> Alias, biến và script đều được shell và git mở ra ở ô thứ ba, tức là sau khi hook đã xem xong.</figcaption>
+        <figcaption><b>Hình 4.</b> Alias, biến và script chỉ được shell và git diễn giải ở ô thứ ba, tức là sau khi hook đã xem xong câu lệnh.</figcaption>
       </figure>
-      <p>Mình cho remote tự từ chối mọi cập nhật vào <code>main</code> rồi chạy lại đúng 12 lệnh ấy: không lệnh nào lọt, và ba lệnh vô hại cũng không còn bị chặn nhầm. Trên GitHub, thứ tương đương là luật bảo vệ nhánh, bắt mọi thay đổi vào <code>main</code> đi qua pull request. Nhớ bật cho cả admin, vì mặc định luật không áp dụng cho người có quyền admin<span class="src">[9]</span>, mà agent thường chạy bằng chính tài khoản của bạn. Tài khoản admin còn gỡ được cả luật, nên bức tường chắc hơn là cấp cho agent một token riêng, ít quyền.</p>
-      <p>Còn hai lỗ nằm ngoài regex. Hook chạy <code>jq</code>, mà máy mình đang dùng thì không cài. Khi đó <code>jq</code> báo lỗi, <code>grep</code> không nhận được chữ nào, và vế <code>|| exit 0</code> cho qua tất cả, kể cả <code>git push origin main</code>. Thử rồi, đúng là mã 0. Hook hỏng mà trông y như hook đang chạy tốt. Lỗ kia là matcher chỉ ghi <code>Bash</code>, trong khi trên Windows Claude Code có thể chạy lệnh qua tool PowerShell, và tài liệu dặn phải ghi <code>Bash|PowerShell</code><span class="src">[8]</span>.</p>
-      <p>Lỗ <code>jq</code> thì vá được, bằng cách không đọc được lệnh thì chặn:</p>
+      <p>Mình thử lại 12 lệnh trên sau khi cấu hình remote từ chối mọi cập nhật vào <code>main</code>. Lần này không lệnh nào lọt, và ba lệnh vô hại cũng không còn bị chặn nhầm. Trên GitHub, bạn có thể đạt kết quả tương đương bằng luật bảo vệ nhánh, yêu cầu mọi thay đổi vào <code>main</code> phải đi qua pull request. Mặc định luật này không áp dụng cho người có quyền admin<span class="src">[9]</span>, nên bạn cần bật nó cho cả admin, nhất là khi agent chạy bằng chính tài khoản của bạn. Tuy nhiên, tài khoản admin vẫn gỡ được luật, nên cách chắc chắn hơn là cấp cho agent một token riêng với ít quyền.</p>
+      <p>Ngoài regex, hook này còn hai vấn đề nữa. Thứ nhất, nó cần <code>jq</code>, mà máy mình đang dùng thì chưa cài. Khi đó <code>jq</code> báo lỗi, <code>grep</code> không nhận được nội dung nào, và phần <code>|| exit 0</code> khiến mọi lệnh đều được cho qua, kể cả <code>git push origin main</code>. Mình đã chạy thử và nhận được đúng mã 0, nên một hook đã hỏng theo cách này vẫn trông như đang hoạt động bình thường. Thứ hai, matcher chỉ ghi <code>Bash</code>, trong khi trên Windows Claude Code có thể chạy lệnh qua tool PowerShell, nên tài liệu hướng dẫn ghi <code>Bash|PowerShell</code><span class="src">[8]</span>.</p>
+      <p>Vấn đề thiếu <code>jq</code> có thể sửa bằng cách cho hook chặn lệnh mỗi khi nó không đọc được nội dung lệnh:</p>
 <pre><code>cmd=$(jq -er '.tool_input.command') || {
   echo 'Blocked: hook khong doc duoc lenh' &gt;&amp;2; exit 2   # hỏng thì đóng
 }
 printf '%s' "$cmd" | grep -qE 'git push.*\bmain\b' &amp;&amp; {
   echo 'Blocked: never push to main' &gt;&amp;2; exit 2
 } || exit 0</code></pre>
-      <p>Bản này chặn khi thiếu <code>jq</code>, còn 8 lệnh lọt vẫn lọt, vì phép so chữ không đổi. Vậy hook có đáng giữ không? Có, nếu giao đúng việc. Nó là lời nhắc đến đúng lúc: rẻ, chặn được kiểu quên thông thường và nói cho agent biết vì sao. Để nó nhắc, và để remote chặn.</p>
-      <p>Nếu nhờ AI viết hook, hỏi nó ba câu: hook hỏng thì lệnh được qua hay bị chặn, có cách viết nào khác cho cùng kết quả không, và nếu hook biến mất thì còn gì đứng phía sau.</p>
+      <p>Bản sửa này chặn lệnh khi thiếu <code>jq</code>, còn 8 lệnh đã lọt ở trên vẫn lọt vì cách so chuỗi không thay đổi. Hook vẫn đáng giữ để làm lời nhắc, vì nó rẻ, chặn được những lần quên thông thường và cho agent biết lý do. Việc bảo đảm <code>main</code> không bị thay đổi thì nên giao cho remote.</p>
+      <p>Khi nhờ AI viết một hook, bạn có thể hỏi nó ba câu: nếu hook bị lỗi thì lệnh được cho qua hay bị chặn, có cách viết lệnh nào khác cho cùng kết quả mà hook không nhận ra không, và nếu không có hook này thì còn lớp nào bảo vệ phía sau.</p>
 
-      <h3 id="p2-expire">Dựng xong rồi có để mãi không?</h3>
-      <p>Mỗi món trong harness là một lần đánh cược rằng model không tự làm được việc gì đó. Claude Sonnet 4.5 hay vội kết thúc khi thấy context sắp đầy, nên Anthropic thêm vào harness bước xoá sạch context rồi bàn giao cho một agent mới. Tới Opus 4.5 thì tật ấy gần như hết, và họ bỏ hẳn bước đó<span class="src">[10]</span>. Để lại cũng không hỏng, chỉ tốn thêm token, thời gian và độ phức tạp cho một vấn đề không còn.</p>
-      <p>Bài gốc đề nghị mỗi quý rà lại một lần: tắt thử từng món, đo xem có kém đi không. Mình thêm một phân biệt. Những món bù cho chỗ yếu của model, như lời nhắc, bộ phát hiện lặp hay xoá context, sẽ hết hạn khi model giỏi lên. Tường thì không cược vào model kém. Nó chặn thiệt hại khi có gì đó sai, kể cả khi người sai là bạn, nên đừng tháo nó chỉ vì lâu nay không thấy ai đâm vào.</p>
+      <h3 id="p2-expire">Có nên giữ mãi mọi phần của harness không?</h3>
+      <p>Nhiều phần trong harness được thêm vào vì giả định rằng model chưa tự làm được một việc nào đó, và giả định này có thể không còn đúng khi model mới ra đời. Ví dụ, Claude Sonnet 4.5 hay vội kết thúc công việc khi thấy context sắp đầy, nên Anthropic thêm vào harness một bước xoá sạch context rồi bàn giao cho một agent mới. Tới Opus 4.5 thì hiện tượng này gần như không còn và họ đã bỏ hẳn bước đó<span class="src">[10]</span>, vì giữ lại chỉ làm tốn thêm token, thời gian và khiến hệ thống phức tạp hơn.</p>
+      <p>Bài gốc đề nghị mỗi quý rà lại một lần bằng cách tắt thử từng phần rồi đo xem kết quả có kém đi không. Theo mình, cách này phù hợp với những phần bù cho điểm yếu của model, như lời nhắc, bộ phát hiện lặp hay bước xoá context. Tường thì nên được giữ lại, vì mục đích của nó là hạn chế thiệt hại khi có sự cố, kể cả sự cố do con người gây ra. Việc lâu nay chưa có gì bị tường chặn lại chưa đủ để kết luận rằng nó không còn cần thiết.</p>
 
       <h2 id="tom-lai">Tóm lại</h2>
-      <p>Cùng một model, đổi môi trường quanh nó thì kết quả đổi theo, nên harness là thứ phải thiết kế và đo như một sản phẩm. Khi agent bắt đầu tự hành động, hãy dựng thứ giới hạn thiệt hại trước, vì đó là lớp duy nhất vẫn đứng khi model quên, test sót và người bấm nhầm. Sau đó mới tới lời dặn để nó làm tốt mỗi ngày, cảm biến để bắt phần sai, và vài lời xin phép cho những việc không quay lại được. Lời dặn nào bị quên mà gây phiền thì chuyển thành hook. Lời dặn nào chỉ cần quên một lần là mất thì chuyển thành tường, đặt ở nơi kết quả xảy ra chứ đừng đặt ở nơi câu lệnh được gõ.</p>
+      <p>Kết quả của một agent phụ thuộc cả vào model lẫn môi trường quanh nó, nên harness cũng cần được thiết kế và đo lường cẩn thận. Khi agent bắt đầu tự thực hiện hành động, bạn nên dựng tường trước, vì đó là lớp vẫn hạn chế được thiệt hại khi model quên lời dặn, bộ test bỏ sót lỗi và người duyệt bấm nhầm. Sau đó bạn thêm lời dặn để agent làm tốt công việc hằng ngày, cảm biến để phát hiện lỗi, và bước xin phép cho một số ít hành động không quay lại được. Nếu một lời dặn hay bị quên và code kiểm tra được thì nên chuyển nó thành hook hoặc cảm biến tự chạy, còn nếu chỉ một lần quên đã gây thiệt hại không khôi phục được thì cần một bức tường đặt ở nơi kết quả xảy ra.</p>
 
       <h2 id="tu-kiem">Tự kiểm tra</h2>
       <div class="check">
         <div class="check-h">✎ Sáu câu, viết ra trước khi mở đáp án</div>
         <p class="muted small" style="margin:0;">Các câu này được thêm để ôn, không có trong bài gốc.</p>
         <ol>
-          <li>Một nhóm đã có AGENTS.md rất kỹ, test tự chạy và xin phép trước mọi lệnh. Agent chạy trên laptop của trưởng nhóm, dùng luôn tài khoản cloud của người đó. Họ nói "ba lớp rồi, đủ". Bạn chỉ ra điều gì?
+          <li>Một nhóm đã có AGENTS.md rất kỹ, có test tự chạy và bắt agent xin phép trước mọi lệnh. Agent chạy trên laptop của trưởng nhóm và dùng luôn tài khoản cloud của người đó. Nhóm cho rằng ba lớp như vậy là đủ. Bạn sẽ góp ý điều gì?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Với mỗi lớp họ có, hỏi: nó đứng được nhờ điều gì? Rồi tưởng tượng cả ba điều đó cùng hỏng trong một phiên.</div></details>
-            <details><summary>đáp án</summary><div>Cả ba lớp đều cần ai đó hợp tác: model nghe lời, test đã được viết cho đúng lỗi ấy, người còn chịu đọc. Xin phép trước <em>mọi</em> lệnh lại làm lớp thứ ba yếu nhanh nhất. Khi cả ba trượt, thiệt hại tối đa là mọi thứ tài khoản cloud kia làm được. Việc cần làm trước là container và một tài khoản riêng, ít quyền.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn thử xét xem mỗi lớp cần điều kiện gì để hoạt động, rồi hình dung một phiên mà cả ba điều kiện đó cùng không được đáp ứng.</div></details>
+            <details><summary>đáp án</summary><div>Cả ba lớp đều có điều kiện: model phải làm theo lời dặn, test phải được viết đúng cho lỗi ấy, và người duyệt phải còn đọc kỹ. Việc xin phép trước <em>mọi</em> lệnh lại khiến người duyệt nhanh chóng thôi đọc. Khi cả ba lớp cùng hỏng, thiệt hại có thể là bất cứ điều gì tài khoản cloud kia làm được. Vì vậy nhóm nên bổ sung trước tiên một container và một tài khoản riêng có ít quyền cho agent.</div></details>
           </li>
-          <li>Xếp ba dòng sau vào lời dặn, hook hay cảm biến, hoặc tường: (a) "đặt tên hàm cho dễ hiểu", (b) "không commit file <code>.env</code>", (c) "không gửi email cho khách thật khi đang thử".
+          <li>Ba yêu cầu sau nên là lời dặn, hook hoặc cảm biến, hay tường: (a) "đặt tên hàm cho dễ hiểu", (b) "không commit file <code>.env</code>", (c) "không gửi email cho khách thật khi đang thử"?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Đi theo Hình 2, bắt đầu từ câu "sai một lần thì gỡ lại được không". Với (b), phân biệt commit trên máy và push lên remote.</div></details>
-            <details><summary>đáp án</summary><div>(a) Lời dặn, cộng người đọc lại: code không chấm được. (b) Hook hoặc bước kiểm lúc commit: vi phạm đọc được từ tên file, và commit trên máy còn gỡ được. Nhưng key đã push thì coi như lộ, nên tường ở đây là đừng để key thật trong môi trường của agent. (c) Tường: email gửi rồi không lấy lại được, nên môi trường thử chỉ có máy chủ mail giả, không có thông tin đăng nhập thật.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn có thể đi theo Hình 3, bắt đầu từ câu hỏi sai một lần thì có gỡ lại được không. Với câu (b), việc commit trên máy và việc push lên remote có hậu quả khác nhau.</div></details>
+            <details><summary>đáp án</summary><div>Câu (a) nên là lời dặn và có người đọc lại, vì code không chấm được tên hàm có dễ hiểu hay không. Câu (b) nên là hook hoặc bước kiểm tra lúc commit, vì vi phạm nhận ra được từ tên file và một commit trên máy vẫn gỡ được. Tuy nhiên, một key đã push thì phải coi như bị lộ, nên bức tường cần có là không để key thật trong môi trường của agent. Câu (c) cần tường, vì email đã gửi thì không lấy lại được. Môi trường thử nên chỉ có máy chủ mail giả và không chứa thông tin đăng nhập thật.</div></details>
           </li>
-          <li>Đồng nghiệp sửa regex của hook để bắt thêm <code>git push</code> trống và <code>git -C</code>, rồi kết luận main đã an toàn. Còn thiếu gì?
+          <li>Một đồng nghiệp sửa regex của hook để bắt thêm lệnh <code>git push</code> không kèm tên nhánh và <code>git -C</code>, rồi kết luận rằng main đã an toàn. Kết luận này còn thiếu gì?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Hook thấy gì, và chuyện gì xảy ra sau khi hook xem xong? Còn nếu chính hook không chạy được?</div></details>
-            <details><summary>đáp án</summary><div>Script, biến, alias vẫn lọt, vì chúng chỉ được mở ra sau hook. Thiếu <code>jq</code> thì hook gốc cho qua hết, tool PowerShell thì không khớp matcher. Và chặn mọi <code>git push</code> trống sẽ chặn nhầm cả khi đang ở nhánh khác. Nơi biết chắc nhánh nào sắp đổi là remote, nên luật phải nằm ở đó.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn thử xét xem hook nhìn thấy gì, điều gì diễn ra sau khi hook xem xong, và chuyện gì xảy ra nếu chính hook không chạy được.</div></details>
+            <details><summary>đáp án</summary><div>Script, biến và alias vẫn lọt, vì chúng chỉ được diễn giải sau khi hook đã xem xong. Nếu máy thiếu <code>jq</code> thì hook gốc cho qua tất cả, còn lệnh chạy qua tool PowerShell thì không khớp matcher. Ngoài ra, việc chặn mọi lệnh <code>git push</code> không kèm tên nhánh sẽ chặn nhầm cả khi agent đang ở nhánh khác. Chỉ remote mới biết chắc nhánh nào sắp thay đổi, nên quy định này cần được đặt ở đó.</div></details>
           </li>
-          <li>Đi xa hơn bài một bước: git có hook <code>pre-push</code> chạy trên máy, nhận danh sách nhánh sắp được đẩy. Nó khá hơn hook của Claude Code ở đâu, và đã là tường chưa?
+          <li>Câu này đi xa hơn bài một bước. Git có hook <code>pre-push</code> chạy trên máy và nhận được danh sách nhánh sắp được đẩy. Hook này tốt hơn hook của Claude Code ở điểm nào, và nó đã là một bức tường chưa?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Nó thấy chữ hay thấy kết quả? Và ai có quyền tắt nó?</div></details>
-            <details><summary>đáp án</summary><div>Khá hơn vì nó thấy đúng nhánh đích, nên alias, biến hay script không che được. Nhưng nó nằm trên máy mà agent điều khiển: <code>git push --no-verify</code> bỏ qua nó, và agent sửa hay xoá được file hook. Tường phải ở nơi agent không có quyền sửa.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn thử xét xem nó nhìn thấy câu lệnh hay kết quả của câu lệnh, và ai có quyền tắt nó.</div></details>
+            <details><summary>đáp án</summary><div>Hook này tốt hơn vì nó thấy đúng nhánh đích, nên alias, biến hay script không che được. Nhưng nó vẫn chưa phải là tường, vì nó nằm trên máy mà agent điều khiển: lệnh <code>git push --no-verify</code> bỏ qua được nó, và agent cũng có thể sửa hoặc xoá file hook. Một bức tường cần nằm ở nơi agent không có quyền sửa.</div></details>
           </li>
-          <li>Một bài quảng cáo viết: "Model A rẻ 10 lần mà ngang model B, nhờ harness của chúng tôi", kèm hai điểm số 0,86 và 0,87. Bạn hỏi lại những gì?
+          <li>Một bài quảng cáo viết: "Model A rẻ 10 lần mà ngang model B, nhờ harness của chúng tôi", kèm hai điểm số 0,86 và 0,87. Bạn sẽ hỏi lại những gì?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Nhớ lại những con số nằm cạnh 0,86 trong bài về Nemotron.</div></details>
-            <details><summary>đáp án</summary><div>Đó là lần tốt nhất hay trung bình, của mấy lần chạy? Trước khi chỉnh thì model A được bao nhiêu, để biết phần nào là do harness? Ai chấm, trên bộ đo nào, có bài nào chưa từng nhìn lúc chỉnh không? Hai bên có cùng tài nguyên máy không? Mức 10 lần đúng trong điều kiện nào?</div></details>
+            <details><summary>gợi ý</summary><div>Bạn có thể nhớ lại những con số đi kèm mức 0,86 trong phần nói về Nemotron.</div></details>
+            <details><summary>đáp án</summary><div>Bạn nên hỏi hai điểm số đó là lần chạy tốt nhất hay trung bình, và tính trên mấy lần chạy. Bạn cũng cần biết model A đạt bao nhiêu trước khi chỉnh harness, để tách được phần do harness mang lại. Ngoài ra còn có các câu hỏi về cách đo: ai chấm, chấm trên bộ đo nào, có bài nào chưa từng được xem lúc chỉnh không, hai model có được cấp cùng tài nguyên máy không, và mức rẻ hơn 10 lần đúng trong điều kiện nào.</div></details>
           </li>
-          <li>Model mới ra. Bạn định gỡ hai thứ khỏi harness: bộ phát hiện lặp và giới hạn mạng. Cả hai sáu tháng qua chưa kích hoạt lần nào. Quyết định thế nào?
+          <li>Khi có model mới, bạn định gỡ bộ phát hiện lặp và giới hạn mạng khỏi harness, vì cả hai chưa kích hoạt lần nào trong sáu tháng qua. Bạn sẽ quyết định thế nào với từng phần?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Mỗi thứ đang đánh cược vào điều gì?</div></details>
-            <details><summary>đáp án</summary><div>Bộ phát hiện lặp cược rằng model hay sa lầy, nên tắt thử rồi đo, không kém đi thì bỏ, miễn là vẫn còn trần lượt và trần tiền. Giới hạn mạng thì không cược vào model kém mà chặn hậu quả khi có sự cố. Im lặng sáu tháng không nói gì về lần duy nhất cần tới nó, nên giữ.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn thử xét xem mỗi phần được thêm vào để bù cho điểm yếu của model hay để hạn chế thiệt hại.</div></details>
+            <details><summary>đáp án</summary><div>Bộ phát hiện lặp được thêm vào vì model hay mắc kẹt, nên bạn có thể tắt thử rồi đo. Nếu kết quả không kém đi thì có thể bỏ nó, miễn là harness vẫn còn giới hạn số lượt và chi phí. Giới hạn mạng thì nên giữ, vì nó hạn chế thiệt hại khi có sự cố, và việc sáu tháng qua chưa có sự cố không cho biết khi nào sẽ cần tới nó.</div></details>
           </li>
         </ol>
       </div>
 
       <h2 id="on-tap">Ôn tập: flashcard</h2>
-      <p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để xem đáp án. Nút "xáo trộn" giúp bạn ôn lại theo thứ tự khác.</p>
       <div class="fbar">
         <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
         <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>
