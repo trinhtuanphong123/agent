@@ -153,7 +153,7 @@
     .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
 
     @media (max-width:960px){
-      .layout{grid-template-columns:1fr;gap:16px}
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px}
       nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
       nav.toc.open{display:block}
       .reader{padding:26px 20px 56px}
@@ -173,21 +173,24 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-    <a href="#tom-tat">Tóm tắt 1 phút</a>
     <a href="#p1">1. Agent là gì</a>
-    <a class="sub" href="#p1-components">Bốn thành phần</a>
-    <a class="sub" href="#p1-loop">Vòng lặp</a>
-    <a class="sub" href="#p1-levels">Năm cấp độ</a>
-    <a class="sub" href="#p1-vs">Chatbot / workflow / agent</a>
-    <a class="sub" href="#p1-payoff">Khi nào đáng giá</a>
-    <a href="#p2">2. Năm lớp, một hệ thống</a>
-    <a class="sub" href="#p2-layers">Năm lớp</a>
-    <a class="sub" href="#p2-map">Bản đồ khoá học</a>
+    <a class="sub" href="#p1-vs">Agent khác chatbot và workflow ở điểm nào?</a>
+    <a class="sub" href="#p1-components">Một agent gồm những phần nào?</a>
+    <a class="sub" href="#p1-loop">Vòng lặp của agent chạy ra sao?</a>
+    <a class="sub" href="#p1-levels">Agent có thể tự chủ tới mức nào?</a>
+    <a class="sub" href="#p1-payoff">Việc nào đáng giao cho agent?</a>
+    <a href="#p2">2. Năm lớp của một hệ thống</a>
+    <a class="sub" href="#p2-layers">Mỗi lớp trả lời câu hỏi gì?</a>
+    <a class="sub" href="#p2-missing">Thiếu một lớp thì agent hỏng thế nào?</a>
+    <a class="sub" href="#p2-wrong">Vì sao dễ sửa nhầm lớp?</a>
+    <a class="sub" href="#p2-map">Mỗi lớp được học ở đâu?</a>
     <a href="#p3">3. Agent hay workflow</a>
-    <a class="sub" href="#p3-why">Vì sao workflow thắng</a>
-    <a class="sub" href="#p3-loops">Khi nào vòng lặp đáng tiền</a>
-    <a class="sub" href="#p3-cost">Chi phí thật</a>
-    <a class="sub" href="#p3-course">Cách học khoá này</a>
+    <a class="sub" href="#p3-why">Vì sao nên bắt đầu bằng workflow?</a>
+    <a class="sub" href="#p3-loops">Khi nào nên dùng agent?</a>
+    <a class="sub" href="#p3-cost">Dùng agent thì tốn thêm bao nhiêu?</a>
+    <a class="sub" href="#p3-course">Nên học các module theo thứ tự nào?</a>
+    <a href="#tom-lai">Tóm lại</a>
+    <a href="#tu-kiem">Tự kiểm tra</a>
     <a href="#on-tap">Ôn tập: flashcard</a>
     <a href="#nguon">Nguồn</a>
   </nav>
@@ -195,41 +198,32 @@
   <main class="reader">
     <article class="prose">
       <p class="kick">Module 0 · Introduction · bản đồ của cả khoá</p>
-      <h1>Agent là gì, năm lớp của một hệ thống, và câu hỏi phải trả lời trước khi xây</h1>
+      <h1>Agent là gì, cần những gì quanh nó, và khi nào nên dùng</h1>
 
-      <!-- ================= TÓM TẮT ================= -->
-      <h2 id="tom-tat">Tóm tắt 1 phút</h2>
-      <div class="note">
-        <p><strong>Ba ý cần mang theo:</strong></p>
-        <ol>
-          <li><strong>Agent là một vòng lặp.</strong> Mô hình chỉ là một trong bốn thành phần, và thường không phải thành phần gây lỗi.</li>
-          <li><strong>Hệ thống quanh agent có năm lớp</strong>: context, loop, gate, harness, evals. Mỗi lớp trả lời một câu hỏi. Chúng không phải năm trường phái đối đầu nhau.</li>
-          <li><strong>Viết được các bước ra thì dùng workflow.</strong> Chỉ dùng agent khi các bước không biết trước nhưng kết quả kiểm tra được.</li>
-        </ol>
-      </div>
-      <p>Có một câu hỏi xuyên suốt cả ba bài, nên nhớ trước khi đọc: <strong>ai quyết định bước tiếp theo, con người, code của bạn hay mô hình?</strong></p>
-
-      <!-- =====================================================
-           BÀI 1
-           ===================================================== -->
       <p class="part">Bài 1</p>
+
       <h2 id="p1">Agent là gì</h2>
-      <p class="sublede">Một ứng dụng biết lập kế hoạch và hành động để đạt mục tiêu, chứ không phải một mô hình trả lời câu hỏi.</p>
+      <p>Giả sử một khách hàng nhắn cho cửa hàng của bạn: "Đơn hàng của tôi đâu?". Một hệ thống viết theo cây quyết định sẽ hỏi mã đơn, tra trạng thái rồi trả về một câu có sẵn, và nó chỉ xử lý được những tình huống bạn đã nghĩ tới từ trước. Một agent chăm sóc khách hàng thì tự gọi API tra đơn, thấy đơn đã giao cho bên vận chuyển nên gọi tiếp API theo dõi vận chuyển, rồi mới viết câu trả lời dựa trên những gì vừa tìm được.</p>
+      <p>Whitepaper <em>Introduction to Agents</em> của Google<span class="src">[1]</span> gọi một hệ thống như vậy là agent: <strong>một ứng dụng lập kế hoạch và thực hiện hành động để đạt một mục tiêu</strong>.</p>
 
-      <p>Whitepaper <em>Introduction to Agents</em> của Google<span class="src">[1]</span> định nghĩa agent là <strong>một ứng dụng lập kế hoạch và thực hiện hành động để đạt một mục tiêu</strong>. Định nghĩa nghe nhạt, nhưng hệ quả của nó thì không: mô hình chỉ là <em>một trong bốn</em> thành phần, và thường không phải thành phần hỏng.</p>
+      <h3 id="p1-vs">Agent khác chatbot và workflow ở điểm nào?</h3>
+      <p>Ba loại hệ thống này đều gọi model, và chúng khác nhau ở chỗ ai quyết định bước tiếp theo. Với chatbot, model trả lời xong một tin nhắn thì dừng, và con người quyết định sẽ hỏi gì tiếp. Với workflow, các lời gọi model và tool chạy theo những nhánh code bạn viết sẵn<span class="src">[2]</span>, nên người quyết định là code của bạn. Với agent, model tự chọn bước kế tiếp dựa trên kết quả nó vừa quan sát được.</p>
+      <table>
+        <thead><tr><th></th><th>Cách hoạt động</th><th>Ai quyết định bước tiếp?</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Chatbot</strong></td><td>Trả lời từng tin nhắn một.</td><td><strong>Con người</strong></td></tr>
+          <tr><td><strong>Workflow</strong></td><td>Lời gọi model và tool chạy theo các nhánh code bạn viết sẵn<span class="src">[2]</span>.</td><td><strong>Code của bạn</strong></td></tr>
+          <tr class="hl"><td><strong>Agent</strong></td><td>Model tự điều khiển quá trình: chọn bước tiếp theo dựa trên điều vừa quan sát.</td><td><strong>Model</strong></td></tr>
+        </tbody>
+      </table>
+      <p>Câu hỏi "ai quyết định bước tiếp theo?" sẽ còn dùng lại nhiều lần trong khoá này, vì câu trả lời ảnh hưởng tới chi phí, độ ổn định và cách kiểm tra cả hệ thống.</p>
 
-      <h3 id="p1-components">Bốn thành phần: mô hình, công cụ, điều phối, triển khai</h3>
-      <p>Whitepaper dùng phép so sánh với cơ thể người:</p>
-      <div class="cards">
-        <div class="cardx"><div class="t">Bộ não</div><div class="h">Model</div><div class="b">Động cơ suy luận, quyết định bước tiếp theo nên làm gì.</div></div>
-        <div class="cardx"><div class="t">Đôi tay</div><div class="h">Tools</div><div class="b">API, chạy code, truy vấn cơ sở dữ liệu: bất cứ thứ gì cho phép suy luận chạm vào thế giới thật.</div></div>
-        <div class="cardx"><div class="t">Hệ thần kinh</div><div class="h">Orchestration</div><div class="b">Vòng lặp: gom context, gọi model, thực thi thứ model yêu cầu, rồi đưa kết quả trở lại.</div></div>
-        <div class="cardx"><div class="t">Cơ thể</div><div class="h">Deployment</div><div class="b">Hosting, logging, monitoring: phần còn lại, kém hào nhoáng nhưng bắt buộc.</div></div>
-      </div>
+      <h3 id="p1-components">Một agent gồm những phần nào?</h3>
+      <p>Whitepaper chia agent thành bốn thành phần và so sánh chúng với cơ thể người. Model là bộ não, có nhiệm vụ suy luận và quyết định bước tiếp theo. Tools là đôi tay, gồm API, công cụ chạy code hay truy vấn cơ sở dữ liệu, tức là những thứ cho phép suy luận tác động ra bên ngoài. Orchestration là hệ thần kinh, có việc gom context, gọi model, chạy tool mà model yêu cầu rồi đưa kết quả trở lại. Deployment là cơ thể, gồm hosting, logging, monitoring và những phần vận hành khác mà hệ thống thật nào cũng cần.</p>
+      <p>Cách chia này cho thấy model chỉ là một trong bốn thành phần. Theo bài gốc, khi agent làm việc kém thì model thường không phải phần gây lỗi, nên bạn cần xem cả ba phần còn lại trước khi nghĩ tới việc đổi model.</p>
 
-      <h3 id="p1-loop">Vòng lặp là phần bị đánh giá thấp nhất</h3>
-      <p>Whitepaper mô tả chu trình <strong>think → act → observe</strong> (nghĩ, làm, quan sát). Agent nhận một nhiệm vụ, xem mình đang có gì, lên kế hoạch cho một bước, thực hiện bước đó, xem chuyện gì đã xảy ra, rồi lặp lại cho tới khi đạt mục tiêu.</p>
-
+      <h3 id="p1-loop">Vòng lặp của agent chạy ra sao?</h3>
+      <p>Whitepaper mô tả cách agent làm việc bằng chu trình <strong>think → act → observe</strong>, tức là nghĩ, làm rồi quan sát. Agent nhận nhiệm vụ, xem mình đang có những thông tin gì, lên kế hoạch cho một bước, thực hiện bước đó và xem kết quả. Chu trình này lặp lại cho tới khi đạt mục tiêu, và nó nằm trong thành phần orchestration.</p>
       <figure>
         <svg viewBox="0 0 600 260" role="img" aria-label="Vòng lặp think-act-observe nằm trong lớp orchestration">
           <defs>
@@ -256,16 +250,12 @@
           <rect class="box acc" x="482" y="205" width="106" height="40" rx="6" style="stroke-width:1.6"/>
           <text x="535" y="230" text-anchor="middle" font-size="15" font-weight="700">Kết quả</text>
         </svg>
-        <figcaption><b>Hình 1.</b> Mỗi vòng, lớp điều phối dựng lại context của model từ kết quả vừa quan sát được. Model chỉ là một ô trong vòng này.</figcaption>
+        <figcaption><strong>Hình 1.</strong> Ở mỗi vòng, lớp điều phối dựng lại context cho model từ kết quả vừa quan sát được. Model chỉ là một ô trong vòng này.</figcaption>
       </figure>
+      <p>Model không tự nhớ các vòng trước, nên mỗi lần gọi nó chỉ biết những gì lớp điều phối gửi cho nó ở lần đó. Vì vậy bài gốc định nghĩa agent một cách ngắn gọn là một vòng lặp liên tục dựng lại context cho model giữa các bước.</p>
 
-      <div class="note plain">
-        <p><strong style="color:var(--ink)">Định nghĩa gọn nhất:</strong> bỏ hết lớp vỏ thương hiệu đi thì agent là <strong style="color:var(--ink)">một vòng lặp liên tục dựng lại context cho model giữa các bước</strong>.</p>
-      </div>
-
-      <h3 id="p1-levels">Năm cấp độ tự chủ</h3>
-      <p>Whitepaper không chia hệ thống thành "là agent" hoặc "không phải agent" mà xếp chúng thành năm cấp:</p>
-
+      <h3 id="p1-levels">Agent có thể tự chủ tới mức nào?</h3>
+      <p>Mức tự chủ của một hệ thống tăng dần theo những khả năng được thêm vào, và whitepaper xếp chúng thành năm cấp từ 0 tới 4.</p>
       <figure>
         <svg viewBox="0 0 600 266" role="img" aria-label="Thang năm cấp độ tự chủ của agent">
           <rect x="20"  y="190" width="104" height="44"  rx="4" style="fill:var(--accent);fill-opacity:.08;stroke:var(--rule)"/>
@@ -290,9 +280,8 @@
           <path d="M128,144 H243 V104 H358 V240 H128 Z" fill="none" style="stroke:var(--num)" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round"/>
           <text x="243" y="258" text-anchor="middle" font-size="12.5" font-style="italic" style="fill:var(--num)">phần lớn hệ thống production hôm nay</text>
         </svg>
-        <figcaption><b>Hình 2.</b> Mỗi cấp thêm một năng lực so với cấp dưới. Khung nét đứt là nơi đa số hệ thống thật đang nằm.</figcaption>
+        <figcaption><strong>Hình 2.</strong> Mỗi cấp thêm một khả năng so với cấp dưới. Khung nét đứt là nơi phần lớn hệ thống thật đang nằm.</figcaption>
       </figure>
-
       <table>
         <thead><tr><th>Cấp</th><th>Tên</th><th>Có thêm gì</th></tr></thead>
         <tbody>
@@ -303,55 +292,19 @@
           <tr><td>4</td><td>Hệ tự tiến hoá</td><td>Tự xây tool hoặc agent mới khi phát hiện thiếu năng lực.</td></tr>
         </tbody>
       </table>
-      <p>Phần lớn hệ thống đang chạy production nằm ở <strong>cấp 1 và 2</strong>. Đó không phải lời chê, vì đây là nơi đem lại giá trị.</p>
+      <p>Phần lớn hệ thống đang chạy thật nằm ở cấp 1 và cấp 2, và hai cấp này đã đủ để tạo ra giá trị. Vì vậy bạn không cần coi cấp 3 hay cấp 4 là đích phải đạt tới.</p>
 
-      <h3 id="p1-vs">Không phải chatbot, cũng không phải workflow</h3>
-      <table>
-        <thead><tr><th></th><th>Cách hoạt động</th><th>Ai quyết định bước tiếp?</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Chatbot</strong></td><td>Trả lời từng tin nhắn một.</td><td><strong>Con người</strong></td></tr>
-          <tr><td><strong>Workflow</strong></td><td>Lời gọi model và tool chạy theo các nhánh code bạn viết sẵn<span class="src">[2]</span>.</td><td><strong>Code của bạn</strong></td></tr>
-          <tr class="hl"><td><strong>Agent</strong></td><td>Model tự điều khiển quá trình: chọn bước tiếp theo dựa trên điều vừa quan sát.</td><td><strong>Model</strong></td></tr>
-        </tbody>
-      </table>
+      <h3 id="p1-payoff">Việc nào đáng giao cho agent?</h3>
+      <p>Các ví dụ dùng agent thành công có quy mô rất khác nhau. Ở quy mô nhỏ là agent trả lời câu hỏi về đơn hàng ở đầu bài. Ở quy mô lớn, <em>Co-Scientist</em> của Google có một agent giám sát giao việc cho các agent chuyên sinh giả thuyết, phản biện, xếp hạng, phát triển tiếp và tổng duyệt, để cùng tinh chỉnh giả thuyết khoa học qua nhiều giờ hoặc nhiều ngày. <em>AlphaEvolve</em> thì đề xuất rồi kiểm thử các thuật toán, và đã tìm ra cải tiến cho hiệu suất data centre và phép nhân ma trận.</p>
+      <p>Điểm chung của các việc này là không ai viết trước được các bước, nhưng kết quả thì kiểm tra được. Bài 3 sẽ dùng chính hai điều kiện đó để quyết định khi nào nên dùng agent. Trước đó, Bài 2 xem một agent cần những gì quanh nó để làm việc tốt.</p>
 
-      <h3 id="p1-payoff">Agent đáng giá ở đâu</h3>
-      <ul>
-        <li><strong>Đầu nhỏ:</strong> agent chăm sóc khách hàng trả lời câu "đơn hàng của tôi đâu?" bằng cách tự gọi API tra đơn và API theo dõi vận chuyển, thay vì đi theo một cây quyết định viết sẵn.</li>
-        <li><strong>Đầu lớn:</strong> <em>Co-Scientist</em> của Google. Một agent giám sát giao việc cho các agent chuyên trách (sinh giả thuyết, phản biện, xếp hạng, tiến hoá, tổng duyệt), cùng tinh chỉnh giả thuyết khoa học qua nhiều giờ hoặc nhiều ngày.</li>
-        <li><strong>AlphaEvolve:</strong> đề xuất và kiểm thử các thuật toán ứng viên, đã tạo ra cải tiến về hiệu suất data centre và phép nhân ma trận.</li>
-      </ul>
-      <div class="note">
-        <p><strong>Điểm chung:</strong> các bước <em>không thể viết ra trước</em>, nhưng kết quả <em>kiểm tra được</em>. Nếu viết được các bước ra thì cứ viết (xem Bài 3). Bốn thành phần trên mới chỉ mô tả <em>một</em> người làm việc; hệ thống bao quanh người đó là năm lớp ở Bài 2.</p>
-      </div>
-
-      <div class="check">
-        <div class="check-h">✎ Tự kiểm tra: Bài 1</div>
-        <p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-        <ol>
-          <li>Kể tên bốn thành phần whitepaper gán cho một agent. Vòng think–act–observe nằm trong thành phần nào?
-            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Nhớ lại phép so sánh với cơ thể: não, tay, … và một thứ nối não với tay.</div></details>
-            <details><summary>đáp án</summary><div>Model, Tools, Orchestration, Deployment. Vòng lặp nằm trong <strong>Orchestration</strong> (hệ thần kinh): chính nó gom context, gọi model, chạy tool và đưa kết quả trở lại.</div></details>
-          </li>
-          <li>Hệ thống của bạn gọi model ba lần theo một thứ tự cố định, không rẽ nhánh. Nó ở cấp nào, và có phải agent không?
-            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Áp câu hỏi phân chia: ai quyết định bước tiếp theo?</div></details>
-            <details><summary>đáp án</summary><div><strong>Không phải agent, mà là workflow</strong> (cụ thể là một chuỗi prompt). Thứ tự do code của bạn định sẵn, model không chọn bước tiếp. Nếu không có tool, mỗi lần gọi chỉ là năng lực của cấp 0 được xâu chuỗi bằng code. Thang cấp độ đo mức tự chủ, và ở đây model không có chút tự chủ nào về luồng chạy.</div></details>
-          </li>
-        </ol>
-      </div>
-
-      <!-- =====================================================
-           BÀI 2
-           ===================================================== -->
       <p class="part">Bài 2</p>
-      <h2 id="p2">Năm lớp, một hệ thống</h2>
-      <p class="sublede">Năm từ khoá nghe như năm trường phái đối đầu, thật ra là năm lớp của cùng một hệ thống.</p>
 
-      <p>Hãy hình dung agent là <strong>một nhân viên mới trong ngày làm việc đầu tiên</strong>: thông minh, nhanh nhẹn, và chưa biết gì về công ty bạn. Anh ta thành công hay không phụ thuộc vào hệ thống bạn dựng quanh anh ta, và hệ thống đó có đúng năm lớp.</p>
-      <p>Giới làm AI hay nói về chúng như những trường phái cạnh tranh: <em>context engineering, loop engineering, JEV engineering, harness engineering, eval engineering</em>. Năm từ thời thượng, năm track hội thảo, năm người bảo bốn cái kia chỉ là hype. Thực ra mỗi lớp chỉ trả lời một câu hỏi riêng:</p>
+      <h2 id="p2">Năm lớp của một hệ thống</h2>
+      <p>Bài gốc ví agent với một nhân viên mới trong ngày đầu đi làm: thông minh, nhanh nhẹn, nhưng chưa biết gì về công ty của bạn. Người đó làm tốt hay không phụ thuộc nhiều vào hệ thống bạn chuẩn bị quanh họ, và hệ thống đó gồm năm lớp là context, loop, gate, harness và evals.</p>
 
+      <h3 id="p2-layers">Mỗi lớp trả lời câu hỏi gì?</h3>
+      <p>Bạn có thể đã gặp các cụm từ context engineering, loop engineering, JEV engineering, harness engineering và eval engineering, đôi khi được giới thiệu như những trường phái cạnh tranh nhau. Thật ra mỗi cụm từ nói về một lớp của cùng một hệ thống, và mỗi lớp trả lời một câu hỏi riêng.</p>
       <figure>
         <svg viewBox="0 0 600 124" role="img" aria-label="Năm lớp và câu hỏi của từng lớp">
           <g>
@@ -377,55 +330,26 @@
             <text x="540" y="96" text-anchor="middle" font-size="11.5" class="dim">bài kiểm tra định kỳ</text>
           </g>
         </svg>
-        <figcaption><b>Hình 3.</b> Năm lớp, năm câu hỏi. Dòng dưới cùng là hình ảnh tương ứng trong phép so sánh "nhân viên mới".</figcaption>
+        <figcaption><strong>Hình 3.</strong> Năm lớp và câu hỏi của từng lớp. Dòng dưới cùng là hình ảnh tương ứng trong phép so sánh với nhân viên mới của bài gốc.</figcaption>
       </figure>
+      <p><strong>Context</strong> là những gì nằm trên bàn khi nhân viên bắt đầu làm việc: bản giao việc, các file liên quan và đúng phần lịch sử cần thiết. Model chỉ suy luận được trên những gì có trong context window, nên thông tin nằm ngoài đó coi như không tồn tại với nó.</p>
+      <p><strong>Loop</strong> là cách chọn bước tiếp theo. Nhân viên có thể làm theo checklist, tức là workflow, vừa rẻ vừa dễ đoán nhưng không xử lý được tình huống nằm ngoài danh sách. Nhân viên cũng có thể tự quyết, tức là vòng lặp của agent, linh hoạt hơn nhưng đắt hơn và có thể đi lạc.</p>
+      <p><strong>Gate</strong> giống quầy lễ tân phân loại thư. Nhiều yêu cầu không cần tới người giỏi nhất, nên một quyết định nhỏ và nhanh, dùng một luật, một classifier hoặc một model rẻ, sẽ xử lý việc đơn giản và chỉ chuyển phần còn lại vào trong.</p>
+      <p><strong>Harness</strong> là văn phòng cùng chùm chìa khoá: dụng cụ được dùng, quyền hạn, sandbox, timeout và người kiểm tra trước khi kết quả được gửi đi.</p>
+      <p><strong>Evals</strong> là bài kiểm tra được làm lại định kỳ. Nó gồm một tập việc cố định có đáp án biết trước, được chạy lại trên mọi phiên bản, nên cho bạn biết nhiều hơn một buổi demo hay cảm giác rằng prompt mới có vẻ tốt hơn.</p>
 
-      <h3 id="p2-layers">Từng lớp, và điều xảy ra khi thiếu nó</h3>
-      <p class="muted small">Bấm vào từng lớp để mở.</p>
+      <h3 id="p2-missing">Thiếu một lớp thì agent hỏng thế nào?</h3>
+      <p>Khi thiếu context, agent phải đoán. Nó trả lời nghe hợp lý cho những câu hỏi mà nó chưa từng được cho xem tài liệu, và hỏi lại những điều bạn đã cung cấp.</p>
+      <p>Khi loop không được thiết kế rõ ràng, bạn gặp một trong hai trường hợp: một script không xử lý được những gì nằm ngoài dự kiến, hoặc một agent đọc đi đọc lại cùng ba file và tiêu token mà không tiến thêm.</p>
+      <p>Khi thiếu gate, mọi yêu cầu đều đi theo đường đắt nhất, kể cả thư rác, việc trùng lặp và những request không nên được chạm tới một agent đang có quyền truy cập.</p>
+      <p>Khi thiếu harness, agent hoặc không làm được gì vì có quyết định mà không có công cụ để thực hiện, hoặc trở nên nguy hiểm vì làm được mọi thứ mà không ai kiểm tra trước khi hành động có hiệu lực.</p>
+      <p>Khi thiếu evals, bạn chỉ có thể cảm thấy một thay đổi có ích hay không, và người phát hiện ra lỗi mới là người dùng của bạn.</p>
 
-      <details class="layer" open>
-        <summary><span class="n" style="background:var(--c-context)">1</span><span class="name">Context</span><span class="q">Nó thấy gì?</span><span class="chev">›</span></summary>
-        <div class="body">
-          <p><strong>Hình ảnh:</strong> thứ nằm trên bàn khi anh ta bắt đầu việc. Bản giao việc, các file liên quan, đúng một trang lịch sử cần thiết, và không gì khác. Model chỉ suy luận trên những gì nằm trong cửa sổ context; thứ gì nằm ngoài coi như không tồn tại.</p>
-          <p class="fail"><strong>Khi thiếu:</strong> agent đoán mò, bịa câu trả lời nghe hợp lý cho câu hỏi nó chưa từng được cho xem, và hỏi lại thứ đã được đưa.</p>
-          <p><em>Context tồi thường bị chẩn đoán nhầm thành model tồi.</em></p>
-        </div>
-      </details>
-      <details class="layer">
-        <summary><span class="n" style="background:var(--c-loop)">2</span><span class="name">Loop</span><span class="q">Ai quyết định bước tiếp?</span><span class="chev">›</span></summary>
-        <div class="body">
-          <p><strong>Hình ảnh:</strong> anh ta làm theo checklist hay tự quyết bước tiếp? Checklist là <strong>workflow</strong>: rẻ, dễ đoán, nhưng chết ngay ở tình huống bất ngờ đầu tiên. Tự quyết là <strong>vòng lặp agent</strong>: linh hoạt, đắt, và có thể đi lạc.</p>
-          <p class="fail"><strong>Khi thiếu thiết kế có chủ đích:</strong> bạn gặp một trong hai thất bại: một script vỡ ở mọi thứ không lường trước, hoặc một kẻ lang thang đốt token đi vòng quanh cùng ba file.</p>
-        </div>
-      </details>
-      <details class="layer">
-        <summary><span class="n" style="background:var(--c-gate)">3</span><span class="name">Gate</span><span class="q">Ai phân loại việc đến?</span><span class="chev">›</span></summary>
-        <div class="body">
-          <p><strong>Hình ảnh:</strong> quầy lễ tân phân loại thư. Không phải yêu cầu nào cũng xứng với nhân viên đắt tiền. Một quyết định nhỏ, nhanh (một classifier, một model rẻ, một luật) đẩy việc vặt đi chỗ khác và chỉ cho việc thật vào.</p>
-          <p class="fail"><strong>Khi thiếu:</strong> mọi thứ đều đi vào đường đắt nhất, kể cả rác, việc trùng lặp, và những request lẽ ra không bao giờ được chạm tới một agent đang cầm chìa khoá.</p>
-        </div>
-      </details>
-      <details class="layer">
-        <summary><span class="n" style="background:var(--c-harness)">4</span><span class="name">Harness</span><span class="q">Nó với tới được đâu?</span><span class="chev">›</span></summary>
-        <div class="body">
-          <p><strong>Hình ảnh:</strong> văn phòng của anh ta: dụng cụ trên bàn, chùm chìa khoá, và người kiểm tra việc trước khi gửi đi. Tức là quyền hạn, sandbox, timeout và review.</p>
-          <p class="fail"><strong>Khi thiếu:</strong> agent hoặc <em>vô dụng</em> (quyết được mà không làm được), hoặc <em>nguy hiểm</em> (làm được mọi thứ, và không ai nhìn trước khi hành động có hiệu lực).</p>
-        </div>
-      </details>
-      <details class="layer">
-        <summary><span class="n" style="background:var(--c-evals)">5</span><span class="name">Evals</span><span class="q">Sao biết nó chạy đúng?</span><span class="chev">›</span></summary>
-        <div class="body">
-          <p><strong>Hình ảnh:</strong> cùng một bài kiểm tra, tháng nào cũng làm. Không phải một buổi demo, cũng không phải "cảm giác thấy ổn" sau khi sửa prompt, mà là một tập task cố định có đáp án biết trước, chạy lại trên mọi phiên bản.</p>
-          <p class="fail"><strong>Khi thiếu:</strong> bạn chỉ có thể <em>cảm thấy</em> thay đổi có giúp hay không, và người phát hiện lỗi hồi quy là người dùng của bạn.</p>
-        </div>
-      </details>
+      <h3 id="p2-wrong">Vì sao dễ sửa nhầm lớp?</h3>
+      <p>Triệu chứng của một lớp hỏng thường trông giống lỗi ở chỗ khác. Thiếu context trông giống như model kém, nên nhiều người đổi model mà lỗi vẫn còn. Thiếu gate thì chỉ thấy chi phí tăng. Thiếu evals thì không thấy vấn đề gì cho tới khi hệ thống chạy thật. Vì vậy khi agent làm sai, bạn nên đi qua cả năm câu hỏi để tìm đúng lớp hỏng trước khi sửa.</p>
 
-      <div class="note warn" style="margin-top:22px">
-        <p><strong>Lỗi ở lớp này hay đeo mặt nạ của lớp khác.</strong> Thiếu context trông như model ngu. Thiếu gate trông như chi phí phình to. Thiếu evals trông như không có vấn đề gì, cho tới khi lên production.</p>
-      </div>
-
-      <h3 id="p2-map">Bản đồ: mỗi lớp ứng với một module</h3>
-      <p>Đây là "hợp đồng" của cả khoá học: <strong>module</strong> dạy ý tưởng một lần, theo thứ tự; <strong>handbook</strong> chứa đầy đủ kỹ thuật, công cụ và bản build, để bạn tra khi lớp đó bắt đầu gây đau.</p>
+      <h3 id="p2-map">Mỗi lớp được học ở đâu?</h3>
+      <p>Mỗi lớp ứng với một module. Module dạy ý tưởng một lần theo thứ tự, còn handbook của khoá học chứa đầy đủ kỹ thuật, công cụ và cách xây, để bạn tra cứu khi lớp đó gây ra vấn đề trong hệ thống của mình.</p>
       <table>
         <thead><tr><th>Lớp</th><th>Câu hỏi</th><th>Module</th><th>Handbook</th></tr></thead>
         <tbody>
@@ -436,55 +360,24 @@
           <tr><td><strong style="color:var(--c-evals)">Evals</strong></td><td>Sao biết là chạy?</td><td>M5: hai loại kiểm tra</td><td>Vì sao cần evals</td></tr>
         </tbody>
       </table>
+      <p>Năm lớp này mô tả hệ thống quanh một agent. Bài 3 xét câu hỏi cần trả lời trước khi xây bất cứ lớp nào: việc của bạn có thật sự cần agent không?</p>
 
-      <div class="check">
-        <div class="check-h">✎ Tự kiểm tra: Bài 2</div>
-        <ol>
-          <li>Agent của bạn cứ xin lại một file đã nằm trong context từ hai bước trước. Lớp nào hỏng, và vì sao nó trông giống lỗi của model?
-            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Nhớ rằng orchestration <em>dựng lại</em> context ở mỗi vòng. Ở bước hiện tại, file đó còn nằm trên bàn không?</div></details>
-            <details><summary>đáp án</summary><div><strong>Lớp Context.</strong> Khi dựng lại context giữa các bước, file đã bị cắt mất hoặc bị chôn vùi; model chỉ thấy cửa sổ hiện tại, nên với nó file "không tồn tại". Triệu chứng ("nó quên", "nó hỏi lại") trông như model kém, nhưng thay model vẫn không sửa được. Phải sửa thứ được đặt lên bàn.</div></details>
-          </li>
-          <li>Một đồng nghiệp khẳng định eval engineering đã thay thế prompt engineering. Dùng năm câu hỏi để giải thích vì sao đây là lỗi phạm trù.
-            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Prompt trả lời câu hỏi nào trong năm câu? Evals trả lời câu nào?</div></details>
-            <details><summary>đáp án</summary><div>Prompt thuộc lớp <strong>Context</strong> ("nó thấy gì?"); evals trả lời "<strong>sao biết là chạy?</strong>". Đây là hai câu hỏi khác nhau, nên cái này không thể thay cái kia, giống như bài kiểm tra định kỳ không thay được bản giao việc cho nhân viên. Evals chỉ cho bạn biết prompt có tốt lên hay không, chứ không viết prompt hộ bạn.</div></details>
-          </li>
-        </ol>
-      </div>
-
-      <!-- =====================================================
-           BÀI 3
-           ===================================================== -->
       <p class="part">Bài 3</p>
+
       <h2 id="p3">Agent hay workflow</h2>
-      <p class="sublede">Câu hỏi phải trả lời trước khi xây bất cứ thứ gì: bạn có viết ra được các bước không?</p>
+      <p>Giả sử bạn cần tóm tắt các hợp đồng theo cùng một mẫu. Bạn viết ra được mọi bước từ trước: đọc hợp đồng, trích các mục cần thiết, rồi định dạng. Trong trường hợp này bạn nên viết chúng thành code, vì code chạy các bước đã biết theo thứ tự đã biết chính là workflow.</p>
+      <p>Bài <em>Building effective agents</em> của Anthropic<span class="src">[2]</span> cũng phân biệt hai loại theo cách này. Trong workflow, lời gọi model và tool chạy theo các nhánh code định sẵn, còn trong agent, model tự điều khiển quá trình và chọn bước tiếp theo trong lúc chạy. Họ khuyên tìm giải pháp đơn giản nhất chạy được và chỉ thêm độ phức tạp khi nó thật sự có ích, vì agent đổi thời gian và chi phí để lấy khả năng xử lý những việc khó đoán trước.</p>
 
-      <p>Nếu viết được thì hãy viết ra. Code chạy các bước đã biết theo một thứ tự đã biết là <strong>workflow</strong>, và workflow thắng agent ở mọi trục, trừ một trục duy nhất.</p>
-      <p>Bài <em>Building effective agents</em> của Anthropic<span class="src">[2]</span> vạch ranh giới rõ ràng: workflow là hệ thống mà lời gọi model và tool chạy theo các nhánh code định sẵn; agent là hệ thống mà model tự điều khiển quá trình và tự chọn bước tiếp trong lúc chạy. Lời khuyên của họ là <strong>tìm giải pháp đơn giản nhất chạy được, và chỉ thêm độ phức tạp khi nó xứng đáng</strong>. Hệ agent đổi độ trễ và chi phí lấy năng lực, và cuộc đổi chác đó phải đáng.</p>
+      <h3 id="p3-why">Vì sao nên bắt đầu bằng workflow?</h3>
+      <p>Workflow có lợi thế ở bốn điểm, và cả bốn đều đến từ việc các bước đã được biết trước.</p>
+      <p>Nó rẻ hơn vì mỗi bước chỉ mang context của riêng bước đó, trong khi agent phải mang theo toàn bộ những gì đã xảy ra. Nó nhanh hơn khi có những bước độc lập, vì các bước đó chạy song song được, còn vòng lặp phải chờ kết quả của lượt trước rồi mới quyết định tiếp. Nó dễ debug hơn vì bước hỏng có tên, có input và có dòng log riêng, trong khi một vòng lặp hỏng có thể để lại bốn mươi lượt transcript phải đọc. Bạn cũng test được từng bước riêng, nên khi đã sửa một bước thì có thể giữ nó ổn định.</p>
 
-      <h3 id="p3-why">Vì sao workflow thắng theo mặc định</h3>
-      <div class="cards">
-        <div class="cardx"><div class="t">Rẻ hơn</div><div class="b">Mỗi bước chỉ mang context của riêng bước đó, không phải một transcript cứ dài thêm của mọi thứ trước đó.</div></div>
-        <div class="cardx"><div class="t">Chạy song song</div><div class="b">Các bước độc lập chạy đồng thời. Vòng lặp vốn tuần tự: mỗi quyết định phải chờ kết quả quan sát trước.</div></div>
-        <div class="cardx"><div class="t">Dễ debug</div><div class="b">Bước hỏng có tên, có input, có dòng log. Vòng lặp hỏng thì để lại bốn mươi lượt transcript phải đọc.</div></div>
-        <div class="cardx"><div class="t">Test được từng bước</div><div class="b">Sửa một bước xong thì nó đứng yên, không tái phát.</div></div>
-      </div>
+      <h3 id="p3-loops">Khi nào nên dùng agent?</h3>
+      <p>Agent phù hợp khi bạn không thể biết trước các bước. Trong nghiên cứu, truy vấn tiếp theo phụ thuộc vào kết quả của truy vấn trước. Khi debug, bạn chưa biết lỗi nằm ở file nào trong cả nghìn file. Khi tổng hợp một chủ đề mở, hình dạng của câu trả lời chỉ rõ dần khi bạn đọc tư liệu.</p>
+      <p>Không biết trước các bước mới là điều kiện thứ nhất. Điều kiện thứ hai là bạn kiểm tra được kết quả sau khi agent làm xong, vì bạn đã giao cho model việc chọn đường đi nên cần một cách khác để biết nó có tới đích hay không. <strong>Chỉ nên dùng agent khi có đủ cả hai điều kiện.</strong> Nếu thiếu một điều kiện, bạn đang trả chi phí của agent cho một việc mà workflow làm tốt hơn, hoặc một việc chưa ai biết thế nào là xong.</p>
 
-      <h3 id="p3-loops">Khi nào vòng lặp đáng tiền</h3>
-      <p>Vòng lặp thuộc về những nơi <strong>không thể biết trước các bước</strong>:</p>
-      <ul>
-        <li><strong>Nghiên cứu:</strong> truy vấn tiếp theo phụ thuộc vào kết quả của truy vấn trước.</li>
-        <li><strong>Debug:</strong> không ai biết lỗi nằm trong file nào trong cả nghìn file.</li>
-        <li><strong>Tổng hợp mở:</strong> hình dạng câu trả lời chỉ hiện ra từ chính tư liệu.</li>
-      </ul>
-      <div class="note">
-        <p><strong>Dấu hiệu nhận biết, gồm hai vế:</strong> (1) bạn <em>không liệt kê được</em> các nhánh từ trước, <strong>và</strong> (2) bạn <em>kiểm tra được</em> kết quả sau đó. Thiếu một trong hai vế là bạn đang trả giá agent cho việc của workflow.</p>
-      </div>
-
-      <h3 id="p3-cost">Chi phí thật</h3>
-      <p>Hệ số nhân này không phải lời đồn: Anthropic công bố nó dựa trên chính traffic của họ trong bài <em>How we built our multi-agent research system</em><span class="src">[3]</span>.</p>
-
+      <h3 id="p3-cost">Dùng agent thì tốn thêm bao nhiêu?</h3>
+      <p>Anthropic công bố số liệu từ chính hệ thống của họ trong bài <em>How we built our multi-agent research system</em><span class="src">[3]</span>. So với một lượt chat, agent dùng khoảng 4 lần số token, còn hệ nhiều agent dùng khoảng 15 lần.</p>
       <figure>
         <svg viewBox="0 0 600 164" role="img" aria-label="So sánh token: chat 1x, agent khoảng 4x, multi-agent khoảng 15x">
           <text x="120" y="40" text-anchor="end" font-size="14.5" class="dim">Chat</text>
@@ -497,10 +390,10 @@
           <rect x="130" y="120" width="420" height="22" rx="3" style="fill:var(--accent)"/>
           <text x="556" y="137" font-size="14.5" font-weight="700">~15×</text>
         </svg>
-        <figcaption><b>Hình 4.</b> Lượng token tương đối so với một lượt chat, theo số liệu Anthropic công bố. Kiến trúc multi-agent chỉ có lý về kinh tế khi giá trị của task đủ trả hoá đơn.</figcaption>
+        <figcaption><strong>Hình 4.</strong> Lượng token tương đối so với một lượt chat, theo số liệu của Anthropic.</figcaption>
       </figure>
-      <p>Cùng bài đó cũng thừa nhận rằng những lĩnh vực cần context chung hoặc cần các agent phối hợp chặt, <strong>trong đó có phần lớn việc viết code</strong>, hiện chưa hợp với multi-agent.</p>
-
+      <p>Trong <a href="../../loop/noi-dung/lab/lab3.html#bo-loop">Lab 3 của Module 2</a>, mình đo trên một bài toán nhỏ và thấy loop tốn khoảng 3,7 lần một lời gọi có sẵn bằng chứng. Hệ số này phụ thuộc vào từng bài toán, nên bạn cần đo trên hệ của mình.</p>
+      <p>Với mức chi phí như vậy, hệ nhiều agent chỉ hợp lý khi giá trị của công việc đủ lớn. Cùng bài đó cũng cho biết những lĩnh vực cần dùng chung context hoặc cần các agent phối hợp chặt, <strong>trong đó có phần lớn việc viết code</strong>, hiện chưa hợp với hệ nhiều agent.</p>
       <figure>
         <svg viewBox="0 0 600 124" role="img" aria-label="Bậc thang: một lời gọi model, workflow, một agent, nhiều agent">
           <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -517,12 +410,12 @@
           <line class="ln" x1="430" y1="40" x2="460" y2="28" marker-end="url(#arr2)"/>
           <text x="196" y="120" font-size="12.5" font-style="italic" class="acc-t">← đa số hệ thống nên dừng ở đây</text>
         </svg>
-        <figcaption><b>Hình 5.</b> Bậc thang leo dần. Mỗi bậc phải chứng minh được vì sao cần leo lên bậc kế tiếp.</figcaption>
+        <figcaption><strong>Hình 5.</strong> Bốn mức phức tạp tăng dần. Phần lớn hệ thống nên dừng ở hai bậc đầu.</figcaption>
       </figure>
-      <p>Đây là câu hỏi whitepaper của Google chưa bao giờ hỏi thẳng ra, và khoá học này hỏi nó <strong>đầu tiên</strong>.</p>
+      <p>Bạn nên bắt đầu từ bậc thấp nhất trong Hình 5 và chỉ lên bậc tiếp theo khi chỉ ra được bậc hiện tại không đáp ứng được điều gì. Bài gốc nhận xét rằng whitepaper của Google không hỏi thẳng câu này, còn khoá học đặt nó lên đầu.</p>
 
-      <h3 id="p3-course">Cách học khoá này</h3>
-      <p>Học theo thứ tự, và luôn có một thứ để build. Module này là tấm bản đồ. Module 1 đến 5 mỗi module lo một lớp, theo đúng thứ tự các câu hỏi xuất hiện: nó thấy gì, ai quyết định, ai phân loại, nó với tới đâu, sao biết là chạy. Mỗi module cho bạn các mặc định dùng được ngay; handbook chứa lý lẽ đằng sau, và bạn có thể đào vào handbook ngay khi lớp đó bắt đầu gây đau trong hệ thống của mình.</p>
+      <h3 id="p3-course">Nên học các module theo thứ tự nào?</h3>
+      <p>Bạn nên học theo thứ tự, vì các câu hỏi xuất hiện lần lượt khi bạn xây một agent: nó thấy gì, ai quyết định bước tiếp, ai phân loại việc đến, nó với tới được đâu, và làm sao biết nó chạy đúng. Mỗi module cho bạn những lựa chọn mặc định dùng được ngay, còn handbook giải thích lý do đằng sau. Bạn cũng nên luôn có một thứ đang xây để áp dụng.</p>
       <table>
         <thead><tr><th>Module</th><th>Nội dung</th></tr></thead>
         <tbody>
@@ -536,23 +429,46 @@
         </tbody>
       </table>
 
+      <h2 id="tom-lai">Tóm lại</h2>
+      <p>Agent là một ứng dụng trong đó model tự chọn bước tiếp theo, bên trong một vòng lặp liên tục dựng lại context cho nó. Chất lượng của agent phụ thuộc vào cả hệ thống xung quanh, gồm năm lớp quyết định nó thấy gì, đi tiếp thế nào, nhận việc nào, chạm được tới đâu và được kiểm tra ra sao. Trước khi xây, bạn nên thử viết các bước ra. Nếu viết được thì workflow rẻ và dễ kiểm soát hơn, còn agent dành cho những việc không biết trước các bước nhưng kiểm tra được kết quả.</p>
+
+      <h2 id="tu-kiem">Tự kiểm tra</h2>
       <div class="check">
-        <div class="check-h">✎ Tự kiểm tra: Bài 3 <span class="muted" style="letter-spacing:0;text-transform:none;">(câu hỏi thêm, không có trong bài gốc)</span></div>
+        <div class="check-h">✎ Sáu câu, viết ra trước khi mở đáp án. Hai câu cuối được thêm, không có trong bài gốc</div>
         <ol>
+          <li>Kể tên bốn thành phần whitepaper gán cho một agent. Vòng think–act–observe nằm trong thành phần nào?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn nhớ lại phép so sánh với cơ thể, trong đó có một phần nối bộ não với đôi tay.</div></details>
+            <details><summary>đáp án</summary><div>Bốn thành phần là Model, Tools, Orchestration và Deployment. Vòng lặp nằm trong <strong>Orchestration</strong>, vì đây là phần gom context, gọi model, chạy tool và đưa kết quả trở lại.</div></details>
+          </li>
+          <li>Hệ thống của bạn gọi model ba lần theo một thứ tự cố định, không rẽ nhánh. Nó ở cấp nào, và có phải agent không?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn thử hỏi ai đang quyết định bước tiếp theo trong hệ thống này.</div></details>
+            <details><summary>đáp án</summary><div>Đây là một workflow, cụ thể là một chuỗi prompt, vì thứ tự do code của bạn định sẵn và model không chọn bước nào. Thang cấp độ đo mức tự chủ, mà ở đây model không có quyền gì với luồng chạy. Nếu không có tool thì mỗi lần gọi chỉ có khả năng của cấp 0, và code nối ba lần gọi đó lại.</div></details>
+          </li>
+          <li>Agent của bạn cứ xin lại một file đã nằm trong context từ hai bước trước. Lớp nào hỏng, và vì sao nó trông giống lỗi của model?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Orchestration dựng lại context ở mỗi vòng. Bạn thử xem ở bước hiện tại, file đó còn nằm trong cửa sổ không.</div></details>
+            <details><summary>đáp án</summary><div>Lớp <strong>Context</strong> hỏng. Khi context được dựng lại giữa các bước, file đã bị cắt mất hoặc nằm lẫn giữa quá nhiều nội dung khác. Model chỉ thấy cửa sổ hiện tại nên nó hỏi lại, và điều đó trông như model hay quên. Đổi model không giúp được, bạn cần sửa cách chọn những gì được gửi đi.</div></details>
+          </li>
+          <li>Một đồng nghiệp khẳng định eval engineering đã thay thế prompt engineering. Dùng năm câu hỏi để giải thích vì sao hai thứ này không thay thế nhau.
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn thử xác định prompt trả lời câu hỏi nào trong năm câu, và evals trả lời câu nào.</div></details>
+            <details><summary>đáp án</summary><div>Prompt thuộc lớp <strong>Context</strong>, trả lời câu "nó thấy gì?", còn evals trả lời câu "sao biết nó chạy đúng?". Evals cho bạn biết prompt mới có tốt hơn không nhưng không viết prompt thay bạn, giống như bài kiểm tra định kỳ không thay được bản giao việc.</div></details>
+          </li>
           <li>Bạn cần tóm tắt 500 hợp đồng theo cùng một mẫu 6 mục. Nên dùng agent hay workflow? Vì sao?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>đáp án</summary><div><strong>Workflow.</strong> Các bước viết ra được (đọc → trích 6 mục → định dạng), và 500 hợp đồng độc lập với nhau nên chạy song song được. Vế (1) của dấu hiệu không thoả, nên dùng agent là trả giá thừa.</div></details>
+            <details><summary>đáp án</summary><div>Nên dùng <strong>workflow</strong>. Bạn viết ra được các bước là đọc, trích 6 mục và định dạng, nên điều kiện thứ nhất để dùng agent không thoả. Ngoài ra 500 hợp đồng độc lập với nhau, nên workflow còn chạy song song được.</div></details>
           </li>
           <li>Bạn cần tìm nguyên nhân khiến một bài test thỉnh thoảng thất bại trong một repo lớn. Nên dùng agent hay workflow?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>đáp án</summary><div><strong>Agent (vòng lặp).</strong> Không liệt kê được trước file nào cần đọc, vì bước tiếp phụ thuộc vào điều vừa thấy. Nhưng kết quả kiểm tra được: test có hết lỗi chập chờn hay không. Cả hai vế đều thoả.</div></details>
+            <details><summary>đáp án</summary><div>Nên dùng <strong>agent</strong>. Bạn không liệt kê trước được những file cần đọc, vì bước tiếp theo phụ thuộc vào điều vừa thấy. Kết quả thì kiểm tra được bằng cách chạy lại test nhiều lần xem lỗi còn xuất hiện không, nên cả hai điều kiện đều thoả.</div></details>
           </li>
         </ol>
       </div>
 
-      <!-- ================= ÔN TẬP ================= -->
       <h2 id="on-tap">Ôn tập: flashcard</h2>
-      <p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật.</p>
       <div class="fbar">
         <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
         <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>

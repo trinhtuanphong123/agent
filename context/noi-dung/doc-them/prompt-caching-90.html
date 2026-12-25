@@ -155,7 +155,7 @@
     .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
 
     @media (max-width:960px){
-      .layout{grid-template-columns:1fr;gap:16px}
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px}
       nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
       nav.toc.open{display:block}
       .reader{padding:26px 20px 56px}
@@ -175,50 +175,37 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-<a href="#tom-tat">Tóm tắt 1 phút</a>
-<a href="#p1">1. Prompt caching là gì</a>
-<a class="sub" href="#p1-l0">Level 0 và 1</a>
-<a href="#p2">2. Cái gì thật sự được cache</a>
-<a class="sub" href="#p2-kv">KV cache, prefill, decode</a>
-<a class="sub" href="#p2-luat">Ba luật "kỳ lạ"</a>
-<a href="#p3">3. 90% là của phần nào?</a>
-<a class="sub" href="#p3-buoc">Tính một bước agent</a>
-<a class="sub" href="#p3-hoavon">Điểm hoà vốn</a>
-<a href="#p4">4. Senior: baseline và cache "chết"</a>
-<a class="sub" href="#p4-chet">Năm thứ giết cache</a>
-<a href="#p5">5. Staff: giá mới và metric</a>
-<a href="#p6">6. Thật ra tiết kiệm bao nhiêu?</a>
-<a href="#p7">7. Bài học xương máu</a>
-<a href="#p8">8. Đối chiếu với lab của bạn</a>
-<a href="#tu-cham">Tự chấm điểm</a>
-<a href="#on-tap">Ôn tập: flashcard</a>
-<a href="#nguon">Nguồn</a>
+    <a href="#p1">Prompt caching là gì?</a>
+    <a class="sub" href="#p1-l0">Prompt caching khác response caching ở đâu?</a>
+    <a href="#p2">Provider thật ra lưu lại cái gì?</a>
+    <a class="sub" href="#p2-kv">Key, Value và hai pha xử lý</a>
+    <a class="sub" href="#p2-luat">Ba quy tắc của prompt caching đến từ đâu?</a>
+    <a href="#p3">Con số 90% áp dụng cho phần nào của hoá đơn?</a>
+    <a class="sub" href="#p3-buoc">Một bước của agent tiết kiệm được bao nhiêu?</a>
+    <a class="sub" href="#p3-hoavon">Phải đọc lại mấy lần thì có lời?</a>
+    <a href="#p4">Khi nào cache có lợi, và điều gì làm nó mất tác dụng?</a>
+    <a class="sub" href="#p4-chet">Những thay đổi nào làm mất cache giữa chừng?</a>
+    <a href="#p5">Nên dùng con số nào thay cho 90%?</a>
+    <a href="#p6">Tỉ lệ trúng cao tới đâu thì tiết kiệm được 90%?</a>
+    <a href="#p7">Cache hỏng trong thực tế trông như thế nào?</a>
+    <a href="#p8">Các lab của Module 1 cho thấy điều gì về cache?</a>
+    <a href="#tom-lai">Tóm lại</a>
+    <a href="#tu-cham">Tự chấm điểm</a>
+    <a href="#on-tap">Ôn tập: flashcard</a>
+    <a href="#nguon">Nguồn</a>
   </nav>
 
   <main class="reader">
     <article class="prose">
-<p class="kick">Module 1 · Context · đọc thêm: câu hỏi phỏng vấn 01</p>
-<h1>Prompt caching tiết kiệm 90%? Con số đó đúng cho phần nào</h1>
+      <p class="kick">Module 1 · Context · đọc thêm: câu hỏi phỏng vấn 01</p>
+      <h1>Prompt caching có thật sự giảm 90% chi phí không?</h1>
+      <p>Trong một buổi phỏng vấn, bạn được hỏi: "Giải thích prompt caching giúp mình. Và nếu mình nói prompt caching giúp tiết kiệm 90% chi phí, bạn có ý kiến gì không?" Đây là câu hỏi mà bài gốc của CloudThinker<span class="src">[1]</span> dùng để phân biệt các mức hiểu biết. Phần đầu kiểm tra kiến thức, còn phần sau kiểm tra xem bạn có hỏi lại con số 90% được tính trên cái gì.</p>
 
-<h2 id="tom-tat">Tóm tắt 1 phút</h2>
-<div class="note">
-<p><strong>Ba ý cần mang theo:</strong></p>
-<ol>
-<li><strong>Prompt caching giữ lại KV cache của phần đầu prompt, không giữ câu trả lời.</strong> Request sau bắt đầu bằng đúng những byte đó thì khỏi prefill lại phần ấy. Đổi một byte ở đầu là mọi thứ phía sau trượt.</li>
-<li><strong>"90%" là mức giảm giá của token đọc từ cache, không phải mức tiết kiệm của hoá đơn.</strong> Ghi cache đắt hơn (1.25× hoặc 2×), output không bao giờ được giảm. Một bước agent điển hình tiết kiệm khoảng 71%; kể cả trúng 100% cũng chỉ khoảng 86%.</li>
-<li><strong>Cache lời nhất ở agent chạy dài và chết âm thầm.</strong> Đổi model, thêm bớt tool, sửa system prompt, quá TTL, fan-out cùng lúc đều làm trượt cache. Không có lỗi nào bắn ra, nên phải đo chi phí thực tế chia cho chi phí nếu không cache, theo từng flow.</li>
-</ol>
-</div>
-<div class="note plain"><p><strong>Câu hỏi xuyên suốt</strong> (câu phỏng vấn của bài gốc): "Giải thích prompt caching giúp mình. Và nếu mình nói prompt caching giúp tiết kiệm 90% chi phí, bạn có ý kiến gì không?" Vế đầu là kiến thức, vế sau là cái bẫy<span class="src">[1]</span>.</p></div>
-
-<p class="part">Phần 1</p>
-<h2 id="p1">Prompt caching là gì</h2>
-<p class="sublede">Provider giữ lại phần việc đã tính cho prefix của prompt; request sau có đúng prefix đó thì trả ít tiền hơn và nhận token đầu tiên sớm hơn.</p>
-
-<p>Mỗi lần gửi prompt, model phải "đọc" toàn bộ prompt từ đầu. Prompt càng dài thì càng tốn tiền và càng lâu mới ra token đầu tiên. Prompt caching là provider giữ lại phần việc đã tính cho phần đầu (<code>prefix</code>) của prompt. Lần sau, nếu request bắt đầu bằng đúng y chang những byte đó, model khỏi tính lại<span class="src">[1]</span>.</p>
-<p>Với agent, chuyện này quyết định chi phí. Agent chạy theo vòng lặp: gọi model → gọi tool → gửi lại toàn bộ lịch sử cùng kết quả tool → gọi model tiếp. Bước 30 gần như là bước 29 cộng thêm một chút.</p>
-<figure>
-<svg viewBox="0 0 640 170" role="img" aria-label="Bước 29 và bước 30 của agent: phần đầu giống hệt được đọc từ cache, chỉ phần mới được ghi">
+      <h2 id="p1">Prompt caching là gì?</h2>
+      <p>Mỗi lần nhận prompt, model phải xử lý toàn bộ nội dung từ đầu, nên prompt càng dài thì càng tốn tiền và càng lâu mới có token đầu tiên. Prompt caching cho phép provider giữ lại kết quả xử lý của phần đầu prompt, gọi là <code>prefix</code>. Nếu request sau bắt đầu bằng đúng những byte đó thì model không phải tính lại phần này<span class="src">[1]</span>.</p>
+      <p>Cơ chế này ảnh hưởng nhiều tới chi phí của agent, vì agent chạy theo vòng lặp và mỗi lượt gửi lại toàn bộ lịch sử cùng kết quả tool mới nhất. Request ở bước 30 gần như là request ở bước 29 cộng thêm một đoạn ngắn.</p>
+      <figure>
+        <svg viewBox="0 0 640 170" role="img" aria-label="Bước 29 và bước 30 của agent: phần đầu giống hệt được đọc từ cache, chỉ phần mới được ghi">
 <text x="0" y="36" font-size="13" class="dim">Bước 29</text>
 <rect x="70" y="14" width="80" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
 <text x="110.0" y="36.0" text-anchor="middle" font-size="13">Tools</text>
@@ -246,16 +233,15 @@
 <rect x="212.2" y="154" width="12" height="12" rx="2" style="fill:var(--num);opacity:.45"/>
 <text x="230.2" y="164" font-size="12.5" class="dim">mới, ghi vào cache (1.25×)</text>
 </svg>
-<figcaption><b>Hình 1.</b> Bước 30 của agent gần như là bước 29 cộng thêm một đoạn. Phần đầu giống hệt được đọc lại từ cache, chỉ kết quả mới phải tính và ghi vào cache<span class="src">[1]</span>.</figcaption>
-</figure>
+        <figcaption><strong>Hình 1.</strong> Phần đầu của bước 30 giống hệt bước 29 nên được đọc từ cache, chỉ kết quả mới phải tính và ghi thêm<span class="src">[1]</span>.</figcaption>
+      </figure>
 
-<h3 id="p1-l0">Level 0 và Level 1: hai câu trả lời thường gặp</h3>
-<div class="cards">
-<div class="cardx"><div class="t">Level 0</div><div class="h">"Đọc được trên Twitter"</div><div class="b">"Caching là lưu câu trả lời lại, lần sau ai hỏi giống thì trả luôn." Đó là <em>response caching</em> (hoặc semantic caching), một thứ khác hẳn. Prompt caching không lưu câu trả lời: mỗi lần model vẫn sinh câu trả lời mới. Lại còn gật đầu với 90% mà không hỏi lại.</div></div>
-<div class="cardx"><div class="t">Level 1</div><div class="h">Hiểu cơ chế, tin con số</div><div class="b">"Provider lưu phần prompt đã xử lý; prefix giống y hệt thì đọc từ cache với giá 10% input, nên tiết kiệm 90%." Dùng được. Điểm cộng nếu biết prefix phải khớp từng byte. Nhưng đang nhầm <strong>mức giảm giá</strong> với <strong>mức tiết kiệm</strong>, và chưa nói được cái gì thật sự được cache.</div></div>
-</div>
-<figure>
-<svg viewBox="0 0 640 170" role="img" aria-label="Đồng hồ trong system prompt đổi một phút làm mọi thứ phía sau trượt cache">
+      <h3 id="p1-l0">Prompt caching khác response caching ở đâu?</h3>
+      <p>Hai kỹ thuật này hay bị nhầm với nhau. Response caching, hay semantic caching, lưu câu trả lời và đưa lại cho những câu hỏi giống hoặc gần giống. Prompt caching chỉ lưu phần việc đã tính cho đầu vào, còn model vẫn sinh câu trả lời mới mỗi lần. Bài gốc xếp người nhầm hai thứ này ở Level 0.</p>
+      <p>Level 1 là người hiểu đúng cơ chế và biết token đọc từ cache có giá bằng 10% input, rồi từ đó suy ra rằng chi phí giảm 90%. Cách suy luận này nhầm mức giảm giá của một loại token với mức giảm của cả hoá đơn, và mục <a href="#p3">về hoá đơn</a> sẽ tính cụ thể hai con số khác nhau bao nhiêu.</p>
+      <p>Prefix phải khớp từng byte thì mới dùng lại được. Hình dưới cho thấy một chiếc đồng hồ trong system prompt ảnh hưởng tới những phần nào.</p>
+      <figure>
+        <svg viewBox="0 0 640 170" role="img" aria-label="Đồng hồ trong system prompt đổi một phút làm mọi thứ phía sau trượt cache">
 <text x="0" y="36" font-size="13" class="dim">Request 1</text>
 <rect x="80" y="14" width="80" height="34" rx="3" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.2"/>
 <text x="120.0" y="36.0" text-anchor="middle" font-size="13">Tools</text>
@@ -283,39 +269,32 @@
 <rect x="206.0" y="152" width="12" height="12" rx="2" style="fill:var(--num);opacity:.45"/>
 <text x="224.0" y="162" font-size="12.5" class="dim">nội dung mới</text>
 </svg>
-<figcaption><b>Hình 2.</b> Đồng hồ trong system prompt nhích một phút. Phần tools phía trước vẫn trúng, nhưng từ byte đầu tiên khác trở đi, mọi thứ đều trượt<span class="src">[1]</span>.</figcaption>
-</figure>
+        <figcaption><strong>Hình 2.</strong> Khi giờ trong system prompt đổi một phút, phần tools ở phía trước vẫn trúng cache, còn mọi thứ từ byte khác nhau đầu tiên trở đi đều trượt<span class="src">[1]</span>.</figcaption>
+      </figure>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: prompt caching là gì (câu hỏi thêm, câu đầu dựa trên mục Tự chấm điểm của bài gốc)</div>
+        <ol>
+          <li>Prompt caching và response caching khác nhau ở đâu? Với prompt caching, model có sinh lại câu trả lời không?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem thứ được lưu là đầu ra, hay là một phần việc tính toán của đầu vào.</div></details>
+            <details><summary>đáp án</summary><div>Response caching lưu câu trả lời và đưa lại cho câu hỏi giống hoặc gần giống. Prompt caching lưu phần việc đã tính cho prefix của prompt, nên model vẫn sinh câu trả lời mới mỗi lần và chỉ không phải tính lại phần đầu.</div></details>
+          </li>
+          <li>Agent để <code>time: 12:01</code> trong system prompt. Request sau giờ đổi thành 12:02. Phần nào còn trúng cache, phần nào trượt?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xếp các phần theo thứ tự trong request, rồi tìm byte đầu tiên khác nhau.</div></details>
+            <details><summary>đáp án</summary><div>Phần nằm trước chỗ đổi, tức danh sách tool theo thứ tự của Anthropic, vẫn trúng. Phần còn lại của system prompt, toàn bộ lịch sử và tin mới đều trượt nên phải tính và ghi lại. Bạn có thể sửa bằng cách đưa giờ vào tin nhắn tiếp theo.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-<div class="check-h">✎ Tự kiểm tra: Phần 1</div>
-<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-<ol>
-<li>Prompt caching và response caching khác nhau ở đâu? Với prompt caching, model có sinh lại câu trả lời không? <span class='muted small'>(câu hỏi thêm, từ mục Tự chấm điểm của bài gốc)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Hỏi thứ được lưu là gì: đầu ra, hay một phần việc tính toán của đầu vào?</div></details>
-<details><summary>đáp án</summary><div><strong>Response caching</strong> lưu <em>câu trả lời</em> và trả lại cho câu hỏi giống (hoặc gần giống). <strong>Prompt caching</strong> lưu phần việc đã tính cho <em>prefix của prompt</em>. Model vẫn sinh câu trả lời mới mỗi lần, chỉ khỏi tính lại phần đầu.</div></details>
-</li>
-<li>Agent để <code>time: 12:01</code> trong system prompt. Request sau giờ đổi thành 12:02. Phần nào còn trúng cache, phần nào trượt? <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Xếp các phần theo thứ tự chúng nằm trong request, rồi tìm byte đầu tiên khác nhau.</div></details>
-<details><summary>đáp án</summary><div>Phần nằm <em>trước</em> chỗ đổi (danh sách tool, theo thứ tự của Anthropic) vẫn trúng. Từ byte đầu tiên khác trở đi, tức phần còn lại của system, toàn bộ lịch sử và tin mới, đều trượt, phải prefill và ghi lại. Cách sửa: đưa giờ vào tin nhắn tiếp theo.</div></details>
-</li>
-</ol>
-</div>
+      <h2 id="p2">Provider thật ra lưu lại cái gì?</h2>
 
-<p class="part">Phần 2</p>
-<h2 id="p2">Cái gì thật sự được cache: KV cache</h2>
-<p class="sublede">Từ level middle trở lên phải giải thích được thứ được cache là Key/Value của từng token, và từ đó suy ra các luật của prompt caching.</p>
-
-<h3 id="p2-kv">Attention, prefill, decode</h3>
-<p>LLM là transformer. Ở mỗi layer, mỗi token sinh ra ba vector: Query, Key, Value. Khi model sinh token mới, Query của token đó được so với Key của mọi token phía trước, rồi lấy tổng có trọng số các Value tương ứng. Đó là <code>attention</code><span class="src">[1]</span>.</p>
-<div class="cards">
-<div class="cardx"><div class="t">Pha 1</div><div class="h">Prefill</div><div class="b">Đọc cả prompt một lượt, tính Key/Value cho từng token ở từng layer. Nặng về tính toán, và quyết định bạn chờ bao lâu mới thấy token đầu tiên.</div></div>
-<div class="cardx"><div class="t">Pha 2</div><div class="h">Decode</div><div class="b">Sinh từng token một. Key/Value của các token trước được giữ trong bộ nhớ GPU để khỏi tính lại. Chỗ lưu đó là <strong>KV cache</strong>.</div></div>
-<div class="cardx"><div class="t">Prompt caching</div><div class="h">Giữ KV qua nhiều request</div><div class="b">Bình thường KV cache chỉ sống trong một request. Server chia prompt thành từng block token, băm mỗi block <em>cùng toàn bộ phần đứng trước nó</em>, lưu KV theo mã băm. Request mới dò từ đầu, block nào khớp thì lấy ra dùng.</div></div>
-</div>
-<figure>
-<svg viewBox="0 0 640 210" role="img" aria-label="Prefill tính Key và Value cho cả prompt, lưu vào KV cache; request sau dùng lại, bỏ qua prefill">
+      <h3 id="p2-kv">Key, Value và hai pha xử lý</h3>
+      <p>LLM là một transformer, trong đó mỗi token ở mỗi layer có ba vector là Query, Key và Value. Khi sinh token mới, model so Query của token đó với Key của mọi token phía trước rồi lấy tổng có trọng số của các Value tương ứng. Phép tính này gọi là <code>attention</code><span class="src">[1]</span>.</p>
+      <p>Việc xử lý một request chia thành hai pha. Ở pha <strong>prefill</strong>, model đọc cả prompt một lượt và tính Key, Value cho từng token ở từng layer. Pha này cần nhiều tính toán và quyết định thời gian chờ tới token đầu tiên. Ở pha <strong>decode</strong>, model sinh từng token một, và Key, Value của các token trước được giữ trong bộ nhớ GPU để không phải tính lại. Chỗ lưu này gọi là <strong>KV cache</strong>.</p>
+      <p>Bình thường KV cache chỉ tồn tại trong một request. Prompt caching giữ nó lại cho các request sau: server chia prompt thành từng block token, băm mỗi block cùng toàn bộ phần đứng trước nó, rồi lưu KV theo mã băm. Khi có request mới, server dò từ đầu và dùng lại những block khớp.</p>
+      <figure>
+        <svg viewBox="0 0 640 210" role="img" aria-label="Prefill tính Key và Value cho cả prompt, lưu vào KV cache; request sau dùng lại, bỏ qua prefill">
 <defs><marker id="arr-kv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
 <text x="0" y="22" font-size="13" class="dim">Request 1</text>
 <rect class="box" x="0" y="34" width="120" height="46" rx="6"/><text x="60" y="54" text-anchor="middle" font-size="13.5">Prompt</text><text x="60" y="71" text-anchor="middle" font-size="12" class="dim">50K token</text>
@@ -333,55 +312,42 @@
 <line class="ln acc" x1="170" y1="187" x2="300" y2="166" marker-end="url(#arr-kv)" style="stroke-dasharray:4 3"/>
 <text x="640" y="192" text-anchor="end" font-size="12.5" class="acc-t">prompt caching = giữ hộp này lại</text>
 </svg>
-<figcaption><b>Hình 3.</b> Prefill tính Key/Value cho cả prompt và lưu vào KV cache để decode dùng. Thường hộp này mất khi request kết thúc. Prompt caching giữ nó lại, nên request sau có cùng prefix khỏi phải prefill phần đó<span class="src">[1]</span>.</figcaption>
-</figure>
+        <figcaption><strong>Hình 3.</strong> Prefill tính Key và Value cho cả prompt rồi lưu vào KV cache để decode dùng. Prompt caching giữ phần lưu này lại sau khi request kết thúc, nên request sau có cùng prefix không phải prefill lại phần đó<span class="src">[1]</span>.</figcaption>
+      </figure>
 
-<h3 id="p2-luat">Ba luật "kỳ lạ" suy ra từ hình</h3>
-<details class="layer" open>
-<summary><span class="n" style="background:var(--c-context)">1</span><span class="name">Khớp từng byte</span><span class="q">Vì sao prefix phải giống hệt?</span><span class="chev">›</span></summary>
-<div class="body"><p>Attention là <em>causal</em>: Key/Value của token thứ 100 phụ thuộc vào cả 99 token đứng trước. Đổi token thứ 5 thì KV của mọi token phía sau đều sai, phải tính lại. Mã băm của mỗi block cũng gồm cả phần trước nó, nên một block khác là mọi block sau "không còn tên" trong cache.</p></div>
-</details>
-<details class="layer">
-<summary><span class="n" style="background:var(--c-gate)">2</span><span class="name">Hết hạn, phí ghi</span><span class="q">Vì sao cache có TTL và ghi cache tốn thêm tiền?</span><span class="chev">›</span></summary>
-<div class="body"><p>KV cache rất to. Với Llama 3 70B, mỗi token tốn khoảng 320 KB: 80 layer × 8 KV head × 128 chiều × 2 (K và V) × 2 byte = 327.680 byte. 100K token là khoảng 32 GB, nằm trên bộ nhớ GPU vốn rất đắt. Giữ lâu là tốn chỗ, nên provider tính phí ghi và cho hết hạn<span class="src">[1]</span>.</p></div>
-</details>
-<details class="layer">
-<summary><span class="n" style="background:var(--c-loop)">3</span><span class="name">Rẻ và nhanh</span><span class="q">Vì sao đọc cache vừa rẻ vừa nhanh?</span><span class="chev">›</span></summary>
-<div class="body"><p>Bỏ qua được prefill cho phần prefix, tức phần việc nặng nhất đã làm xong từ trước. Ít tính toán hơn nên rẻ hơn, và token đầu tiên ra sớm hơn.</p></div>
-</details>
-<p class="small muted" style="margin-top:12px">Bonus nếu biết thêm: vLLM quản lý KV bằng <code>PagedAttention</code>, SGLang dùng cây prefix (<code>RadixAttention</code>), các provider lớn đẩy KV xuống RAM hoặc SSD khi GPU đầy<span class="src">[1]</span>.</p>
+      <h3 id="p2-luat">Ba quy tắc của prompt caching đến từ đâu?</h3>
+      <p>Từ cơ chế trên có thể giải thích ba quy tắc mà người dùng thường thấy khó hiểu.</p>
+      <p>Prefix phải khớp từng byte vì Key và Value của mỗi token phụ thuộc vào mọi token đứng trước nó. Khi token thứ 5 thay đổi, KV của tất cả token phía sau đều phải tính lại. Mã băm của mỗi block cũng tính cả phần đứng trước, nên khi một block khác đi thì các block sau không còn khớp.</p>
+      <p>Cache có thời hạn (TTL) và việc ghi tốn thêm tiền vì KV cache rất lớn. Với Llama 3 70B, mỗi token cần khoảng 320 KB: 80 layer × 8 KV head × 128 chiều × 2 (K và V) × 2 byte = 327.680 byte. Với 100K token, con số này là khoảng 32 GB trên bộ nhớ GPU vốn đắt tiền, nên provider tính phí ghi và cho cache hết hạn<span class="src">[1]</span>.</p>
+      <p>Đọc từ cache vừa rẻ vừa nhanh vì model bỏ qua được prefill cho phần prefix, là phần cần nhiều tính toán nhất.</p>
+      <p>Bài gốc cũng nhắc tới cách một số hệ thống quản lý KV: vLLM dùng <code>PagedAttention</code>, SGLang dùng cây prefix (<code>RadixAttention</code>), còn các provider lớn chuyển KV xuống RAM hoặc SSD khi GPU đầy<span class="src">[1]</span>.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: KV cache (câu hỏi thêm)</div>
+        <ol>
+          <li>Giải thích bằng một câu: vì sao đổi một ký tự ở đầu prompt làm mất cache của cả phần sau, chứ không chỉ của ký tự đó?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem Key và Value của một token được tính từ những token nào.</div></details>
+            <details><summary>đáp án</summary><div>Vì KV của mỗi token phụ thuộc vào mọi token đứng trước nó, nên khi một token ở đầu thay đổi thì KV của tất cả token phía sau đều khác và không dùng lại được.</div></details>
+          </li>
+          <li>Prefill và decode: pha nào quyết định thời gian tới token đầu tiên, và prompt caching rút ngắn pha nào?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem pha nào phải chạy xong trước khi có token output đầu tiên.</div></details>
+            <details><summary>đáp án</summary><div>Prefill quyết định thời gian tới token đầu tiên, và prompt caching bỏ được phần prefill của prefix. Decode vẫn chạy như cũ, nên output không được cache và cũng không được giảm giá.</div></details>
+          </li>
+          <li>Tính KV cache cho 100K token của một model có 80 layer, 8 KV head, 128 chiều, lưu 2 byte mỗi số.
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn tính cho một token trước, và nhớ rằng có cả K và V.</div></details>
+            <details><summary>đáp án</summary><div>Mỗi token cần 80 × 8 × 128 × 2 × 2 = 327.680 byte, khoảng 320 KB. Nhân với 100.000 token được khoảng 32,8 GB (30,5 GiB), phù hợp với con số 32 GB trong bài gốc.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-<div class="check-h">✎ Tự kiểm tra: Phần 2</div>
-<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-<ol>
-<li>Giải thích bằng một câu: vì sao đổi một ký tự ở đầu prompt làm mất cache của cả phần sau, chứ không chỉ của ký tự đó? <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Key/Value của một token được tính từ những token nào?</div></details>
-<details><summary>đáp án</summary><div>Vì attention là causal: KV của mỗi token phụ thuộc vào mọi token đứng trước nó. Một token ở đầu đổi thì KV của tất cả token phía sau đều khác, không dùng lại được.</div></details>
-</li>
-<li>Prefill và decode: pha nào quyết định thời gian tới token đầu tiên, và prompt caching rút ngắn pha nào? <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Pha nào chạy trước khi có token output nào?</div></details>
-<details><summary>đáp án</summary><div><strong>Prefill</strong> quyết định thời gian tới token đầu tiên, và prompt caching bỏ được phần prefill của prefix. Decode thì vẫn chạy như cũ: output không được cache, cũng không được giảm giá.</div></details>
-</li>
-<li>Tính KV cache cho 100K token của một model có 80 layer, 8 KV head, 128 chiều, lưu 2 byte mỗi số. <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Nhân từng thừa số cho một token trước, nhớ có cả K và V.</div></details>
-<details><summary>đáp án</summary><div>80 × 8 × 128 × 2 × 2 = 327.680 byte ≈ 320 KB mỗi token. Nhân 100.000 ≈ 32,8 GB (≈ 30,5 GiB), tức khoảng 32 GB như bài gốc.</div></details>
-</li>
-</ol>
-</div>
+      <h2 id="p3">Con số 90% áp dụng cho phần nào của hoá đơn?</h2>
+      <p>Mức giảm 90% chỉ áp dụng cho token input đọc từ cache. Việc ghi vào cache đắt hơn input thường, phần lớn provider tính 1.25× cho cache 5 phút và 2× cho cache 1 giờ. Output không được giảm, trong khi giá output gấp khoảng 5 lần input<span class="src">[1]</span>.</p>
 
-<p class="part">Phần 3</p>
-<h2 id="p3">"Khoan, 90% là của phần nào?"</h2>
-<p class="sublede">90% chỉ áp dụng cho token input đọc từ cache; ghi cache đắt hơn bình thường, output không được giảm, nên một bước agent tiết kiệm khoảng 71%.</p>
-
-<p>Middle thì không gật đầu với con số. Ba điều cần nói ra: 90% chỉ áp dụng cho <strong>token input đọc từ cache</strong>. <strong>Ghi vào cache</strong> còn đắt hơn bình thường: phần lớn provider tính 1.25× cho cache 5 phút và 2× cho cache 1 giờ. <strong>Output</strong> không được giảm gì, mà output lại đắt gấp khoảng 5 lần input<span class="src">[1]</span>.</p>
-
-<h3 id="p3-buoc">Tính một bước agent</h3>
-<p>Một bước có 50K token input, trong đó 45K đọc từ cache, 5K mới phải ghi vào cache, và 1K token output.</p>
-<table>
+      <h3 id="p3-buoc">Một bước của agent tiết kiệm được bao nhiêu?</h3>
+      <p>Giả sử một bước có 50K token input, trong đó 45K đọc từ cache và 5K là nội dung mới phải ghi vào cache, cùng với 1K token output. Bảng dưới quy mọi thứ về giá input:</p>
+      <table>
 <thead><tr><th></th><th>Không cache</th><th>Có cache</th></tr></thead>
 <tbody>
 <tr><td>45K đọc từ cache</td><td>45K</td><td>45K × 0.1 = 4.5K</td></tr>
@@ -390,8 +356,8 @@
 <tr class="hl"><td><strong>Tổng (tính theo giá input)</strong></td><td><strong>55K</strong></td><td><strong>15.75K</strong></td></tr>
 </tbody>
 </table>
-<figure>
-<svg viewBox="0 0 640 150" role="img" aria-label="Một bước agent: 55K không cache so với 15.75K có cache">
+      <figure>
+        <svg viewBox="0 0 640 150" role="img" aria-label="Một bước agent: 55K không cache so với 15.75K có cache">
 <text x="110" y="34" text-anchor="end" font-size="13">Không cache</text>
 <rect x="120.0" y="14" width="360.0" height="30" style="fill:var(--faint);opacity:.35"/>
 <text x="300.0" y="34" text-anchor="middle" font-size="12">45K prefix</text>
@@ -410,41 +376,38 @@
 <rect x="424.2" y="120" width="12" height="12" rx="2" style="fill:var(--c-harness);opacity:.4"/>
 <text x="442.2" y="130" font-size="12.5" class="dim">output (5×)</text>
 </svg>
-<figcaption><b>Hình 4.</b> Một bước agent, tính theo giá input. Chỉ phần đọc co lại; phần ghi còn đắt hơn, output không được giảm. Kết quả: tiết kiệm 71%, không phải 90%<span class="src">[1]</span>.</figcaption>
-</figure>
-<div class="note warn"><p><strong>Và đó là khi trúng.</strong> Nếu trượt (cache hết hạn, đổi model, đổi tool), bước đó trả giá ghi 1.25× cho cả prefix, tức còn đắt hơn không dùng cache<span class="src">[1]</span>.</p></div>
+        <figcaption><strong>Hình 4.</strong> Chi phí một bước của agent, tính theo giá input. Chỉ phần đọc từ cache nhỏ đi, nên cả bước tiết kiệm khoảng 71%<span class="src">[1]</span>.</figcaption>
+      </figure>
+      <p>Kết quả này là khi cache trúng. Nếu cache hết hạn, hoặc bạn đổi model hay đổi tool, thì cả prefix bị tính theo giá ghi 1.25×, và bước đó đắt hơn cả khi không dùng cache<span class="src">[1]</span>.</p>
 
-<h3 id="p3-hoavon">Điểm hoà vốn</h3>
-<p>Cache 5 phút (ghi 1.25×) chỉ cần đọc lại <strong>1 lần</strong> là có lời: 1.25 + 0.1 = 1.35, rẻ hơn 2 lần gửi thường. Cache 1 giờ (ghi 2×) phải đọc lại <strong>ít nhất 2 lần</strong>: với 1 lần là 2.1 so với 2, vẫn lỗ; với 2 lần là 2.2 so với 3, có lời. Gọi một lần rồi bỏ thì cache làm bạn lỗ<span class="src">[1]</span>.</p>
-<p>Ở level này, bạn còn hỏi ngược lại người phỏng vấn: "90% đó đo kiểu gì anh? Tỉ lệ trúng bao nhiêu? Flow nào?"</p>
+      <h3 id="p3-hoavon">Phải đọc lại mấy lần thì có lời?</h3>
+      <p>Với cache 5 phút, chỉ cần đọc lại một lần là đã có lời, vì ghi một lần và đọc một lần tốn 1.25 + 0.1 = 1.35, thấp hơn 2 lần gửi thường. Với cache 1 giờ, bạn cần đọc lại ít nhất hai lần: đọc lại một lần tốn 2.1 so với 2 nên còn lỗ, còn đọc lại hai lần tốn 2.2 so với 3. Nếu prompt chỉ được gọi một lần thì việc ghi cache làm bạn tốn thêm tiền<span class="src">[1]</span>.</p>
+      <p>Vì vậy khi nghe con số 90%, bạn có thể hỏi lại nó được đo như thế nào, tỉ lệ trúng cache là bao nhiêu và trên luồng xử lý nào.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: hoá đơn (câu hỏi thêm)</div>
+        <ol>
+          <li>Làm lại phép tính cho một bước khác: 80K input, 76K đọc từ cache (0.05×), 4K mới ghi 1.25×, 500 token output (5×). Tiết kiệm bao nhiêu phần trăm?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn quy mọi thứ về giá input như trong bảng, rồi so với trường hợp không cache.</div></details>
+            <details><summary>đáp án</summary><div>Khi không cache, chi phí là 80K + 0.5K × 5 = 82.5K. Khi có cache, chi phí gồm 76K × 0.05 = 3.8K, 4K × 1.25 = 5K và 2.5K output, tổng 11.3K. Mức tiết kiệm là 1 − 11.3 / 82.5 ≈ <strong>86%</strong>, cao hơn ví dụ trong bài vì output ít và phần mới nhỏ.</div></details>
+          </li>
+          <li>Vì sao một lần trượt cache có thể đắt hơn hẳn không dùng cache?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem khi trượt, cả prefix bị tính theo giá nào.</div></details>
+            <details><summary>đáp án</summary><div>Khi trượt, cả prefix phải được tính lại và ghi vào cache với giá 1.25× hoặc 2×, trong khi nếu không bật cache thì giá chỉ là 1×. Phần prefix của bước đó đắt hơn bình thường 25–100%.</div></details>
+          </li>
+          <li>Cache 1 giờ ghi 2×, đọc 0.05×. Cần đọc lại tối thiểu mấy lần mới có lời?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn so 2 + 0.05·n khi có cache với 1 + n khi không cache, trong đó prompt được gửi n+1 lần.</div></details>
+            <details><summary>đáp án</summary><div>2 + 0.05n nhỏ hơn 1 + n khi n lớn hơn 1/0.95 ≈ 1,05, nên cần <strong>2 lần</strong> đọc lại. Giá đọc rẻ hơn không làm thay đổi điểm hoà vốn này, vì phần lớn chi phí nằm ở phí ghi.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-<div class="check-h">✎ Tự kiểm tra: Phần 3</div>
-<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-<ol>
-<li>Làm lại phép tính cho một bước khác: 80K input, 76K đọc từ cache (0.05×), 4K mới ghi 1.25×, 500 token output (5×). Tiết kiệm bao nhiêu phần trăm? <span class='muted small'>(câu hỏi thêm, ví dụ song song với bảng trên)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Quy mọi thứ về "giá input" như bảng: đọc × 0.05, ghi × 1.25, output × 5. Rồi so với trường hợp không cache.</div></details>
-<details><summary>đáp án</summary><div>Không cache: 80K + 0.5K × 5 = 82.5K. Có cache: 76K × 0.05 = 3.8K, cộng 4K × 1.25 = 5K, cộng 2.5K output, tổng 11.3K. Tiết kiệm 1 − 11.3 / 82.5 ≈ <strong>86%</strong>. Cao hơn ví dụ trong bài vì output ít và phần mới nhỏ.</div></details>
-</li>
-<li>Vì sao một lần trượt cache có thể đắt hơn hẳn không dùng cache? <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Khi trượt, cả prefix bị tính theo giá nào?</div></details>
-<details><summary>đáp án</summary><div>Khi trượt, cả prefix phải prefill lại và <em>ghi</em> vào cache với giá 1.25× (hoặc 2×), thay vì 1× như khi không bật cache. Bước đó đắt hơn bình thường 25–100% cho phần prefix.</div></details>
-</li>
-<li>Cache 1 giờ ghi 2×, đọc 0.05×. Cần đọc lại tối thiểu mấy lần mới có lời? <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>So 2 + 0.05·n (có cache) với 1 + n (không cache, gửi n+1 lần).</div></details>
-<details><summary>đáp án</summary><div>2 + 0.05n &lt; 1 + n khi n &gt; 1/0.95 ≈ 1,05, nên cần <strong>2 lần</strong> đọc lại. Giá đọc rẻ hơn không đổi điểm hoà vốn này, vì phần lớn chi phí nằm ở phí ghi.</div></details>
-</li>
-</ol>
-</div>
-
-<p class="part">Phần 4</p>
-<h2 id="p4">Senior: hỏi lại baseline, biết cái gì làm cache "chết"</h2>
-<p class="sublede">"Tiết kiệm 90% là so với cái gì?" Agent gửi lại toàn bộ context mỗi bước, nên chạy càng dài cache càng lời; gọi một lần rồi thôi thì cache gần như vô dụng.</p>
-<p>Ví dụ: agent chạy 30 bước, mỗi bước thêm 3K token. Bước cuối context chỉ khoảng 90K, nhưng tổng input phải trả cho cả lượt chạy là khoảng <strong>1,4 triệu token</strong> (3K + 6K + … + 90K = 1.395K). Phần lớn trong đó là đọc lại thứ đã gửi<span class="src">[1]</span>.</p>
-<figure><svg viewBox="0 0 640 220" role="img" aria-label="Token input gửi ở mỗi bước, từ 3K tới 90K">
+      <h2 id="p4">Khi nào cache có lợi, và điều gì làm nó mất tác dụng?</h2>
+      <p>Mức tiết kiệm phụ thuộc vào việc bạn so với trường hợp nào. Một lời gọi đơn lẻ gần như không được lợi gì từ cache, còn agent chạy càng dài thì càng có lợi, vì ngày càng nhiều nội dung được gửi lại. Ví dụ, agent chạy 30 bước và mỗi bước thêm 3K token thì bước cuối chỉ có khoảng 90K token, nhưng tổng input của cả lần chạy là khoảng <strong>1,4 triệu token</strong> (3K + 6K + … + 90K = 1.395K), và phần lớn trong đó là nội dung đã gửi trước đó<span class="src">[1]</span>.</p>
+      <figure>
+        <svg viewBox="0 0 640 220" role="img" aria-label="Token input gửi ở mỗi bước, từ 3K tới 90K">
 <line x1="50" y1="180.0" x2="630" y2="180.0" style="stroke:var(--rule)"/>
 <text x="44" y="184.0" text-anchor="end" font-size="11.5" class="dim">0K</text>
 <line x1="50" y1="130.0" x2="630" y2="130.0" style="stroke:var(--rule)"/>
@@ -525,64 +488,55 @@
 <rect x="70" y="92" width="12" height="12" rx="2" style="fill:var(--num);opacity:.45"/>
 <text x="88" y="102" font-size="12.5" class="dim">mới ở bước này (3K)</text>
 </svg>
-<figcaption><b>Hình 5.</b> Mỗi bước gửi lại toàn bộ context. Bước cuối chỉ có 90K token, nhưng cả lượt chạy phải trả cho khoảng 1,4 triệu token, phần lớn là đọc lại thứ đã gửi. Agent chạy càng dài thì cache càng lời<span class="src">[1]</span>.</figcaption></figure>
+        <figcaption><strong>Hình 5.</strong> Số token input gửi ở mỗi bước. Phần mới luôn là 3K, còn phần đã gửi trước đó tăng dần và có thể đọc từ cache<span class="src">[1]</span>.</figcaption>
+      </figure>
+      <p>Trúng cache còn làm token đầu tiên ra nhanh hơn, và với agent trò chuyện thì người dùng thường nhận ra điều này rõ hơn cả chi phí<span class="src">[1]</span>.</p>
 
-<h3 id="p4-chet">Năm thứ giết cache giữa session</h3>
-<div class="cards">
-<div class="cardx"><div class="t">1</div><div class="h">Đổi model giữa chừng</div><div class="b">Đang chạy Opus ở 100K token mà chuyển sang Haiku cho "rẻ" thì có khi còn đắt hơn, vì model mới phải ghi cache lại từ đầu. Muốn dùng model khác thì tách ra subagent.</div></div>
-<div class="cardx"><div class="t">2</div><div class="h">Thêm hoặc bớt tool</div><div class="b">Danh sách tool nằm ngay đầu prompt. User vừa connect thêm một tool là toàn bộ prefix phía sau trượt.</div></div>
-<div class="cardx"><div class="t">3</div><div class="h">Sửa system prompt để cập nhật trạng thái</div><div class="b">Nhét giờ hiện tại vào system prompt thì mỗi request là một prefix mới. Thông tin mới nên đi vào message tiếp theo.</div></div>
-<div class="cardx"><div class="t">4</div><div class="h">TTL và con người</div><div class="b">Agent chờ user bấm approve 6 phút, cache 5 phút đã hết hạn.</div></div>
-<div class="cardx"><div class="t">5</div><div class="h">Fan-out song song</div><div class="b">Bắn 5 subagent cùng lúc với cùng prefix: cả 5 đều trượt, vì chưa ai kịp ghi cache. Gọi một cái trước để "làm ấm" cache rồi mới fan-out.</div></div>
-</div>
-<p>Senior còn nhắc tới <strong>latency</strong>: trúng cache thì token đầu tiên ra nhanh hơn hẳn. Với agent chat, user cảm nhận điều này còn rõ hơn tiền<span class="src">[1]</span>.</p>
+      <h3 id="p4-chet">Những thay đổi nào làm mất cache giữa chừng?</h3>
+      <p>Bài gốc nêu năm trường hợp. Trường hợp thứ nhất là đổi model. Khi đang chạy Opus ở 100K token mà chuyển sang Haiku để giảm giá, chi phí có thể còn tăng vì model mới phải ghi cache lại từ đầu, nên nếu cần model khác thì bạn nên tách việc đó sang một subagent.</p>
+      <p>Trường hợp thứ hai là thêm hoặc bớt tool. Danh sách tool nằm ngay đầu prompt, nên khi người dùng kết nối thêm một tool, toàn bộ phần phía sau bị trượt. Trường hợp thứ ba là sửa system prompt để cập nhật trạng thái, chẳng hạn ghi giờ hiện tại. Thông tin mới nên được đưa vào tin nhắn tiếp theo.</p>
+      <p>Hai trường hợp còn lại liên quan tới thời gian. Nếu agent chờ người dùng bấm duyệt 6 phút thì cache 5 phút đã hết hạn. Nếu bạn chạy 5 subagent cùng lúc với cùng một prefix thì cả 5 đều trượt, vì chưa có subagent nào kịp ghi cache. Bạn có thể gọi một subagent trước để tạo cache rồi mới chạy những subagent còn lại.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: khi nào cache có lợi (câu hỏi thêm, câu đầu dựa trên mục Tự chấm điểm)</div>
+        <ol>
+          <li>Kể ít nhất 3 thứ làm mất cache giữa một session của agent, và cách tránh từng cái.
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn đi lần lượt qua model, tools, system prompt và lịch sử, rồi xét tới thời gian chờ và việc chạy song song.</div></details>
+            <details><summary>đáp án</summary><div>Đổi model thì nên tách sang subagent. Thêm hoặc bớt tool thì nên giữ danh sách cố định và chặn khi thực thi. Cập nhật trạng thái trong system prompt thì nên chuyển sang tin nhắn sau. Chờ người quá thời hạn thì có thể chọn cache dài hơn nếu đáng. Chạy song song nhiều subagent thì nên gọi một cái trước để tạo cache.</div></details>
+          </li>
+          <li>Agent 30 bước, mỗi bước thêm 3K token. Vì sao agent chạy càng dài thì cache càng có lợi?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn so phần mới ở mỗi bước với phần đã gửi trước đó khi số bước tăng.</div></details>
+            <details><summary>đáp án</summary><div>Ở bước n, phần mới luôn là 3K còn phần gửi lại là 3K·(n−1), nên tỉ lệ đọc được từ cache tăng theo số bước. Trong tổng 1,4 triệu token chỉ có 90K là mới. Một lời gọi đơn lẻ thì không có phần gửi lại mà chỉ có phí ghi.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-<div class="check-h">✎ Tự kiểm tra: Phần 4</div>
-<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-<ol>
-<li>Kể ít nhất 3 thứ làm cache chết giữa một session của agent, và cách tránh từng cái. <span class='muted small'>(câu hỏi thêm, từ mục Tự chấm điểm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Nghĩ theo từng phần của request (model, tools, system, lịch sử) và theo thời gian (TTL, chạy song song).</div></details>
-<details><summary>đáp án</summary><div>Đổi model (tách sang subagent); thêm/bớt tool (giữ danh sách cố định, chặn thay vì bỏ); sửa system prompt theo trạng thái (đưa vào tin nhắn sau); chờ người quá TTL (chọn TTL dài hơn nếu đáng); fan-out cùng lúc (gọi một cái trước để làm ấm).</div></details>
-</li>
-<li>Agent 30 bước, mỗi bước thêm 3K token. Vì sao nói "chạy càng dài cache càng lời"? <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>So phần mới ở mỗi bước với phần đã gửi trước đó, khi số bước tăng.</div></details>
-<details><summary>đáp án</summary><div>Ở bước n, phần mới luôn là 3K, còn phần gửi lại là 3K·(n−1), tăng dần. Tỉ lệ đọc được từ cache tăng theo số bước: tổng 1,4 triệu token mà chỉ 90K là mới. Một call đơn lẻ thì không có phần gửi lại, chỉ có phí ghi.</div></details>
-</li>
-</ol>
-</div>
+      <h2 id="p5">Nên dùng con số nào thay cho 90%?</h2>
+      <p>Giá đọc cache cũng thay đổi theo thời gian. Theo bài gốc, trong mấy tháng gần đây các provider đã giảm giá này từ 0.1× xuống <strong>0.05×</strong> giá input: Anthropic áp dụng với Opus 5.5 rồi Sonnet 5.5, còn Gemini 4 chuyển sang 0.05× từ tháng 1/2027. Với giá mới, phần đọc cache của <a href="#p3-buoc">bước agent đã tính ở trên</a> là 45K × 0.05 = 2.25K và tổng còn 13.5K, tức tiết kiệm khoảng <strong>75%</strong>.</p>
+      <p>Anthropic cho biết Sonnet 5.5 chạy các việc kiểu agent rẻ hơn khoảng 20% chỉ nhờ thay đổi này, còn dữ liệu của Artificial Analysis trên Terminal-Bench cho thấy mức giảm khoảng 31%. Bạn có thể nhẩm nhanh rằng hoá đơn giảm đúng một nửa số tiền đọc cache trước đây<span class="src">[1]</span>.</p>
+      <p>Mình đối chiếu thêm với bảng giá Anthropic tháng 12/2026 và thấy khớp. Opus 5.5 có input $4 và đọc cache $0.20 mỗi triệu token, Sonnet 5.5 có input $2 và đọc cache $0.10, đều là 0.05×. Phần về Gemini 4 được trích theo bài gốc và mình chưa kiểm tra.</p>
+      <p>Vì giá và tỉ lệ trúng đều thay đổi, bài gốc khuyên đo một chỉ số trên chính hệ thống của mình: <code>effective cost ratio = chi phí thực tế ÷ chi phí nếu không có cache</code>. Chỉ số này nên được đo riêng cho từng luồng xử lý và có cảnh báo khi tăng, vì cache hỏng không gây ra lỗi nào mà chỉ làm hoá đơn tăng dần. Cách phòng tốt hơn là thiết kế agent để prefix ổn định ngay từ đầu<span class="src">[1]</span>.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: giá đọc cache</div>
+        <ol>
+          <li>Câu hỏi Level ∞ của bài gốc, không có đáp án kèm theo: vì sao các provider đồng loạt giảm giá đọc cache (90% → 95%), trong khi giữ hoặc tăng phí ghi?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bài gốc gợi ý nghĩ xem một lần trúng cache giúp provider tiết kiệm được gì, và họ muốn bạn viết prompt như thế nào.</div></details>
+            <details><summary>đáp án</summary><div><em>Đây là một hướng trả lời của Claude.</em> Một lần trúng cache giúp provider bỏ được prefill, phần tốn GPU nhất, nên họ phục vụ được nhiều request hơn trên cùng phần cứng. Giảm giá đọc khuyến khích người dùng giữ prefix ổn định và đọc lại nhiều lần. Phí ghi trả cho bộ nhớ giữ KV, đồng thời hạn chế kiểu dùng mà prefix thay đổi liên tục và không ai đọc lại.</div></details>
+          </li>
+          <li>Vì sao hoá đơn giảm đúng một nửa phần tiền đọc cache cũ khi giá đọc đi từ 0.1× xuống 0.05×? (câu hỏi thêm)
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn tìm những khoản trong hoá đơn phụ thuộc vào giá đọc cache.</div></details>
+            <details><summary>đáp án</summary><div>Chỉ khoản đọc cache phụ thuộc vào giá đọc, còn khoản ghi và output giữ nguyên. Giá đọc giảm một nửa nên khoản đó giảm một nửa, chẳng hạn từ 4.5K xuống 2.25K, và tổng giảm từ 15.75K xuống 13.5K.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p class="part">Phần 5</p>
-<h2 id="p5">Staff: cập nhật giá mới, biến câu nói thành metric</h2>
-<p class="sublede">Con số 90% đã cũ vì giá đọc cache giảm xuống 0.05×; nhưng câu trả lời tốt nhất là không quote con số nào, mà đo.</p>
-<p>Theo bài gốc, mấy tháng gần đây các provider giảm giá đọc cache từ 0.1× xuống <strong>0.05×</strong> giá input: Anthropic làm với Opus 5.5 rồi Sonnet 5.5, Gemini 4 chuyển sang 0.05× từ tháng 1/2027. Tính lại bước agent ở trên: 45K × 0.05 = 2.25K, tổng còn 13.5K, tiết kiệm khoảng <strong>75%</strong>. Anthropic nói Sonnet 5.5 chạy agentic work rẻ hơn khoảng 20% chỉ nhờ thay đổi này; dữ liệu của Artificial Analysis trên Terminal-Bench thấy rẻ hơn khoảng 31%. Quy tắc nhẩm: hoá đơn giảm đúng một nửa phần tiền đọc cache cũ<span class="src">[1]</span>.</p>
-<p class="small muted">Đối chiếu (thêm, không có trong bài gốc): bảng giá Anthropic tháng 12/2026 khớp với điều này. Opus 5.5 có input $4, đọc cache $0.20 mỗi triệu token; Sonnet 5.5 có input $2, đọc cache $0.10, đều là 0.05×. Phần về Gemini 4 chỉ là trích theo bài gốc, chưa kiểm.</p>
-<div class="note"><p><strong>Metric thay cho câu nói:</strong> <code>effective cost ratio = chi phí thực tế ÷ chi phí nếu không có cache</code>, đo theo từng flow, có alert khi nó tăng. Cache hỏng thì không có lỗi nào bắn ra, hoá đơn chỉ âm thầm tăng. Việc thật sự cần làm là thiết kế agent để prefix luôn ổn định ngay từ đầu<span class="src">[1]</span>.</p></div>
-
-<div class="check">
-<div class="check-h">✎ Tự kiểm tra: Phần 5</div>
-<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-<ol>
-<li>Level ∞ của bài gốc: vì sao các provider đồng loạt giảm giá đọc cache (90% → 95%), trong khi giữ hoặc tăng phí ghi? <span class='muted small'>(câu hỏi của bài gốc; bài không có đáp án)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Bài gốc gợi ý: nghĩ xem một lần trúng cache giúp <em>phía provider</em> tiết kiệm được gì, và họ muốn bạn viết prompt như thế nào.</div></details>
-<details><summary>đáp án</summary><div><em>Một hướng trả lời, của Claude, bài gốc không đưa đáp án:</em> một lần trúng cache giúp provider bỏ được prefill, tức phần tốn GPU nhất, nên phục vụ được nhiều request hơn trên cùng phần cứng. Giảm giá đọc là thưởng cho thói quen họ muốn: prefix ổn định, đọc lại nhiều lần. Phí ghi thì trả cho bộ nhớ giữ KV, và làm nản kiểu prefix đổi liên tục, ghi xong không ai đọc lại.</div></details>
-</li>
-<li>Vì sao "hoá đơn giảm đúng một nửa phần tiền đọc cache cũ" khi giá đọc đi từ 0.1× xuống 0.05×? <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Những khoản nào trong hoá đơn phụ thuộc vào giá đọc cache?</div></details>
-<details><summary>đáp án</summary><div>Chỉ khoản đọc cache phụ thuộc giá đọc; ghi và output giữ nguyên. Giá đọc giảm một nửa nên khoản đó giảm một nửa. Ví dụ: 4.5K → 2.25K, tổng 15.75K → 13.5K.</div></details>
-</li>
-</ol>
-</div>
-
-<p class="part">Phần 6</p>
-<h2 id="p6">Một ví dụ: thật ra tiết kiệm được bao nhiêu?</h2>
-<p class="sublede">Kể cả trúng cache 100%, hoá đơn cũng chỉ giảm khoảng 86%, vì output không bao giờ được cache.</p>
-<p>Giả định của bài gốc: token input nào không đọc từ cache thì được ghi với giá 1.25×; cứ 100 token input thì agent viết ra 2 token output, giá gấp 5 lần input. Cho tỉ lệ trúng cache chạy từ 50% tới 100%<span class="src">[1]</span>:</p>
-<figure><svg viewBox="0 0 640 280" role="img" aria-label="Phần trăm hoá đơn tiết kiệm theo tỉ lệ trúng cache">
+      <h2 id="p6">Tỉ lệ trúng cao tới đâu thì tiết kiệm được 90%?</h2>
+      <p>Bài gốc tính mức tiết kiệm khi tỉ lệ trúng cache chạy từ 50% tới 100%, với hai giả định: token input không đọc từ cache thì được ghi với giá 1.25×, và cứ 100 token input thì agent viết ra 2 token output với giá gấp 5 lần input<span class="src">[1]</span>.</p>
+      <figure>
+        <svg viewBox="0 0 640 280" role="img" aria-label="Phần trăm hoá đơn tiết kiệm theo tỉ lệ trúng cache">
 <line x1="56" y1="220.0" x2="616" y2="220.0" style="stroke:var(--rule)"/>
 <text x="50" y="224.0" text-anchor="end" font-size="11.5" class="dim">0%</text>
 <line x1="56" y1="182.0" x2="616" y2="182.0" style="stroke:var(--rule)"/>
@@ -621,8 +575,9 @@
 <line x1="386" y1="178.2" x2="412" y2="178.2" style="stroke:var(--faint);stroke-width:2;stroke-dasharray:3 3"/>
 <text x="418" y="182.2" font-size="12">đọc cache 0.1× (trước)</text>
 </svg>
-<figcaption><b>Hình 6.</b> Phần trăm hoá đơn tiết kiệm được so với không cache. Giả định: token không đọc từ cache thì được ghi với giá 1.25×; cứ 100 token input có 2 token output, giá 5×. Đường cong không bao giờ chạm vạch 90%<span class="src">[1]</span>.</figcaption></figure>
-<table>
+        <figcaption><strong>Hình 6.</strong> Phần trăm hoá đơn tiết kiệm được so với khi không cache, theo hai giả định ở trên. Cả hai đường đều không chạm vạch 90%<span class="src">[1]</span>.</figcaption>
+      </figure>
+      <table>
 <thead><tr><th>Tỉ lệ trúng</th><th>Input tiết kiệm</th><th>Hoá đơn tiết kiệm</th><th>Rẻ hơn nhờ 0.1× → 0.05×</th></tr></thead>
 <tbody>
 <tr><td>50%</td><td>~35%</td><td>~32%</td><td>~3%</td></tr>
@@ -633,12 +588,9 @@
 <tr><td>100% (lý thuyết)</td><td>95%</td><td>~86%</td><td>~25%</td></tr>
 </tbody>
 </table>
-<ul>
-<li><strong>Không bao giờ chạm 90%.</strong> Output không bao giờ được cache. Agent viết càng ít thì càng gần con số trên bảng giá.</li>
-<li><strong>Sau khi có cache, tiền ghi là khoản lớn nhất.</strong> Ở 85%: ghi chiếm hơn một nửa phần hoá đơn còn lại (57%), output khoảng 30%, đọc chỉ khoảng 13%. Muốn tối ưu tiếp thì phải giảm lượng nội dung mới mỗi bước thêm vào.</li>
-<li><strong>Giảm giá đọc có lợi nhất khi tỉ lệ trúng cao:</strong> rẻ hơn khoảng 11% ở 85%, khoảng 23% ở 99%.</li>
-</ul>
-<div class="note plain" id="calc">
+      <p>Ngay cả khi trúng 100%, hoá đơn cũng chỉ giảm khoảng 86%, vì output không bao giờ được cache. Agent viết càng ít thì mức tiết kiệm càng gần với con số trên bảng giá.</p>
+      <p>Khi đã có cache, tiền ghi trở thành khoản lớn nhất. Ở tỉ lệ trúng 85%, phần ghi chiếm khoảng 57% hoá đơn còn lại, output khoảng 30% và phần đọc chỉ khoảng 13%. Vì vậy muốn giảm tiếp thì nên giảm lượng nội dung mới mà mỗi bước thêm vào. Việc provider giảm giá đọc có lợi nhất khi tỉ lệ trúng cao: hoá đơn rẻ hơn khoảng 11% ở mức trúng 85% và khoảng 23% ở mức 99%.</p>
+      <div class="note plain" id="calc">
 <p><strong>Tự kéo thử</strong> <span class="muted small">(phần thêm, không có trong bài gốc; dùng đúng công thức của bảng trên)</span>. Trước khi kéo, đoán xem: nếu output tăng lên 10 token trên mỗi 100 token input, đường cong ở Hình 6 dịch lên hay xuống?</p>
 <p class="small">Tỉ lệ trúng cache: <input type="range" id="c-h" min="0" max="100" value="85"> <b id="c-hv"></b><br>
 Giá đọc cache: <select id="c-r"><option value="0.05">0.05× (bây giờ)</option><option value="0.1">0.1× (trước)</option></select>
@@ -659,51 +611,36 @@ Token output trên 100 token input: <input type="range" id="c-o" min="0" max="20
   ['c-h','c-r','c-w','c-o'].forEach(function(i){$(i).addEventListener('input',upd)});upd();
 })();
 </script>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: tỉ lệ trúng cache (câu hỏi thêm)</div>
+        <ol>
+          <li>Ở tỉ lệ trúng 85%, muốn giảm hoá đơn tiếp thì nên nhắm vào khoản nào, và vì sao không phải giá đọc?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn đặt thanh kéo ở trên về 85% rồi xem các khoản trong phần hoá đơn còn lại.</div></details>
+            <details><summary>đáp án</summary><div>Nên giảm lượng nội dung mới ở mỗi bước, vì phần ghi chiếm khoảng 57%, rồi tới output, khoảng 30%. Phần đọc cache chỉ khoảng 13% nên giảm thêm giá đọc cũng không được nhiều. Cụ thể, bạn có thể rút gọn kết quả tool và để nội dung dài trên disk.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-<div class="check-h">✎ Tự kiểm tra: Phần 6</div>
-<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-<ol>
-<li>Ở tỉ lệ trúng 85%, muốn giảm hoá đơn tiếp thì nên nhắm vào khoản nào, và vì sao không phải giá đọc? <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Mở công cụ kéo thử ở trên, để 85%, xem cơ cấu phần hoá đơn còn lại.</div></details>
-<details><summary>đáp án</summary><div>Nhắm vào <strong>lượng nội dung mới</strong> mỗi bước (phần bị ghi 1.25×, chiếm ~57%) và output (~30%). Đọc cache chỉ ~13%, có giảm giá nữa cũng không được bao nhiêu. Cụ thể: kết quả tool gọn hơn, không nhét cả trang vào lịch sử (đúng chỗ "disk" của bài Four places).</div></details>
-</li>
-</ol>
-</div>
+      <h2 id="p7">Cache hỏng trong thực tế trông như thế nào?</h2>
+      <p>CloudThinker kể ba sự cố của chính họ, và cả ba đều khó phát hiện vì hệ thống vẫn trả lời bình thường hoặc báo lỗi ở chỗ khác.</p>
+      <p>Ở sự cố đầu tiên, code chèn một message giả làm điểm đánh dấu cache và chuyển nó qua lại giữa các bước. Khi bật thinking, bước 2 vô tình sửa nội dung mà provider đã ký, nên API trả lỗi 400 và số token đọc từ cache bằng 0. Họ sửa bằng cách đặt điểm đánh dấu lên block cuối của một message đã có sẵn trong lịch sử. Sau đó mỗi bước đọc lại được hơn 13K token từ cache<span class="src">[1]</span>.</p>
+      <p>Sự cố thứ hai đến từ thời hạn 5 phút. Người dùng đọc kết quả, nghỉ một lúc rồi quay lại hỏi tiếp, và request đó phải ghi lại khoảng 57K token với giá 1.25×, đắt hơn cả khi không dùng cache<span class="src">[1]</span>.</p>
+      <p>Sự cố thứ ba là một prompt phân loại dài khoảng 2.5K token, được gọi hàng nghìn lần mỗi ngày mà <code>cache_read</code> luôn bằng 0. Hệ thống không báo lỗi hay cảnh báo gì. Bài gốc để nguyên nhân lại làm câu hỏi cho người đọc<span class="src">[1]</span>.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: cache hỏng trong thực tế</div>
+        <ol>
+          <li>Câu hỏi của bài gốc: một prompt phân loại khoảng 2.5K token, gọi hàng nghìn lần mỗi ngày, <code>cache_read</code> luôn bằng 0. Kể ra 3 lý do có thể gây ra chuyện này.
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bài gốc gợi ý ba hướng là độ dài tối thiểu để cache, chỗ đặt điểm đánh dấu, và thứ gì đó thay đổi ở đầu prompt.</div></details>
+            <details><summary>đáp án</summary><div><em>Đây là một hướng trả lời của Claude.</em> (1) Prompt có thể ngắn hơn độ dài tối thiểu của model, ví dụ có model cần 4.096 token. (2) Điểm đánh dấu có thể đặt sai: với loại cache phải khai báo như <code>cache_control</code> của Anthropic, nếu đặt sau phần thay đổi theo từng input hoặc không đặt thì không có prefix nào dùng lại được. (3) Đầu prompt có thể thay đổi, khi ngày giờ, mã request, tên người dùng hoặc chính văn bản cần phân loại đứng trước phần hướng dẫn cố định. Ngoài ra còn có thể do nhiều phiên bản prompt chạy xen kẽ, hoặc các lần gọi cách nhau lâu hơn thời hạn của cache.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p class="part">Phần 7</p>
-<h2 id="p7">Mấy bài học xương máu của CloudThinker</h2>
-<p class="sublede">Ba sự cố thật: cache hỏng không báo lỗi, chỉ có hoá đơn tăng.</p>
-<details class="layer" open>
-<summary><span class="n" style="background:var(--c-evals)">1</span><span class="name">Message "ma"</span><span class="q">Điểm đánh dấu cache di chuyển giữa các bước</span><span class="chev">›</span></summary>
-<div class="body"><p>Code cache từng chèn một message giả làm điểm đánh dấu cache, và dời nó qua lại giữa các bước. Khi bật thinking, bước 2 vô tình sửa nội dung mà provider đã ký: API trả lỗi 400, và cache đọc được đúng 0 token. Cách sửa: đặt điểm đánh dấu lên block cuối của một message <em>đã có sẵn</em> trong lịch sử, không tạo message mới. Sau khi sửa, mỗi bước đọc lại hơn 13K token từ cache<span class="src">[1]</span>.</p></div>
-</details>
-<details class="layer">
-<summary><span class="n" style="background:var(--c-evals)">2</span><span class="name">Vách đá 5 phút</span><span class="q">User đi pha cà phê, cache hết hạn</span><span class="chev">›</span></summary>
-<div class="body"><p>Cache sống 5 phút. User đọc kết quả, suy nghĩ, đi pha cà phê rồi quay lại hỏi tiếp: request đó phải ghi lại khoảng 57K token với giá 1.25×. Đúng lúc tưởng "tiết kiệm 90%" thì lại trả nhiều hơn không cache<span class="src">[1]</span>.</p></div>
-</details>
-<details class="layer">
-<summary><span class="n" style="background:var(--c-evals)">3</span><span class="name">Classifier không bao giờ trúng</span><span class="q">2.5K token, gọi hàng nghìn lần mỗi ngày, cache_read luôn bằng 0</span><span class="chev">›</span></summary>
-<div class="body"><p>Không lỗi, không cảnh báo, chỉ tốn tiền âm thầm. Bài gốc để lại câu hỏi cho bạn, ở phần tự kiểm tra dưới đây<span class="src">[1]</span>.</p></div>
-</details>
-
-<div class="check">
-<div class="check-h">✎ Tự kiểm tra: Phần 7</div>
-<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-<ol>
-<li>Câu hỏi của bài gốc: một prompt classifier ~2.5K token, gọi hàng nghìn lần mỗi ngày, <code>cache_read</code> luôn bằng 0. Kể ra 3 lý do có thể gây ra chuyện này.
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Bài gốc gợi ý ba hướng: độ dài tối thiểu để cache, chỗ đặt điểm đánh dấu, và thứ gì đó thay đổi ở đầu prompt.</div></details>
-<details><summary>đáp án</summary><div><em>Một hướng trả lời, của Claude:</em> (1) <strong>Dưới ngưỡng tối thiểu</strong>: 2.5K token chưa đủ ngưỡng cache của model đó, ví dụ model cũ cần 4.096 token. (2) <strong>Điểm đánh dấu đặt sai</strong>: với cache tường minh (như <code>cache_control</code> của Anthropic), đặt breakpoint sau phần thay đổi theo từng input, hoặc không đặt, thì không có prefix nào được lưu. (3) <strong>Đầu prompt thay đổi</strong>: ngày giờ, request id, tên user, hay chính văn bản cần phân loại nằm <em>trước</em> phần hướng dẫn cố định, nên mỗi request là một prefix mới. (Thêm: nhiều phiên bản prompt chạy xen kẽ, hoặc gọi thưa hơn TTL.)</div></details>
-</li>
-</ol>
-</div>
-
-<p class="part">Phần 8</p>
-<h2 id="p8">Đối chiếu với lab của bạn</h2>
-<p class="sublede">Phần thêm, không có trong bài gốc: những gì bạn đã tự đo ở Lab 2 và Lab 3, trên <code>gemini-3.5-flash-lite</code>, ứng với từng ý của bài.</p>
-<table>
+      <h2 id="p8">Các lab của Module 1 cho thấy điều gì về cache?</h2>
+      <p>Phần này không có trong bài gốc. Bảng dưới đối chiếu các ý của bài với số đo trên <code>gemini-3.5-flash-lite</code> ở Lab 2 và Lab 3.</p>
+      <table>
 <thead><tr><th>Ý trong bài</th><th>Bạn đã đo được</th></tr></thead>
 <tbody>
 <tr><td>Cache theo block, phần đuôi không tính</td><td>Gửi cùng một request 8,663 token nhiều lần: <code>cached</code> luôn dừng ở ~6,616 (76%), không bao giờ gần 100% (Lab 3, cache_probe).</td></tr>
@@ -714,22 +651,24 @@ Token output trên 100 token input: <input type="range" id="c-o" min="0" max="20
 <tr><td>Phí ghi cache</td><td>Endpoint OpenAI-compatible của Gemini không trả trường ghi cache, cũng không trả chi phí, nên các lab chưa kiểm được phần "ghi 1.25×". Khi tính tiền thật, xem bảng giá của đúng model đó.</td></tr>
 </tbody>
 </table>
+      <p>Số đo khớp với phần lớn các ý, và bổ sung một điều kiện cho lời khuyên đưa thông tin mới vào tin nhắn tiếp theo: trên Gemini, nó phải nằm sau một tin nhắn đầu không đổi.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: đối chiếu với các lab (câu hỏi thêm)</div>
+        <ol>
+          <li>Ở Lab 3, biến thể đặt giờ trong tin user có system prompt giống hệt request gốc từng byte mà vẫn trượt 5/5. Điều đó có mâu thuẫn với mô tả "băm từng block cùng toàn bộ phần đứng trước" của bài không?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem mô tả của bài có nói rằng chỗ kết thúc system prompt là một điểm tra cache riêng hay không.</div></details>
+            <details><summary>đáp án</summary><div>Không nhất thiết. Bài chỉ nói KV được lưu theo block và mã băm gồm cả phần đứng trước, không nói provider tra cache ở những điểm nào. Số đo cho thấy Gemini còn cần phần đầu của chuỗi tin nhắn khớp nữa. Đây vẫn là giả thuyết rút ra từ 29 request và chưa có tài liệu xác nhận.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-<div class="check-h">✎ Tự kiểm tra: Phần 8</div>
-<p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-<ol>
-<li>Ở Lab 3, <code>ts_user</code> có system giống hệt <code>same</code> từng byte mà vẫn trượt 5/5. Theo bạn, điều đó có mâu thuẫn với mô tả "băm từng block cùng toàn bộ phần đứng trước" của bài không? <span class='muted small'>(câu hỏi thêm)</span>
-<textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-<details><summary>gợi ý</summary><div>Mô tả của bài nói gì về <em>block nào</em> được lưu và tra? Nó có hứa rằng system đứng riêng là một điểm tra không?</div></details>
-<details><summary>đáp án</summary><div>Không nhất thiết mâu thuẫn. Bài chỉ nói KV được lưu theo block có băm cả phần trước, không nói provider lưu điểm tra ở đâu. Số đo cho thấy Gemini không coi "hết system" là một điểm tra: phải khớp thêm phần đầu chuỗi tin nhắn. Đây vẫn là giả thuyết từ 29 request, chưa có tài liệu xác nhận.</div></details>
-</li>
-</ol>
-</div>
+      <h2 id="tom-lai">Tóm lại</h2>
+      <p>Prompt caching giữ lại phần tính toán của đoạn đầu prompt để request sau không phải làm lại. Mức giảm 90%, hay 95% theo giá mới, chỉ áp dụng cho token đọc từ cache, còn ghi cache thì đắt hơn bình thường và output không được giảm. Vì vậy một bước agent điển hình tiết kiệm khoảng 71–75%, và mức tối đa trong ví dụ của bài là khoảng 86%. Muốn đạt được mức đó, bạn cần giữ prefix ổn định và theo dõi chi phí thực tế, vì khi cache mất tác dụng thì hệ thống không báo lỗi.</p>
 
-<h2 id="tu-cham">Tự chấm điểm</h2>
-<p>Danh sách của bài gốc. Tick được 6/8 trở lên thì, theo lời bài, "bọn mình đang tuyển nha"<span class="src">[1]</span>.</p>
-<ul style="list-style:none;margin-left:0">
+      <h2 id="tu-cham">Tự chấm điểm</h2>
+      <p>Đây là danh sách của bài gốc. Bài gốc nói đùa rằng nếu bạn chọn được 6/8 ý trở lên thì họ đang tuyển người<span class="src">[1]</span>.</p>
+      <ul style="list-style:none;margin-left:0">
 <li><label><input type="checkbox"> Phân biệt được prompt caching với response caching</label></li>
 <li><label><input type="checkbox"> Giải thích được KV cache, prefill và decode</label></li>
 <li><label><input type="checkbox"> Biết vì sao prefix phải khớp từng byte</label></li>
@@ -740,8 +679,8 @@ Token output trên 100 token input: <input type="range" id="c-o" min="0" max="20
 <li><label><input type="checkbox"> Biết vì sao provider làm vậy</label></li>
 </ul>
 
-<h2 id="on-tap">Ôn tập: flashcard</h2>
-<p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <h2 id="on-tap">Ôn tập: flashcard</h2>
+<p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật.</p>
 <div class="fbar">
 <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
 <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>

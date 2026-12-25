@@ -155,7 +155,7 @@
     .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
 
     @media (max-width:960px){
-      .layout{grid-template-columns:1fr;gap:16px}
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px}
       nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
       nav.toc.open{display:block}
       .reader{padding:26px 20px 56px}
@@ -175,95 +175,66 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-    <a href="#tom-tat">Tóm tắt 1 phút</a>
-    <a href="#de-bai">Đề bài</a>
-    <a href="#l0">Level 0 · Nhét hết</a>
-    <a href="#l1">Level 1 · Search câu user</a>
-    <a href="#l2">Level 2 · Agent tự search</a>
-    <a class="sub" href="#l2-load">Load sẵn bao nhiêu</a>
-    <a href="#l3">Level 3 · Gọi thử</a>
-    <a class="sub" href="#l3-cache">Thêm vào tools[]?</a>
-    <a class="sub" href="#l3-ai">Ai chạy search?</a>
-    <a class="sub" href="#l3-rong">Search không ra</a>
-    <a href="#l4">Level 4 · Code Mode</a>
-    <a class="sub" href="#l4-dem">Đếm số lượt</a>
-    <a href="#vo-cuc">Level ∞ · Tool tự sinh</a>
-    <a href="#lab4">Phần thêm: Lab 4</a>
+    <a href="#de-bai">Một tin nhắn và một nghìn tool</a>
+    <a href="#l0">Level 0 · Đưa hết vào</a>
+    <a href="#l1">Level 1 · App tìm bằng câu của người dùng</a>
+    <a href="#l2">Level 2 · Agent tự tìm</a>
+    <a class="sub" href="#l2-load">Nên nạp sẵn bao nhiêu?</a>
+    <a href="#l3">Level 3 · Gọi tool vừa tìm được</a>
+    <a class="sub" href="#l3-cache">Thêm thẳng vào danh sách thì sao?</a>
+    <a class="sub" href="#l3-ai">Phần nào chạy search?</a>
+    <a class="sub" href="#l3-rong">Khi search không ra</a>
+    <a href="#l4">Level 4 · Để model viết script</a>
+    <a class="sub" href="#l4-dem">Mỗi cách cần bao nhiêu lượt?</a>
+    <a href="#vo-cuc">Level ∞ · Agent tự tạo tool</a>
+    <a href="#lab4">Đối chiếu với Lab 4</a>
+    <a href="#tom-lai">Tóm lại</a>
     <a href="#on-tap">Ôn tập: flashcard</a>
     <a href="#nguon">Nguồn</a>
   </nav>
 
   <main class="reader">
     <article class="prose">
-<p class="kick">Module 1 · Context · đọc thêm: câu hỏi phỏng vấn 02</p>
-<h1>AI agent của bạn có 1.000 tool. Giờ làm sao?</h1>
+      <p class="kick">Module 1 · Context · đọc thêm: câu hỏi phỏng vấn 02</p>
+      <h1>Agent có 1.000 tool thì nên đưa cho model những tool nào?</h1>
 
-<h2 id="tom-tat">Tóm tắt 1 phút</h2>
-<div class="note">
-  <p><strong>Đừng nhét hết, và đừng để app đoán trước.</strong> 1.000 định nghĩa tool vừa tốn vừa làm model khó chọn. Search bằng câu user vừa hỏi thì chọn xong bộ tool trước khi agent đọc được dòng log đầu tiên. Quan trọng là ai viết query, và lúc viết đã biết những gì.</p>
-  <p><strong>Tìm ra tool và gọi được tool là hai chuyện.</strong> Agent tự search bằng <code>tool_search</code>, lấy schema của đúng một tool, rồi gọi qua <code>call_tool</code>. Danh sách tool không đổi nên cache còn nguyên. Search không ra thì không kết luận "hệ thống không hỗ trợ", mà nói "mình chưa xác minh được".</p>
-  <p><strong>Bước nào thật sự cần model?</strong> Code Mode để model viết một script gọi nhiều tool và chỉ in ra kết quả cuối. Nhưng một tool trông đúng, gọi đúng, vẫn có thể trả lời sai nếu điều kiện của nó không còn đúng nữa.</p>
-</div>
-<div class="note plain"><p><strong>Câu hỏi xuyên suốt</strong> (của bài gốc): "Giả sử sau khi bỏ trùng, bạn có 1.000 tool. Bạn sẽ thiết kế hệ thống thế nào để agent vẫn hoạt động tốt? Và đo cái gì để biết agent có hoạt động tốt hay không?"<span class="src">[1]</span></p></div>
+      <h2 id="de-bai">Một tin nhắn và một nghìn tool</h2>
+      <p>Tác giả bài gốc đếm số tool mà agent có thể dùng trong một session Claude Code Desktop trên máy họ và ra 384. Riêng các tool có sẵn, phần điều khiển app desktop và browser tích hợp đã có 111 tool, chưa kể những kết nối như Gmail, Notion hay CloudThinker<span class="src">[1]</span>.</p>
+      <p>Ở CloudThinker, con số còn lớn hơn. Agent của họ có hàng trăm kết nối tới AWS, GitLab, Grafana, và mỗi hệ thống có hàng chục tới hàng trăm tool. Team GitHub từng đếm được 101 tool trên MCP server của mình, trong đó phần định nghĩa đã tốn 64.600 token. Bài gốc giả sử sau khi bỏ trùng còn 1.000 tool, rồi một người dùng nhắn:</p>
+      <div class="note plain"><p>"Anh ơi, từ nãy tới giờ khách báo thanh toán bị lỗi. Check giúp anh với."</p></div>
+      <p>Bài đặt câu hỏi: bạn sẽ thiết kế hệ thống thế nào để agent vẫn làm việc tốt, và đo cái gì để biết điều đó? Các câu trả lời được xếp từ Level 0 tới Level ∞, mỗi câu giải quyết vấn đề còn lại của câu trước.</p>
 
-<p class="part">Mở đầu</p>
-<h2 id="de-bai">Đề bài: một tin nhắn, một nghìn tool</h2>
-<p class="sublede">Ngay request đầu tiên, gửi cho model định nghĩa của bao nhiêu tool?</p>
+      <h2 id="l0">Có nên đưa hết 1.000 tool vào không?</h2>
+      <p>Về kích thước thì có thể. Giả sử mỗi tool tốn 250 token, cả 1.000 tool chiếm khoảng một phần tư của một context window một triệu token. Tuy nhiên nếu yêu cầu này chỉ cần 5 tool thì 995 định nghĩa còn lại không giúp gì cho agent<span class="src">[1]</span>.</p>
+      <p>Phần thừa còn làm model khó chọn hơn. Trong 1.000 tool có thể có 50 tool mang chữ "logs" trong tên, và model phải chọn đúng một. Cache cả prefix làm việc đọc rẻ hơn, nhưng model vẫn phải chọn giữa 1.000 tool.</p>
+      <p>Đây cũng là lý do đề bài nói "sau khi bỏ trùng". Chẳng hạn 50 tài khoản AWS có thể dùng chung một schema với một tham số để chọn tài khoản, miễn là app kiểm tra người dùng có quyền với tài khoản đó.</p>
+      <p>Như vậy model nên được đưa ít tool hơn, và các level sau khác nhau chủ yếu ở chỗ ai chọn những tool đó.</p>
 
-<p>Tác giả mở bài bằng một câu hỏi nhỏ: trong một session Claude Code Desktop, agent có thể dùng bao nhiêu tool? Trên máy họ, con số là 384. Chỉ tính tool built-in, phần điều khiển app desktop và browser tích hợp đã có 111 tool, chưa kể các integration như Gmail, Notion hay CloudThinker. Nếu bạn là người thiết kế, ngay request đầu tiên, bạn gửi cho model định nghĩa của bao nhiêu trong số đó?<span class="src">[1]</span></p>
-<p>Ở CloudThinker, câu hỏi đó lớn hơn nhiều. Agent của họ truy cập hàng trăm connection tới AWS, GitLab, Grafana, mỗi integration có hàng chục tới hàng trăm tool. Team GitHub từng đếm được 101 tool trên MCP server của họ, riêng phần định nghĩa đã tốn 64.600 token. Bài giả sử sau khi bỏ trùng còn 1.000 tool, rồi đưa ra một tin nhắn:</p>
-<div class="note plain"><p>"Anh ơi, từ nãy tới giờ khách báo thanh toán bị lỗi. Check giúp anh với."</p></div>
-<p>Chỉ với tin nhắn này, bạn đưa cho agent những tool nào để bắt đầu điều tra? Phần còn lại của bài là năm câu trả lời, mỗi câu được chấm một level.</p>
+      <h2 id="l1">App tự tìm tool bằng câu của người dùng có được không?</h2>
+      <p>Cách đơn giản là embed mô tả của từng tool, dùng câu hỏi của người dùng để tìm theo ngữ nghĩa, rồi đưa 10 kết quả đầu cho model. Bài gốc cho xem đoạn tiếp theo của hội thoại để thấy cách này thiếu gì:</p>
+      <div class="note plain"><p><strong>Agent:</strong> Trong 30 phút qua, checkout bắt đầu trả 502 từ 14:07. Log có lỗi timeout khi gọi payment.</p><p><strong>User:</strong> Ừ, thế trước đó có ai deploy gì không?</p><p><strong>Agent:</strong> Có. Payment lên bản mới lúc 14:02.</p><p style="margin-bottom:0"><strong>User:</strong> Thế còn mấy con kia?</p></div>
+      <p>Câu "Thế còn mấy con kia?" không nhắc gì tới GitLab hay deploy. Dù embed cả đoạn chat thì app vẫn không biết đó là những service nào. Muốn biết, agent phải đọc lại kết quả metrics trước đó hoặc hỏi lại người dùng<span class="src">[1]</span>.</p>
+      <p>Bài gốc xếp câu trả lời này ở mức Junior vì bộ tool được chọn trước khi agent đọc dòng log đầu tiên. Đổi từ semantic search sang BM25 cũng không giải quyết được, vì thuật toán nào cũng nhận cùng một câu tìm kiếm thiếu thông tin. <strong>Điều quyết định là ai viết câu tìm kiếm, và lúc viết họ đã biết những gì.</strong></p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Level 0 và 1 (câu hỏi dựa trên bài gốc, đáp án do Claude viết từ lập luận của bài)</div>
+        <ol>
+          <li>Chỉ với tin nhắn "khách báo thanh toán bị lỗi", bạn đưa cho agent những tool nào để bắt đầu?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem lúc này agent đã biết gì và chưa biết gì.</div></details>
+            <details><summary>đáp án</summary><div>Lúc này chưa ai biết lỗi nằm ở đâu nên không thể chọn đúng bộ tool từ trước. Theo hướng của bài, bạn chỉ nên đưa một tool để tìm cùng vài tool gần như lần nào cũng dùng, như metrics, rồi để agent tự tìm thêm khi đã có dữ kiện.</div></details>
+          </li>
+          <li>Vì sao đổi semantic search thành BM25 mà vẫn bị chấm Junior?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem vấn đề nằm ở thuật toán, hay ở thời điểm và người viết câu tìm kiếm.</div></details>
+            <details><summary>đáp án</summary><div>Vì app vẫn viết câu tìm kiếm từ câu của người dùng, trước khi agent biết gì về sự cố. Cả hai thuật toán đều nhận một câu tìm kiếm thiếu thông tin như nhau.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p class="part">Level 0</p>
-<h2 id="l0">Nhét hết vào được không anh?</h2>
-<p class="sublede">Được, nhưng đọc thừa không giúp gì, còn làm model khó chọn hơn.</p>
-
-<p>"Model bây giờ có context window cả triệu token rồi mà anh?" Đúng. Giả sử mỗi tool tốn 250 token, cả 1.000 tool mới chiếm một phần tư context. Nhưng nếu để xử lý yêu cầu này, agent chỉ cần 5 tool, thì đọc trước 995 tool còn lại giúp được gì?<span class="src">[1]</span></p>
-<p>Đọc thừa còn làm model khó chọn hơn. Trong 1.000 tool có thể có 50 cái mang chữ "logs" trong tên, và model phải chọn đúng một. Cache cả prefix thì đọc rẻ hơn, nhưng model vẫn phải chọn giữa 1.000 tool như cũ.</p>
-<p>Đó cũng là lý do đề bài ghi "sau khi bỏ trùng". 50 AWS account có thể dùng chung một schema với tham số chọn account, miễn là app kiểm tra user có được dùng account đó không.</p>
-<p>Vậy phải đưa cho model ít tool hơn. Câu hỏi tiếp theo là ai chọn.</p>
-
-<p class="part">Level 1 · Junior</p>
-<h2 id="l1">Search bằng câu user vừa hỏi</h2>
-<p class="sublede">Bộ tool được chốt trước khi agent biết gì. Đổi vector search sang BM25 cũng không cứu được.</p>
-
-<p>"Em embed description của từng tool rồi lấy câu hỏi của user đi semantic search. Lấy top 10 đưa cho model." Tác giả đưa thêm đoạn sau của hội thoại:</p>
-<div class="note plain">
-<p><strong>Agent:</strong> Trong 30 phút qua, checkout bắt đầu trả 502 từ 14:07. Log có lỗi timeout khi gọi payment.</p>
-<p><strong>User:</strong> Ừ, thế trước đó có ai deploy gì không?</p>
-<p><strong>Agent:</strong> Có. Payment lên bản mới lúc 14:02.</p>
-<p style="margin-bottom:0"><strong>User:</strong> Thế còn mấy con kia?</p>
-</div>
-<p>Giờ embed câu nào? "Thế còn mấy con kia?" không nhắc gì tới GitLab hay deploy. Embed cả đoạn chat thì vẫn chưa biết "mấy con kia" là những service nào. Muốn biết, agent phải đọc lại kết quả metrics trước đó, hoặc hỏi lại user.<span class="src">[1]</span></p>
-<p>Câu trả lời này bị chấm Junior vì bộ tool đã được quyết định trước khi agent đọc được dòng log đầu tiên. Bản thân semantic search không sai; agent vẫn có thể dùng nó ở bước sau.</p>
-<div class="note"><p><strong>Ý then chốt:</strong> vấn đề không nằm ở thuật toán search. Quan trọng là ai viết query, và lúc viết thì đã biết những gì.</p></div>
-
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Level 0 và 1</div>
-  <p class="muted small" style="margin:0;">Câu hỏi lấy hoặc dựng từ chính bài gốc; đáp án do Claude viết lại từ lập luận của bài. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Chỉ với tin nhắn "khách báo thanh toán bị lỗi", bạn đưa cho agent những tool nào để bắt đầu?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Lúc này agent biết gì, và chưa biết gì?</div></details>
-      <details><summary>đáp án</summary><div>Lúc này chưa ai biết lỗi nằm ở đâu, nên không thể chọn đúng bộ tool từ trước. Hướng của bài: đưa rất ít (một tool để tìm, cộng vài tool dùng gần như mọi lần như metrics), để agent tự tìm thêm khi đã có dữ kiện.</div></details>
-    </li>
-    <li>Vì sao đổi semantic search thành BM25 mà vẫn bị chấm Junior?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Cái sai nằm ở thuật toán, hay ở thời điểm và người viết query?</div></details>
-      <details><summary>đáp án</summary><div>Vì cái sai là app viết query bằng câu của user, trước khi agent biết gì. Thuật toán nào cũng nhận một query thiếu thông tin như nhau.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Level 2 · Middle</p>
-<h2 id="l2">Để agent tự search</h2>
-<p class="sublede">Query giờ do model viết, đúng lúc nó cần tool.</p>
-
-<p>"Anh cho em một tool thôi. Khi nào thiếu gì, model tự gọi <code>tool_search</code>." Ở bước đầu, model có thể search <code>http errors by service</code>. Đọc xong metrics, nó search <code>loki logs</code>. Đến khi thấy mốc 14:07 và user hỏi về deploy, nó mới search <code>gitlab deployments</code>.<span class="src">[1]</span></p>
-
-<figure>
-<svg viewBox="0 0 640 150" role="img" aria-label="Agent viết query search ở từng bước, sau khi đã đọc kết quả bước trước">
+      <h2 id="l2">Để agent tự tìm tool thì có gì khác?</h2>
+      <p>Ở cách này, model bắt đầu với một tool <code>tool_search</code> và tự gọi nó khi thiếu thứ gì. Bước đầu nó có thể tìm <code>http errors by service</code>. Sau khi đọc metrics, nó tìm <code>loki logs</code>. Khi đã thấy mốc 14:07 và người dùng hỏi về deploy, nó mới tìm <code>gitlab deployments</code><span class="src">[1]</span>.</p>
+      <figure>
+        <svg viewBox="0 0 640 150" role="img" aria-label="Agent viết query search ở từng bước, sau khi đã đọc kết quả bước trước">
 <defs><marker id="arr-ch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
 <text x="0" y="20" font-size="12" class="dim">điều agent vừa biết</text>
 <text x="0" y="144" font-size="12" class="dim">↑ query nó tự viết</text>
@@ -282,15 +253,14 @@
 <line class="ln" x1="530" y1="72" x2="530" y2="98" marker-end="url(#arr-ch)"/>
 <text x="530" y="117" text-anchor="middle" font-size="13.5" font-family="var(--mono)" class="acc-t">gitlab deployments</text>
 </svg>
-<figcaption><b>Hình 1.</b> Ở Level 2, mỗi query được viết sau khi agent đã đọc kết quả bước trước. Chữ "deployments" chỉ xuất hiện khi agent đã thấy mốc 14:07 và user hỏi về deploy<span class="src">[1]</span>.</figcaption>
-</figure>
+        <figcaption><strong>Hình 1.</strong> Mỗi câu tìm kiếm được viết sau khi agent đã đọc kết quả của bước trước, nên nó chứa những từ mà câu hỏi ban đầu chưa có<span class="src">[1]</span>.</figcaption>
+      </figure>
+      <p>Những câu tìm kiếm này có các từ khá đặc trưng như "loki" hay "deployments". Vì vậy CloudThinker tìm bằng từ khoá và BM25, một cách xếp hạng ưu tiên những từ hiếm, và cộng thêm điểm cho từ khớp ngay trong tên tool.</p>
 
-<p>Query kiểu này có những từ khá đặc trưng như "loki" hay "deployments", nên CloudThinker tìm ứng viên bằng keyword và BM25, một cách xếp hạng ưu tiên những từ hiếm. Từ khớp ngay tên tool được cộng điểm.</p>
-
-<h3 id="l2-load">Load sẵn bao nhiêu, để dành bao nhiêu</h3>
-<p>Quay lại 384 tool đầu bài. Trong session đó, Claude Code Desktop báo 53 tool đã load, 331 tool còn lại được load khi cần qua ToolSearch. Sao không để cả 384 load khi cần? Nếu gần như lần điều tra nào cũng bắt đầu bằng query metrics, bắt agent đi tìm lại cùng một tool là tốn thêm một lượt. Với vài tool dùng thường xuyên và ít thay đổi, gửi thẳng schema có khi còn rẻ hơn, nhờ prompt caching.<span class="src">[1]</span></p>
-<p>Vậy 331 tool chưa load thì không tốn token nào? Chưa chắc. Nhiều khi "chưa load" chỉ là chưa load schema tham số, còn tên và mô tả vẫn nằm trong context ngay từ request đầu. Bài tính thử với 1.000 tool, giả định mỗi tool có tên 10 token, mô tả 40 token, schema 200 token. Đây là số giả định để tính, không phải số đo:</p>
-<table>
+      <h3 id="l2-load">Nên nạp sẵn bao nhiêu tool?</h3>
+      <p>Trong session 384 tool ở đầu bài, Claude Code Desktop báo có 53 tool đã nạp, còn 331 tool được nạp khi cần qua ToolSearch. Một số tool đáng nạp sẵn vì gần như lần điều tra nào cũng bắt đầu bằng việc xem metrics, và bắt agent tìm lại cùng một tool mỗi lần sẽ tốn thêm một lượt. Với vài tool dùng thường xuyên và ít thay đổi, gửi thẳng schema có thể còn rẻ hơn nhờ prompt caching<span class="src">[1]</span>.</p>
+      <p>Những tool chưa nạp cũng có thể vẫn tốn token, vì nhiều khi chỉ schema tham số được để lại, còn tên và mô tả đã nằm trong context từ request đầu. Bài gốc tính thử cho 1.000 tool, với giả định mỗi tool có tên 10 token, mô tả 40 token và schema 200 token:</p>
+      <table>
   <thead><tr><th>Phần model thấy trước khi search</th><th>Token cho 1.000 tool</th></tr></thead>
   <tbody>
     <tr><td>Tên, mô tả và schema</td><td>250.000</td></tr>
@@ -299,35 +269,29 @@
     <tr class="hl"><td>Chưa thấy tool nào trong catalog</td><td>0</td></tr>
   </tbody>
 </table>
-<p>Dòng cuối rẻ nhất, nhưng lúc đó model không biết có gì để mà search. Tác giả sẽ ghi vài nhóm tool vào description của <code>tool_search</code>, ví dụ metrics, logs, deployments, rồi đo xem model tìm đúng tool được bao nhiêu lần.</p>
-<p>Câu trả lời này được chấm Middle: agent đã tự tìm được tool đúng lúc cần. Nhưng giả sử search trả về đúng hai tool bạn cần, <code>gitlab.list_deployments</code> và <code>gitlab.get_deployment</code>, và bạn muốn gọi cái đầu. Request tiếp theo app gửi cho model trông như thế nào?</p>
+      <p>Dòng cuối rẻ nhất, nhưng khi đó model không biết có những gì để tìm. Tác giả đề nghị ghi vài nhóm tool vào mô tả của <code>tool_search</code>, ví dụ metrics, logs và deployments, rồi đo xem model tìm đúng tool được bao nhiêu lần.</p>
+      <p>Bài gốc chấm câu trả lời này ở mức Middle, vì agent đã tìm được tool đúng lúc cần. Vấn đề còn lại là gọi tool đó như thế nào.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Level 2 (câu hỏi dựa trên bài gốc, đáp án do Claude viết từ lập luận của bài)</div>
+        <ol>
+          <li>Theo bạn, đo cái gì để biết agent có hoạt động tốt hay không?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem bài đề nghị đo gì ngay sau bảng token, và ở Level 4 bài chấm gì trước khi so thời gian.</div></details>
+            <details><summary>đáp án</summary><div>Trước hết cần đo độ đúng: model tìm đúng tool bao nhiêu lần, và trả đúng phiên bản bao nhiêu lần trên một bộ sự cố đã biết đáp án. Sau đó mới so token, thời gian và số lời gọi API.</div></details>
+          </li>
+          <li>Search trả về đúng hai tool cần. Request tiếp theo app gửi cho model trông như thế nào?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem trong <code>tools[]</code> của request đó có những gì.</div></details>
+            <details><summary>đáp án</summary><div>Nếu app không làm gì thêm thì <code>tools[]</code> vẫn chỉ có <code>tool_search</code>. Tên gitlab.list_deployments chỉ nằm trong một đoạn văn bản kết quả, nên model chưa có cách nào để gọi nó. Level 3 giải quyết vấn đề này.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Level 2</div>
-  <p class="muted small" style="margin:0;">Câu hỏi lấy hoặc dựng từ chính bài gốc; đáp án do Claude viết lại từ lập luận của bài. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Theo bạn, đo cái gì để biết agent có hoạt động tốt hay không?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Bài nói sẽ đo gì ngay sau bảng token? Và ở Level 4, bài nói chấm gì trước khi so thời gian?</div></details>
-      <details><summary>đáp án</summary><div>Trước hết là đúng: model tìm đúng tool bao nhiêu lần, và trả đúng phiên bản bao nhiêu lần trên một bộ incident đã biết đáp án. Sau đó mới tới token, thời gian, số API call.</div></details>
-    </li>
-    <li>Search trả về đúng hai tool cần. Request tiếp theo app gửi cho model trông như thế nào?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Trong tools[] của request đó có những gì?</div></details>
-      <details><summary>đáp án</summary><div>Nếu app không làm gì thêm, tools[] vẫn chỉ có tool_search. Tên gitlab.list_deployments chỉ nằm trong một đoạn text kết quả, nên model chưa có đường nào để gọi nó. Đó là câu hỏi mở ra Level 3.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Level 3 · Senior</p>
-<h2 id="l3">Em gọi thử cho anh xem</h2>
-<p class="sublede">Ghi tên hàm vào một đoạn text không tự đăng ký hàm đó với provider.</p>
-
-<p>"Khoan anh. Em mới có tên với mô tả. Nó nhận project ID hay project path? Thời gian truyền kiểu gì? Và trong danh sách tool model được gọi vẫn chỉ có mỗi <code>tool_search</code> mà?" Đúng vậy. Nếu app chỉ gửi <code>tool_search</code> trong tools[], model chưa có đường nào để gọi GitLab.<span class="src">[1]</span></p>
-<p>"Vậy từ đầu em khai báo hai tool, <code>tool_search</code> và <code>call_tool</code>. Cái đầu để tìm, cái sau để gọi bất kỳ tool nào vừa tìm được."</p>
-
-<figure>
-<svg viewBox="0 0 640 120" role="img" aria-label="Ba bước: tìm tên, lấy schema, gọi tool">
+      <h2 id="l3">Tìm ra tool rồi thì gọi nó bằng cách nào?</h2>
+      <p>Khi search trả về tên <code>gitlab.list_deployments</code>, model mới biết tên và mô tả. Nó chưa biết tool nhận project ID hay project path, thời gian truyền theo định dạng nào, và trong danh sách tool được phép gọi vẫn chỉ có <code>tool_search</code><span class="src">[1]</span>.</p>
+      <p>Bài gốc giải quyết bằng cách khai báo hai tool ngay từ đầu, gồm <code>tool_search</code> để tìm và <code>call_tool</code> để gọi bất kỳ tool nào vừa tìm được.</p>
+      <figure>
+        <svg viewBox="0 0 640 120" role="img" aria-label="Ba bước: tìm tên, lấy schema, gọi tool">
 <defs><marker id="arr-3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
 <text x="4" y="18" font-size="12" class="dim">Bước 1</text>
 <rect class="box" x="4" y="28" width="196" height="40" rx="6"/>
@@ -344,61 +308,50 @@
 <text x="530" y="53" text-anchor="middle" font-size="11.5" font-family="var(--mono)">call_tool(name, args)</text>
 <text x="530" y="94" text-anchor="middle" font-size="13" class="dim">→ kết quả hoặc lỗi</text>
 </svg>
-<figcaption><b>Hình 2.</b> tools[] chỉ có hai tool từ đầu tới cuối. Schema của GitLab đi vào context như một kết quả tool ở cuối hội thoại, không đụng tới phần đầu prompt<span class="src">[1]</span>.</figcaption>
-</figure>
-
-<p><strong>Bước 1, tìm tên.</strong> Search trả vài cái tên kèm mô tả ngắn. Có 20 kết quả thì cũng chưa cần đọc 20 schema. <strong>Bước 2, lấy schema.</strong> Model gọi lại <code>tool_search</code> với đúng tên <code>gitlab.list_deployments</code>, app trả về hướng dẫn và schema của một tool:</p>
-<pre><code>gitlab.list_deployments(
+        <figcaption><strong>Hình 2.</strong> Ba bước từ tìm tên tới gọi tool. Danh sách tool gửi cho provider không đổi, còn schema của GitLab đi vào context như một kết quả tool ở cuối hội thoại<span class="src">[1]</span>.</figcaption>
+      </figure>
+      <p>Ở bước 1, search trả về vài cái tên kèm mô tả ngắn, nên dù có 20 kết quả thì model cũng chưa phải đọc 20 schema. Ở bước 2, model gọi lại <code>tool_search</code> với đúng tên tool và nhận về hướng dẫn cùng schema:</p>
+      <pre><code>gitlab.list_deployments(
   project_id: integer,       required
   environment: string,       required
   before: ISO 8601 datetime, required
   limit: integer = 20
 )</code></pre>
-<p><strong>Bước 3, gọi tool.</strong> Model điền arguments rồi gửi cho <code>call_tool</code>, ví dụ project 42 của payment, môi trường production, trước <code>2026-12-19T14:07:00+07:00</code>, lấy 1 dòng. App tra tên trong danh sách tool user được dùng, kiểm tra schema, kiểm tra quyền trên project 42 rồi mới gọi GitLab. Nếu model truyền "payment" vào <code>project_id</code>, app trả lỗi ngay để model sửa. Provider chỉ thấy schema chung của <code>call_tool</code>, nên phần args bên trong là việc của app.</p>
+      <p>Ở bước 3, model điền tham số rồi gửi cho <code>call_tool</code>, ví dụ project 42 của payment, môi trường production, trước <code>2026-12-19T14:07:00+07:00</code>, lấy 1 dòng. App tra tên tool trong danh sách người dùng được phép dùng, kiểm tra tham số theo schema, kiểm tra quyền trên project 42 rồi mới gọi GitLab. Nếu model truyền "payment" vào <code>project_id</code> thì app trả lỗi ngay để model sửa. App phải tự làm các bước kiểm tra này vì provider chỉ thấy schema chung của <code>call_tool</code>.</p>
 
-<h3 id="l3-cache">Sao không thêm thẳng vào tools[]?</h3>
-<p>"Em thêm thẳng tool vừa tìm được vào tools[] ở request sau thì sao?" Cũng được. Lúc đó provider thấy đủ schema và kiểm arguments chặt hơn. Cái giá nằm ở prompt caching của bài trước: nếu provider đặt danh sách tool ở đầu prompt, thêm một tool là đổi phần đầu, và mọi thứ phía sau có thể phải tính lại.<span class="src">[1]</span></p>
-<p>Với <code>tool_search</code> và <code>call_tool</code>, danh sách tool không bao giờ đổi. Schema mới chỉ là một kết quả nằm cuối hội thoại, nên phần cache phía trước vẫn dùng được. Đổi lại, khi hội thoại quá dài và app tóm tắt tin nhắn cũ để lấy chỗ (compaction), schema có thể mất. Agent phải biết quay lại bước 2.</p>
+      <h3 id="l3-cache">Sao không thêm thẳng tool vào danh sách?</h3>
+      <p>App cũng có thể thêm tool vừa tìm được vào <code>tools[]</code> ở request sau. Provider khi đó thấy đủ schema và kiểm tra tham số chặt hơn. Tuy nhiên nếu provider đặt danh sách tool ở đầu prompt thì thêm một tool là thay đổi phần đầu, và mọi thứ phía sau có thể phải tính lại<span class="src">[1]</span>. Cơ chế này được giải thích trong bài về <a href="prompt-caching-90.html#p2">prompt caching</a>.</p>
+      <p>Với <code>tool_search</code> và <code>call_tool</code>, danh sách tool không đổi nên phần cache phía trước vẫn dùng được. Đổi lại, khi hội thoại quá dài và app tóm tắt các tin nhắn cũ (compaction), schema có thể bị mất, nên agent phải biết quay lại bước 2.</p>
 
-<h3 id="l3-ai">Ai chạy phần search?</h3>
-<p>Từ đầu tới giờ, app của bạn chạy phần search. Đó là một trong ba cách Bilgin Ibryam mô tả<span class="src">[1]</span>:</p>
-<div class="cards">
-  <div class="cardx"><div class="t">Cách 1</div><div class="h">App của bạn</div><div class="b">Tự quyết cách xếp hạng và phân quyền, nhưng cũng phải tự cập nhật index.</div></div>
-  <div class="cardx"><div class="t">Cách 2</div><div class="h">Model provider</div><div class="b">Viết ít code hơn, nhưng phụ thuộc vào cách provider tìm và load tool.</div></div>
-  <div class="cardx"><div class="t">Cách 3</div><div class="h">MCP gateway</div><div class="b">Một lớp giữa app và các MCP server. Nhiều app dùng chung catalog và bộ quyền; đổi lại phải vận hành thêm một service.</div></div>
-</div>
+      <h3 id="l3-ai">Nên để phần nào của hệ thống chạy search?</h3>
+      <p>Bài gốc dẫn lại ba lựa chọn do Bilgin Ibryam mô tả<span class="src">[1]</span>. Nếu app của bạn chạy search, bạn tự quyết cách xếp hạng và phân quyền nhưng cũng phải tự cập nhật index. Nếu để model provider chạy, bạn viết ít code hơn nhưng phụ thuộc vào cách họ tìm và nạp tool. Nếu dùng một MCP gateway đứng giữa app và các MCP server, nhiều app có thể dùng chung danh mục và bộ quyền, đổi lại bạn phải vận hành thêm một service.</p>
 
-<h3 id="l3-rong">Search không ra thì sao?</h3>
-<p>Search <code>gitlab deployments</code> trả về danh sách rỗng. "Em có trả lời user là hệ thống không hỗ trợ xem lịch sử deploy không?" Chưa nên. Có thể tool chưa tồn tại, có thể search hụt, cũng có thể user không có quyền. Thử tìm bằng tên khác, rồi kiểm tra index đã cập nhật chưa. Nếu tool có thật nhưng user này không được dùng, app phải theo quy định của mình xem có được nói ra điều đó không.<span class="src">[1]</span></p>
-<div class="note"><p><strong>Câu trả lời đúng khi vẫn rỗng:</strong> "Mình chưa xác minh được bản nào đang chạy lúc 14:07." Không phải "hệ thống không hỗ trợ".</p></div>
-<p>Câu trả lời này được chấm Senior: đi được từ một cái tên tới một lần gọi thật, và biết làm gì khi một bước bị hỏng.</p>
+      <h3 id="l3-rong">Khi search không ra thì agent nên trả lời thế nào?</h3>
+      <p>Giả sử tìm <code>gitlab deployments</code> mà kết quả rỗng. Tool có thể chưa tồn tại, search có thể bị hụt, hoặc người dùng không có quyền dùng tool đó. Agent nên thử tìm bằng tên khác, còn bạn nên kiểm tra index đã được cập nhật chưa. Nếu tool có thật mà người dùng không được phép dùng thì app cần theo quy định của mình về việc có được nói ra điều đó không<span class="src">[1]</span>.</p>
+      <p>Nếu vẫn không có kết quả, câu trả lời phù hợp là "Mình chưa xác minh được bản nào đang chạy lúc 14:07". Câu "hệ thống không hỗ trợ" chỉ đúng trong trường hợp tool chưa tồn tại, mà agent chưa có căn cứ để khẳng định như vậy.</p>
+      <p>Bài gốc chấm câu trả lời này ở mức Senior, vì nó đi được từ một cái tên tới một lần gọi thật và có cách xử lý khi một bước bị hỏng.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Level 3 (câu hỏi và đáp án do Claude thêm, không có trong bài gốc)</div>
+        <ol>
+          <li>Với <code>call_tool</code>, provider chỉ kiểm được gì, và app phải kiểm thêm gì?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem schema mà provider nhìn thấy là của tool nào.</div></details>
+            <details><summary>đáp án</summary><div>Provider chỉ thấy schema chung của <code>call_tool</code>, gồm một tên và một object tham số. App phải tra tên trong danh sách được phép, kiểm tra tham số theo schema thật của tool, và kiểm tra quyền trên tài nguyên, ví dụ project 42.</div></details>
+          </li>
+          <li>Search rỗng có thể do những nguyên nhân nào, và vì sao không nên nói "hệ thống không hỗ trợ"?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bài nêu ba khả năng.</div></details>
+            <details><summary>đáp án</summary><div>Tool có thể chưa tồn tại, search có thể hụt vì sai từ hoặc index cũ, hoặc người dùng không có quyền. Câu "không hỗ trợ" chỉ đúng với khả năng đầu tiên, nên trong hai trường hợp kia nó cho người dùng thông tin sai.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Level 3</div>
-  <p class="muted small" style="margin:0;">Câu hỏi và đáp án do Claude thêm, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Với call_tool, provider chỉ kiểm được gì, và app phải kiểm thêm gì?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Schema mà provider nhìn thấy là của tool nào?</div></details>
-      <details><summary>đáp án</summary><div>Provider chỉ thấy schema chung của call_tool (một name và một object args). App phải tra tên trong danh sách được phép, kiểm args theo schema thật của tool đó, và kiểm quyền trên tài nguyên (ví dụ project 42).</div></details>
-    </li>
-    <li>Search rỗng có thể do những nguyên nhân nào, và vì sao không nên nói "hệ thống không hỗ trợ"?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Bài kể ba khả năng.</div></details>
-      <details><summary>đáp án</summary><div>Tool chưa tồn tại, search hụt (sai chữ, index cũ), hoặc user không có quyền. Chỉ khả năng đầu mới đúng là "không hỗ trợ"; hai khả năng kia mà nói vậy là sai sự thật.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Level 4 · Staff</p>
-<h2 id="l4">Sao cứ phải hỏi lại model?</h2>
-<p class="sublede">Tool Search giữ context khỏi schema không dùng. Code Mode giữ context khỏi kết quả trung gian.</p>
-
-<p>"Anh cho em xem trace một task chạy đúng nhưng chậm được không?" Quay lại incident: 14:02 bản mới của payment lên production, 14:07 bắt đầu có lỗi, 14:12 team rollback về bản cũ. User hỏi: "Lấy 5 service có tỷ lệ lỗi cao nhất trong 30 phút vừa rồi. Với mỗi service, cho anh biết bản nào đang chạy ngay trước khi lỗi bắt đầu."<span class="src">[1]</span></p>
-<p>Agent gọi metrics, đọc 5 dòng, gọi GitLab cho service đầu, đọc kết quả, gọi GitLab cho service thứ hai, cứ thế tới lần thứ năm. Nhưng kết quả metrics đã đủ để tạo cả 5 request sang GitLab. Request thứ hai có phụ thuộc request đầu không? Giữa hai lần gọi, model cần quyết định thêm điều gì?</p>
-<p>"Em có thể cho model gọi cả 5 tool song song trong một lượt mà anh?" Đúng, và với bài này tác giả sẽ thử cách đó trước. Nhưng giả sử API trả về cả lịch sử deploy, mỗi project 20 dòng, trong khi chỉ cần một commit SHA mỗi service. Có cần gửi cả 100 dòng về cho model đọc không?</p>
-<p>Không cần, nếu agent viết được code. Đưa cho nó một SDK nhỏ và một tool tên <code>execute</code> để chạy script:</p>
-<pre><code>import asyncio
+      <h2 id="l4">Bước nào thật sự cần model quyết định?</h2>
+      <p>Trong sự cố của bài, bản mới của payment lên production lúc 14:02, lỗi bắt đầu lúc 14:07 và đội rollback về bản cũ lúc 14:12. Người dùng hỏi: "Lấy 5 service có tỷ lệ lỗi cao nhất trong 30 phút vừa rồi. Với mỗi service, cho anh biết bản nào đang chạy ngay trước khi lỗi bắt đầu."<span class="src">[1]</span></p>
+      <p>Một agent làm tuần tự sẽ gọi metrics, đọc 5 dòng, gọi GitLab cho service đầu tiên, đọc kết quả, rồi gọi tiếp cho service thứ hai, tới lần thứ năm. Nhưng kết quả metrics đã đủ để tạo cả 5 request, nên giữa các lần gọi GitLab, model không phải quyết định thêm điều gì.</p>
+      <p>Model có thể gọi cả 5 tool song song trong một lượt, và tác giả cũng nói sẽ thử cách này trước. Cách này vẫn còn một điểm lãng phí khi API trả về nhiều hơn mức cần. Nếu mỗi project trả 20 dòng lịch sử deploy thì model phải đọc 100 dòng chỉ để lấy một commit SHA cho mỗi service.</p>
+      <p>Nếu agent viết được code, bạn có thể đưa cho nó một SDK nhỏ và một tool <code>execute</code> để chạy script:</p>
+      <pre><code>import asyncio
 
 async def inspect(service):
     deploy = await gitlab.last_successful_deploy(
@@ -417,14 +370,13 @@ for service, result in zip(services, results):
         print(service.name, "lookup failed")
     else:
         print(*result)</code></pre>
-<p>Model viết đoạn này một lần và gọi <code>execute</code> một lần. Script lấy kết quả metrics, dùng từng dòng làm input cho GitLab, rồi chỉ in ra 5 dòng. Nếu một project bị từ chối quyền, vẫn có 4 dòng kia. "Không đọc được" và "không có deploy" là hai kết quả khác nhau.</p>
-<p>Cách này thường gọi là Code Mode: model viết code để gọi tool, thay vì tự gọi từng tool. Bản của Cloudflare chỉ đưa ra hai tool, <code>search</code> để tra API và <code>execute</code> để chạy code. Tool Search và Code Mode giải hai việc khác nhau, dùng riêng được. Và dù model chỉ gọi <code>execute</code> một lần, SDK vẫn phải kiểm quyền ở từng lần gọi bên trong: script dùng credential của ai, điều gì ngăn nó đọc sang project khác?<span class="src">[1]</span></p>
+      <p>Model viết đoạn này một lần và gọi <code>execute</code> một lần. Script lấy kết quả metrics, dùng từng dòng làm input cho GitLab rồi chỉ in ra 5 dòng. Nếu một project bị từ chối quyền thì bốn dòng kia vẫn có kết quả, và script phân biệt được "không đọc được" với "không có deploy".</p>
+      <p>Cách làm này thường được gọi là <strong>Code Mode</strong>. Bản của Cloudflare chỉ có hai tool là <code>search</code> để tra API và <code>execute</code> để chạy code. Tool search giữ cho context không chứa những schema không dùng, còn Code Mode giữ cho context không chứa kết quả trung gian, nên hai cách này có thể dùng riêng hoặc dùng chung. Dù model chỉ gọi <code>execute</code> một lần, SDK vẫn phải kiểm tra quyền ở từng lời gọi bên trong, và bạn cần xác định script chạy bằng quyền của ai và điều gì ngăn nó đọc sang project khác<span class="src">[1]</span>.</p>
 
-<h3 id="l4-dem">Một lần gọi tool tiết kiệm được bao nhiêu?</h3>
-<p>Bài đếm số lượt model phát lệnh, bỏ phần tìm tool và lượt viết câu trả lời cuối, với giả định mỗi hàm SDK gọi đúng một API và model phát được mọi lệnh độc lập cùng lúc.</p>
-
-<figure>
-<svg viewBox="0 0 640 172" role="img" aria-label="Số lượt model phải phát lệnh gọi tool theo từng cách">
+      <h3 id="l4-dem">Mỗi cách cần bao nhiêu lượt gọi model?</h3>
+      <p>Bài gốc đếm số lượt model phải phát lệnh, không tính phần tìm tool và lượt viết câu trả lời cuối. Phép đếm giả định mỗi hàm SDK gọi đúng một API và model phát được mọi lệnh độc lập cùng lúc.</p>
+      <figure>
+        <svg viewBox="0 0 640 172" role="img" aria-label="Số lượt model phải phát lệnh gọi tool theo từng cách">
 <text x="190" y="23" text-anchor="end" font-size="13">Tuần tự, 5 service</text>
 <rect x="200" y="10" width="98.3" height="17" rx="2" style="fill:var(--faint);opacity:.85"/>
 <text x="304.3" y="23" font-size="12.5" class="dim">6 lượt</text>
@@ -444,78 +396,69 @@ for service, result in zip(services, results):
 <rect x="200" y="140" width="16.4" height="17" rx="2" style="fill:var(--accent);opacity:.85"/>
 <text x="222.4" y="153" font-size="12.5" class="dim">1 lượt</text>
 </svg>
-<figcaption><b>Hình 3.</b> Phép đếm của bài, không phải benchmark: mỗi hàm gọi đúng một API, không retry, không phân trang. Cả ba cách đều gọi cùng số API; chỉ số lượt model phải quay lại là khác<span class="src">[1]</span>.</figcaption>
-</figure>
+        <figcaption><strong>Hình 3.</strong> Số lượt theo phép đếm của bài gốc, không phải số đo. Cả ba cách gọi cùng số API và chỉ khác nhau ở số lượt model phải quay lại<span class="src">[1]</span>.</figcaption>
+      </figure>
+      <p>Phép đếm này chưa cho biết cách nào nhanh hơn, vì script vẫn phải chờ metrics rồi mới gọi GitLab, và model cũng mất thời gian viết code. Nếu bạn chỉ cần một SHA của một project đã biết thì gọi thẳng tool là đủ.</p>
+      <p>Muốn so sánh thật, bạn cần chạy cả ba cách trên cùng một bộ sự cố và chấm trước xem agent trả đúng phiên bản bao nhiêu lần, rồi mới so thời gian, token và số lời gọi API. Payment là ca thử tốt, vì một agent luôn lấy lần deploy mới nhất sẽ chọn bản rollback lúc 14:12 để giải thích lỗi bắt đầu từ 14:07<span class="src">[1]</span>.</p>
+      <p>Bài gốc chấm câu trả lời này ở mức Staff, vì ngoài việc chọn đúng tool, nó còn xét bước nào thật sự cần tới model.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Level 4 (câu hỏi dựa trên bài gốc, đáp án do Claude viết từ lập luận của bài)</div>
+        <ol>
+          <li>Giữa hai lần gọi GitLab cho service 1 và service 2, model cần quyết định thêm điều gì?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem input của request thứ hai lấy từ đâu.</div></details>
+            <details><summary>đáp án</summary><div>Model không cần quyết định gì thêm, vì input của cả 5 request đều có sẵn trong kết quả metrics. Nếu gọi tuần tự, model phải quay lại 5 lần chỉ để chép lại dữ liệu.</div></details>
+          </li>
+          <li>Có 20 service thì gọi tuần tự, song song, và script cần bao nhiêu lượt?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Cách song song cần một lượt cho metrics và một lượt cho phần còn lại.</div></details>
+            <details><summary>đáp án</summary><div>Tuần tự cần 21 lượt, song song cần 2 và script cần 1. Số lời gọi API ở cả ba cách vẫn như nhau.</div></details>
+          </li>
+          <li>Vì sao payment là ca thử tốt để chấm phiên bản?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem lần deploy mới nhất của payment là lần nào.</div></details>
+            <details><summary>đáp án</summary><div>Lần deploy mới nhất là bản rollback lúc 14:12, sau khi lỗi đã bắt đầu. Agent nào lấy lần mới nhất thay vì lần thành công gần nhất trước 14:07 sẽ trả lời sai, dù mọi lời gọi tool đều thành công.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p>Đây là phép đếm, chưa phải benchmark latency. Script vẫn phải đợi metrics rồi mới query GitLab, model cũng mất thời gian sinh code. Nếu chỉ cần một SHA của một project đã biết, gọi thẳng tool là xong.</p>
-<p>Muốn so thật, phải chạy lại cùng một bộ incident và chấm trước xem agent trả đúng phiên bản bao nhiêu lần. Payment là ca thử tốt: agent nào cứ lấy lần deploy mới nhất sẽ chọn bản rollback lúc 14:12 để giải thích lỗi bắt đầu từ 14:07. Sau đó mới so thời gian, token và số API call.<span class="src">[1]</span></p>
-<p>Câu trả lời này được chấm Staff: không dừng ở chọn đúng tool, mà hỏi tiếp bước nào thật sự cần tới model.</p>
+      <h2 id="vo-cuc">Khi agent tự tạo được tool thì cần lo gì?</h2>
+      <p>Script ở Level 4 giả định mỗi lần deploy chuyển toàn bộ traffic sang bản mới. Nếu lúc 14:07 bản mới của payment chỉ nhận 10% traffic còn bản cũ vẫn nhận 90%, script vẫn chạy và trả về một SHA, nhưng kết quả bỏ sót bản đang phục vụ phần lớn khách hàng<span class="src">[1]</span>.</p>
+      <p>Có thể trong 1.000 tool không có tool nào cho biết traffic được chia thế nào. Agent vẫn có metrics đếm request theo phiên bản, có tài liệu API và có quyền đọc, nên nó có thể viết script tính tỷ lệ này và thử trên những sự cố đã biết đáp án. Nếu câu hỏi hay gặp, agent lưu script thành tool <code>traffic_split(service, time)</code> để agent khác tìm thấy qua <code>tool_search</code>.</p>
+      <p>Khi agent nào cũng tạo được tool, danh mục sẽ có nhiều tool trùng nhau. Một agent tìm "tỷ lệ canary", một agent khác tìm "bản nào đang phục vụ khách", cả hai đều không thấy <code>traffic_split</code> nên mỗi agent tự viết một tool mới. Có ba tool làm cùng một việc thì những lần tìm sau càng khó hơn. Vì vậy trước khi lưu tool mới, tác giả yêu cầu agent tìm bằng vài tên khác nhau rồi chạy bộ test của nó trên những tool gần giống nhất. Nếu một tool cũ qua được bộ test thì chỉ cần bổ sung từ khoá còn thiếu cho tool đó.</p>
+      <p>Tool cũ cũng có thể trở nên sai. <code>last_successful_deploy</code> chỉ trả lời đúng khi mỗi lần deploy chuyển toàn bộ traffic. Nếu điều kiện này không được ghi cạnh code, agent sau có thể tìm ra tool, truyền đúng tham số, gọi thành công và vẫn đưa ra câu trả lời sai.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Level ∞ (câu hỏi dựa trên bài gốc, đáp án do Claude viết từ lập luận của bài)</div>
+        <ol>
+          <li>Làm sao để agent tiếp theo tìm thấy tool đã có trước khi nó tự viết thêm một cái giống hệt?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem bài đề xuất làm gì trước khi lưu một tool mới.</div></details>
+            <details><summary>đáp án</summary><div>Agent cần tìm bằng vài tên khác nhau, rồi chạy bộ test của tool mới trên những tool gần giống nhất. Nếu một tool cũ qua được bộ test thì không lưu tool mới mà chỉ thêm từ khoá còn thiếu cho tool cũ.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Level 4</div>
-  <p class="muted small" style="margin:0;">Câu hỏi lấy hoặc dựng từ chính bài gốc; đáp án do Claude viết lại từ lập luận của bài. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Giữa hai lần gọi GitLab cho service 1 và service 2, model cần quyết định thêm điều gì?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Input của request thứ hai lấy từ đâu?</div></details>
-      <details><summary>đáp án</summary><div>Không gì cả. Input của cả 5 request đều có sẵn trong kết quả metrics. Gọi tuần tự là bắt model quay lại 5 lần chỉ để chép số.</div></details>
-    </li>
-    <li>Có 20 service thì gọi tuần tự, song song, và script cần bao nhiêu lượt?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Song song cần một lượt cho metrics và một lượt cho phần còn lại.</div></details>
-      <details><summary>đáp án</summary><div>Tuần tự 21, song song 2, script 1. Số API call vẫn như nhau ở cả ba cách.</div></details>
-    </li>
-    <li>Vì sao payment là ca thử tốt để chấm phiên bản?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Lần deploy mới nhất của payment là lần nào?</div></details>
-      <details><summary>đáp án</summary><div>Vì lần deploy mới nhất là bản rollback lúc 14:12, sau khi lỗi bắt đầu. Agent lấy "mới nhất" thay vì "thành công gần nhất trước 14:07" sẽ trả sai, dù gọi tool hoàn toàn trơn tru.</div></details>
-    </li>
-  </ol>
-</div>
+      <h2 id="lab4">Khi thử trên một model nhỏ, các ý này đúng tới đâu?</h2>
+      <p>Phần này không có trong bài gốc. Mình dựng lại đề bài với 1.000 tool giả và chạy trên Gemini Flash Lite trong <a href="../lab/lab4.html">Lab 4</a><span class="src">[2]</span>.</p>
+      <p>Ở Level 0, một tool đầy đủ tốn khoảng 157 token thay vì 250 như bài giả định, và nếu chỉ gửi tên thì khoảng 7 token. Khi có 500 tool và system prompt nói rõ hệ thống đội đang dùng, model vẫn chọn đúng, nên mình chưa thấy độ chính xác giảm mà chỉ thấy chi phí token và cache tăng.</p>
+      <p>Level 1 hụt đúng như bài nói: câu mở đầu cho ra tool của Stripe vì có chữ "payments", còn câu "mấy con kia" cho kết quả rỗng. Ở Level 2, agent tìm được đúng tool gần như mọi lần và hiểu "mấy con kia" nhờ kết quả trước đó. Khi app thêm thẳng tool vào <code>tools[]</code>, phần token phải trả đủ giá tăng 53% vì cache mất mỗi lần danh sách thay đổi.</p>
+      <p>Khó khăn lớn nhất trong lab là agent không biết khi nào nên dừng, điều mà bài gốc chỉ nhắc qua. Với tool bị ẩn, nó không tự nói "chưa xác minh được", vì BM25 lần nào cũng trả về vài kết quả ít liên quan. Code Mode lần đầu được 0/5 dù một script giữa chừng đã có đủ đáp án, và lên 5/5 khi có thêm vài câu về ý nghĩa của lỗi và lúc nào là xong. Riêng canary thì không câu trả lời nào nhắc tới tỷ lệ traffic, dù điều kiện đã được ghi trong mô tả tool.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Đối chiếu với Lab 4 (câu hỏi và đáp án do Claude thêm)</div>
+        <ol>
+          <li>Bài nói search rỗng thì nên thử tên khác rồi nói "chưa xác minh được". Vì sao trong Lab 4 lời dặn đó không đủ?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem hàm tìm kiếm của lab có khi nào trả về rỗng không.</div></details>
+            <details><summary>đáp án</summary><div>BM25 luôn trả về vài kết quả điểm thấp nên model không bao giờ thấy kết quả rỗng. Hàm tìm kiếm cần một ngưỡng điểm để trả về rỗng, hoặc app cần giới hạn số bước để dừng agent.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p class="part">Level ∞</p>
-<h2 id="vo-cuc">Bạn nên mở công ty riêng</h2>
-<p class="sublede">Khi agent tự tạo tool, câu hỏi đầu bài quay lại, chỉ khác là danh sách tool tự dài ra.</p>
+      <h2 id="tom-lai">Tóm lại</h2>
+      <p>Với 1.000 tool, nên để agent tự tìm tool vào lúc nó đã có dữ kiện, thay vì đưa hết vào hoặc để app chọn trước từ câu của người dùng. Tìm được tên tool chưa đủ để gọi, nên app cần cho model lấy schema rồi kiểm tra tham số và quyền ở mỗi lần gọi. Khi nhiều bước không cần model quyết định, một script có thể thay cho nhiều lượt gọi. Dù dùng cách nào, bạn vẫn cần đo xem câu trả lời có đúng không, vì một tool được gọi thành công vẫn có thể trả lời sai khi điều kiện của nó không còn đúng.</p>
 
-<p>Ở Level 4, bài giả định mỗi lần deploy chuyển toàn bộ traffic. Giờ bỏ giả định đó: lúc 14:07, bản mới của payment chỉ nhận 10% traffic, bản cũ vẫn nhận 90%. Script ở Level 4 vẫn chạy và vẫn trả về một SHA. Nó chỉ bỏ sót cái bản đang phục vụ 90% khách.<span class="src">[1]</span></p>
-<p>Nếu trong 1.000 tool không có cái nào cho biết traffic chia thế nào thì sao? Metrics có đếm request theo từng version, có API docs, có quyền đọc. Ứng viên trả lời: cho agent viết script tính tỷ lệ đó, test trên những incident đã biết đáp án, và nếu user hỏi câu này thường xuyên thì sao phải đợi ai đó viết tool thứ 1.001? Agent lưu script thành <code>traffic_split(service, time)</code>, và ngày mai agent khác tìm thấy nó qua <code>tool_search</code>.</p>
-<p>Nhưng giờ agent nào cũng tạo được tool. Một agent search "tỷ lệ canary", một agent khác search "bản nào đang phục vụ khách". Cả hai đều không thấy <code>traffic_split</code>, mỗi agent tự viết một cái. Vậy là ba tool làm cùng một việc, và lần search sau càng khó hơn. Trước khi lưu tool mới, tác giả sẽ bắt agent search bằng vài tên khác nhau, rồi chạy bộ test của nó trên những tool gần giống nhất. Có cái nào qua được thì chỉ cần bổ sung từ khoá còn thiếu cho tool đó.</p>
-<div class="note warn"><p><strong>Tool cũ cũng cần để ý:</strong> <code>last_successful_deploy</code> chỉ trả lời đúng khi mỗi lần deploy chuyển toàn bộ traffic. Nếu không ai ghi điều kiện đó cạnh đoạn code, agent tiếp theo có thể tìm ra một tool trông rất đúng, truyền đúng tham số, gọi thành công, và vẫn trả lời sai.</p></div>
-
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Level ∞</div>
-  <p class="muted small" style="margin:0;">Câu hỏi lấy hoặc dựng từ chính bài gốc; đáp án do Claude viết lại từ lập luận của bài. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Làm sao để agent tiếp theo tìm thấy tool của em trước khi nó tự viết thêm một cái y hệt?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Bài đề xuất làm gì trước khi lưu một tool mới?</div></details>
-      <details><summary>đáp án</summary><div>Bắt agent search bằng vài tên khác nhau, rồi chạy bộ test của tool mới trên những tool gần giống nhất. Có tool cũ qua được test thì không lưu tool mới, chỉ thêm từ khoá còn thiếu cho tool cũ.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Phần thêm</p>
-<h2 id="lab4">Lab 4 thử lại trên một model nhỏ</h2>
-<p class="sublede">Phần này không có trong bài gốc: những gì mình thấy khi dựng lại đề bài với 1.000 tool giả và chạy trên Gemini Flash Lite.</p>
-
-<p>Ở Level 0, một tool đầy đủ đo được khoảng 157 token, không phải 250 như bài giả định, chỉ tên khoảng 7 token. Còn chuyện khó chọn thì ở 500 tool, khi system prompt nói rõ stack của đội, model vẫn chọn đúng. Lý do để không nhét hết vì thế là token và cache, chứ chưa thấy độ chính xác giảm.<span class="src">[2]</span></p>
-<p>Level 1 hụt đúng như bài nói: câu mở đầu kéo về tool của Stripe vì chữ "payments", câu "mấy con kia" ra danh sách rỗng. Level 2 thì agent tìm ra tool gần như mọi lần, và hiểu được "mấy con kia" từ kết quả trước. Thêm tool thẳng vào tools[] làm phần trả đủ giá tăng 53%, vì cache rớt mỗi lần danh sách đổi.</p>
-<p>Chỗ khó nhất lại là thứ bài chỉ nhắc qua: lúc nào thì dừng. Với tool bị ẩn, agent không bao giờ tự nói "chưa xác minh được", vì BM25 lần nào cũng trả về vài thứ lỏng lẻo, nên model không bao giờ thấy "rỗng". Code Mode lần đầu ra 0/5 dù một script giữa chừng đã có đủ đáp án; thêm vài câu về ý nghĩa của lỗi và lúc nào là xong thì lên 5/5. Còn canary thì không lần nào có ai kiểm phần traffic, dù ghi chú điều kiện nằm ngay trong mô tả tool. Chi tiết ở trang <a href="../lab/lab4.html">Lab 4</a>.</p>
-
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Đối chiếu với Lab 4</div>
-  <p class="muted small" style="margin:0;">Câu hỏi và đáp án do Claude thêm, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Bài nói search rỗng thì nên thử tên khác rồi nói "chưa xác minh được". Vì sao trong Lab 4 lời dặn đó không đủ?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Search của lab có bao giờ trả rỗng không?</div></details>
-      <details><summary>đáp án</summary><div>Vì BM25 luôn trả vài kết quả có điểm thấp, nên model không bao giờ thấy rỗng. Search cần một ngưỡng điểm để dám trả rỗng, hoặc app cần một ngân sách bước để cắt.</div></details>
-    </li>
-  </ol>
-</div>
-
-<h2 id="on-tap">Ôn tập: flashcard</h2>
-<p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <h2 id="on-tap">Ôn tập: flashcard</h2>
+<p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật.</p>
 <div class="fbar">
   <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
   <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>

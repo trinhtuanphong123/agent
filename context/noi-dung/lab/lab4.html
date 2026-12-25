@@ -155,7 +155,7 @@
     .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
 
     @media (max-width:960px){
-      .layout{grid-template-columns:1fr;gap:16px}
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px}
       nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
       nav.toc.open{display:block}
       .reader{padding:26px 20px 56px}
@@ -175,118 +175,91 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-    <a href="#tom-tat">Tóm tắt 1 phút</a>
-    <a href="#van-de">1. Vấn đề</a>
-    <a href="#chuan-bi">2. Mình chuẩn bị gì</a>
-    <a href="#nhet-het">3. Nhét hết vào</a>
-    <a href="#junior">4. App search bằng câu user</a>
-    <a href="#middle">5. Agent tự search, rồi gọi</a>
+    <a href="#van-de">Vì sao nhiều tool lại là một vấn đề?</a>
+    <a href="#chuan-bi">Dựng 1.000 tool giả thế nào?</a>
+    <a href="#nhet-het">Đưa hết tool vào thì tốn bao nhiêu?</a>
+    <a href="#junior">App tự tìm tool bằng câu của người dùng thì ra sao?</a>
+    <a href="#middle">Agent tự tìm tool thì có tốt hơn không?</a>
     <a class="sub" href="#ket-qua-search">Lần chạy đầu</a>
-    <a class="sub" href="#cache-tools">Thêm tool và cache</a>
-    <a class="sub" href="#search-hut">Search không ra</a>
-    <a href="#code-mode">6. Từng tool hay script</a>
-    <a href="#nhan-ra">7. Nhận ra gì</a>
-    <a href="#sua">8. Thêm luật dừng</a>
-    <a class="sub" href="#sua-search">Luật cho search</a>
-    <a class="sub" href="#sua-code">Luật cho Code Mode</a>
-    <a href="#dong-lai">9. Điều mang theo</a>
+    <a class="sub" href="#cache-tools">Thêm tool vào danh sách thì cache ra sao?</a>
+    <a class="sub" href="#search-hut">Khi không có tool phù hợp</a>
+    <a href="#code-mode">Để model viết script thì có rẻ hơn không?</a>
+    <a href="#nhan-ra">Ba chỗ hỏng có chung nguyên nhân gì?</a>
+    <a href="#sua">Thêm luật dừng thì kết quả thay đổi ra sao?</a>
+    <a class="sub" href="#sua-search">Luật cho việc tìm tool</a>
+    <a class="sub" href="#sua-code">Luật cho việc viết script</a>
+    <a href="#dong-lai">Mang sang dự án khác</a>
+    <a href="#tom-lai">Tóm lại</a>
     <a href="#on-tap">Ôn tập: flashcard</a>
     <a href="#nguon">Nguồn</a>
   </nav>
 
   <main class="reader">
     <article class="prose">
-<p class="kick">Module 1 · Context · Lab 4</p>
-<h1>Lab 4: agent có 1.000 tool, và cái khó hoá ra nằm ở chỗ biết khi nào dừng</h1>
+      <p class="kick">Module 1 · Context · Lab 4</p>
+      <h1>Lab 4: agent có 1.000 tool thì khó nhất ở chỗ nào?</h1>
 
-<h2 id="tom-tat">Tóm tắt 1 phút</h2>
-<div class="note">
-  <p>Mình dựng một catalog giả 1.000 tool quanh đúng sự cố thanh toán trong bài đọc thêm, rồi đi qua từng level: nhét hết vào, để app search bằng câu của user, để agent tự search rồi gọi, và cho agent viết code gọi tool.</p>
-  <p>Nhét hết 500 tool vào, model vẫn chọn đúng, nhưng mỗi tool tốn khoảng 157 token mỗi lượt. App search bằng câu của user thì hụt đúng như bài nói. Agent tự search thì tìm ra tool gần như mọi lần. Cái nó không biết là khi nào dừng: search không ra thì cứ tìm tới hết bước, và viết code xong đủ đáp án rồi vẫn viết tiếp.</p>
-  <p>Thêm vài dòng luật dừng vào prompt, bài toán năm service từ 0/5 lên 5/5. Nhưng ca "tool không tồn tại" thì luật trong prompt không cứu được. Phải có app đứng ra cắt.</p>
-</div>
+      <h2 id="van-de">Vì sao nhiều tool lại là một vấn đề?</h2>
+      <p><a href="../doc-them/agent-1000-tools.html">Bài đọc thêm của CloudThinker</a> nói về một agent điều tra sự cố kết nối tới AWS, GitLab, Grafana và hàng chục hệ thống khác, trong đó mỗi hệ thống có hàng chục tới hàng trăm tool. Giả sử sau khi bỏ trùng còn 1.000 tool, và một người dùng nhắn "khách báo thanh toán lỗi, check giúp anh", thì nên đưa cho model những tool nào?</p>
+      <p>Bài đó đi qua từng cách làm. Đưa hết vào thì tốn token và làm model khó chọn. Để app tự tìm bằng câu của người dùng thì dễ hụt, vì lúc đó chưa ai biết sự cố nằm ở đâu. Để agent tự tìm thì câu tìm kiếm được viết đúng lúc cần, nhưng agent còn phải gọi được tool vừa tìm thấy. Ở mức cao nhất, agent viết code để gọi nhiều tool cùng lúc.</p>
+      <p>Lab này thử từng cách trên một model nhỏ chạy Free Tier để xem mỗi cách cho kết quả thế nào bằng số đo.</p>
 
-<p class="part">Phần 1</p>
-<h2 id="van-de">Vấn đề</h2>
-<p class="sublede">Agent càng kết nối nhiều thứ thì càng nhiều tool. Ai chọn tool nào đưa cho model, và lúc nào?</p>
+      <h2 id="chuan-bi">Dựng 1.000 tool giả thế nào?</h2>
+      <p>Danh mục có đúng 1.000 tool. Một nhóm nhỏ là tool của đội, gồm metrics trên Prometheus, log trên Loki, code và deploy trên GitLab, pod trên Kubernetes. Phần còn lại thuộc 40 hệ thống khác đang kết nối nhưng đội không dùng cho service production, như Datadog, CloudWatch, GitHub, Sentry và Stripe. Có 65 tool mang chữ "log" trong tên và 26 tool mang chữ "deployment", nên tool đúng luôn nằm cạnh những tool gần đúng. Chẳng hạn một tool truy vấn log đã lưu còn một tool chỉ đọc log mới từ lúc gọi, hoặc một tool liệt kê deploy còn một tool liệt kê pipeline.</p>
+      <p>Ba tool feature flag có trong danh mục nhưng người dùng này không có quyền, nên tìm thì không ra và gọi thì được báo là không có tool. Đây là trường hợp tìm không ra mà bài gốc nhắc tới.</p>
+      <p>Dữ liệu sự cố theo đúng mốc giờ của bài: payment lên bản mới lúc 14:02, lỗi bắt đầu từ 14:07, và đội rollback lúc 14:12. Mình cài thêm ba trường hợp dễ sai. Lần deploy gần nhất của checkout trước lúc lỗi là một lần deploy hỏng, nên bản đang chạy là bản trước đó. Project của inventory trả lỗi không có quyền. Project của search chưa từng deploy lần nào. Bài gốc lưu ý rằng "không đọc được" và "không có deploy" là hai kết quả khác nhau.</p>
+      <p>Mình dùng năm đoạn hội thoại, dịch từ đoạn chat trong bài sang tiếng Anh để so được với mô tả tool bằng tiếng Anh: câu mở đầu về thanh toán lỗi, câu hỏi có ai deploy gì không, câu "thế còn mấy con kia?", một câu hỏi log làm đối chứng, và câu hỏi có ai bật feature flag nào không.</p>
 
-<p>Bài đọc thêm của CloudThinker đặt câu hỏi rất cụ thể. Agent điều tra sự cố của họ kết nối tới AWS, GitLab, Grafana và hàng chục thứ khác, mỗi integration có hàng chục tới hàng trăm tool. Giả sử sau khi bỏ trùng còn 1.000 tool. Một user nhắn "khách báo thanh toán lỗi, check giúp anh". Đưa cho model những tool nào?</p>
-<p>Bài đi qua từng level. Nhét hết vào thì tốn và làm model khó chọn. Để app tự search bằng câu của user thì hụt, vì lúc đó chưa ai biết gì. Để agent tự search thì query do model viết đúng lúc nó cần. Nhưng tìm ra tool và gọi được tool là hai chuyện khác nhau. Và đến level cao nhất, câu hỏi là bước nào thật sự cần tới model.</p>
-<p>Đọc thì thuyết phục. Mình muốn biết trên một model nhỏ, Free Tier, thì mỗi level trông như thế nào bằng số.</p>
-
-<p class="part">Phần 2</p>
-<h2 id="chuan-bi">Mình chuẩn bị gì</h2>
-<p class="sublede">Một catalog giả đủ lớn để có nhiều tool trùng chữ, một sự cố có đáp án, và vài cái bẫy lấy từ chính bài.</p>
-
-<p>Catalog có đúng 1.000 tool. Một nhóm nhỏ là tool của đội: metrics trên Prometheus, log trên Loki, code và deploy trên GitLab, pod trên Kubernetes. Phần còn lại là 40 integration khác đang kết nối nhưng đội không dùng cho service production: Datadog, CloudWatch, GitHub, Sentry, Stripe và nhiều nữa. Có 65 tool mang chữ "log" trong tên, 26 tool mang chữ "deployment". Tool đúng nằm sát tool gần đúng: một cái truy vấn log đã lưu, một cái chỉ đọc log mới từ giờ trở đi; một cái liệt kê deploy, một cái liệt kê pipeline.</p>
-<p>Ba tool feature flag có trong catalog nhưng user này không có quyền. Tìm thì không ra, gọi thì báo không có tool. Đây là ca "search không ra" của bài.</p>
-<p>Dữ liệu sự cố lấy đúng mốc giờ của bài: payment lên bản mới lúc 14:02, lỗi từ 14:07, team rollback lúc 14:12. Mình cài thêm ba bẫy. Lần deploy gần nhất của checkout trước lúc lỗi là một lần deploy hỏng, bản đang chạy thật là bản trước đó. Project của inventory trả lỗi không có quyền. Project của search chưa từng deploy lần nào. Bài nói rõ "không đọc được" và "không có deploy" là hai kết quả khác nhau.</p>
-<p>Cuối cùng là năm đoạn hội thoại, dịch từ đoạn chat trong bài sang tiếng Anh để so được với mô tả tool tiếng Anh: câu mở đầu về thanh toán lỗi, câu hỏi có ai deploy gì không, câu "thế còn mấy con kia?", một câu hỏi log làm đối chứng, và câu hỏi có ai bật feature flag nào không.</p>
-
-<p class="part">Phần 3</p>
-<h2 id="nhet-het">Nhét hết vào</h2>
-<p class="sublede">Tốn đúng như bài nói. Nhưng ở 500 tool, model vẫn chọn đúng.</p>
-
-<p>Trước hết là cái giá. Mình gửi một request rất nhỏ, kiểu "trả lời OK", kèm 50, 200 rồi 500 tool, ở ba mức: chỉ tên, tên và mô tả, và đầy đủ cả schema tham số. Lấy số token của request trừ đi request không có tool, chia cho số tool. Ba cỡ cho ra gần như cùng một con số, nên quy ra 1.000 tool được.</p>
-
-<figure>
-<svg viewBox="0 0 640 150" role="img" aria-label="Số token cho 1.000 tool ở ba mức, đo thật so với giả định của bài">
+      <h2 id="nhet-het">Đưa hết tool vào thì tốn bao nhiêu?</h2>
+      <p>Để đo chi phí, mình gửi một request rất nhỏ kèm 50, 200 rồi 500 tool ở ba mức: chỉ tên, tên và mô tả, và đầy đủ cả schema tham số. Lấy số token của request trừ đi request không có tool rồi chia cho số tool thì được chi phí mỗi tool. Ba cỡ cho gần như cùng một con số, nên mình quy ra được cho 1.000 tool.</p>
+      <figure>
+        <svg viewBox="0 0 640 150" role="img" aria-label="Số token cho 1.000 tool ở ba mức, đo thật so với giả định của bài">
 <text x="150" y="18" text-anchor="end" font-size="11.5" class="dim">model thấy gì</text>
 <text x="170" y="18" font-size="11.5" class="dim">token cho 1.000 tool: <tspan style="fill:var(--accent)" font-weight="700">đo được</tspan> / <tspan style="fill:var(--faint)">bài giả định</tspan></text>
 <text x="150" y="44" text-anchor="end" font-size="13">tên, mô tả, schema</text><rect x="170" y="30" width="238.6" height="14" rx="2" style="fill:var(--accent);opacity:.85"/><text x="414.6" y="42" font-size="12" class="dim">157K</text><rect x="170" y="47" width="380.0" height="9" rx="2" style="fill:var(--faint);opacity:.6"/><text x="556.0" y="56" font-size="11" class="dim">250K</text>
 <text x="150" y="84" text-anchor="end" font-size="13">tên và mô tả</text><rect x="170" y="70" width="35.0" height="14" rx="2" style="fill:var(--accent);opacity:.85"/><text x="211.0" y="82" font-size="12" class="dim">23K</text><rect x="170" y="87" width="76.0" height="9" rx="2" style="fill:var(--faint);opacity:.6"/><text x="252.0" y="96" font-size="11" class="dim">50K</text>
 <text x="150" y="124" text-anchor="end" font-size="13">chỉ tên</text><rect x="170" y="110" width="11.1" height="14" rx="2" style="fill:var(--accent);opacity:.85"/><text x="187.1" y="122" font-size="12" class="dim">7,3K</text><rect x="170" y="127" width="15.2" height="9" rx="2" style="fill:var(--faint);opacity:.6"/><text x="191.2" y="136" font-size="11" class="dim">10K</text>
 </svg>
-<figcaption><b>Hình 1.</b> Đo trên 50, 200 và 500 tool rồi quy ra 1.000. Một tool đầy đủ tốn khoảng 157 token, ít hơn con số 250 bài giả định, nhưng vẫn là phần lớn nhất. Chỉ tên thì khoảng 7 token.</figcaption>
-</figure>
+        <figcaption><strong>Hình 1.</strong> Số token cho 1.000 tool, quy ra từ các phép đo với 50, 200 và 500 tool. Một tool đầy đủ tốn khoảng 157 token, ít hơn con số 250 mà bài gốc giả định, còn nếu chỉ gửi tên thì khoảng 7 token.</figcaption>
+      </figure>
+      <p>Như vậy 1.000 tool đầy đủ tốn khoảng 157 nghìn token. Con số này vẫn vừa một request Free Tier, nhưng nó được gửi lại ở mọi lượt, nên một agent chạy mười lượt sẽ gửi hơn một triệu rưỡi token chỉ để mô tả tool. Ngay cả khi cache đạt mức tốt nhất mình từng đo trên Gemini, mỗi request vẫn phải trả đủ giá cho gần 38 nghìn token.</p>
+      <p>Mình đoán rằng nhiều tool sẽ làm model chọn sai, và dự đoán đó không đúng. Mình đưa 10, 50, 200 rồi 500 tool và hỏi bốn câu: dịch vụ nào đang lỗi HTTP, log lỗi của payment, có ai deploy payment không, và pod nào restart. Ở mọi cỡ, tool đầu tiên model gọi đều đúng hoặc chấp nhận được, và không lần nào nó chọn tool của Datadog hay CloudWatch. Từ 10 lên 500 tool, chỉ có số token mỗi request tăng, và tăng 45 lần.</p>
+      <div class="note"><p><strong>Kết quả về độ chính xác này có điều kiện.</strong> System prompt nói rõ đội dùng Prometheus, Loki, GitLab và Kubernetes, nên model có sẵn một gợi ý mạnh, và mỗi câu chỉ được hỏi một lần. Mình chỉ chắc về chi phí token, còn độ chính xác cần được thử lại khi bỏ câu nói về hệ thống đang dùng.</p></div>
 
-<p>Một tool đầy đủ khoảng 157 token, 1.000 tool khoảng 157 nghìn. Vẫn vừa một request Free Tier, nhưng là cho mỗi lượt. Agent chạy mười lượt là gửi đi hơn một triệu rưỡi token chỉ để mô tả những tool nó không dùng. Kể cả cache đạt mức tốt nhất mình từng đo trên Gemini, mỗi request vẫn phải trả đủ giá cho gần 38 nghìn token.</p>
-<p>Còn chuyện khó chọn thì mình đoán sai. Mình đưa 10, 50, 200 rồi 500 tool, hỏi bốn câu: dịch vụ nào đang lỗi HTTP, log lỗi của payment, có ai deploy payment không, pod nào restart. Ở mọi cỡ, tool đầu tiên model gọi đều đúng hoặc chấp nhận được, không lần nào chọn tool của Datadog hay CloudWatch. Thứ duy nhất thay đổi là số token mỗi request, tăng 45 lần từ 10 lên 500 tool.</p>
-<div class="note warn"><p><strong>Đừng đọc quá kết quả này:</strong> system prompt nói rõ stack của đội là Prometheus, Loki, GitLab, Kubernetes, nên model có sẵn một manh mối mạnh. Mỗi câu chỉ hỏi một lần. Kết luận chắc được là cái giá token; còn độ chính xác thì cần thử lại khi bỏ câu nói về stack.</p></div>
+      <h2 id="junior">App tự tìm tool bằng câu của người dùng thì ra sao?</h2>
+      <p>Bước này không cần gọi model. Mình lấy câu cuối của người dùng làm câu tìm kiếm và chạy BM25, một cách xếp hạng ưu tiên những từ hiếm, trên tên và mô tả của 997 tool mà người dùng được phép dùng.</p>
+      <p>Câu mở đầu "customers have been reporting failed payments" cho ra toàn tool của Stripe, vì từ hiếm nhất trong câu là "payments". Câu "what about the other ones?" không còn từ nào sau khi bỏ những từ phổ biến, nên kết quả rỗng. Với câu có vẻ dễ nhất là "show me the payment service's error logs", tool truy vấn log của Loki cũng chỉ đứng hạng 14, sau một loạt tool metrics có chữ "error" và "service" trong tên.</p>
+      <p>Khi lấy cả đoạn chat làm câu tìm kiếm, câu "mấy con kia" có cải thiện và tool deploy lên hạng 8. Đổi lại, câu hỏi về deploy vốn đứng hạng 1 khi chỉ dùng câu cuối lại tụt xuống hạng 8, vì các từ quan trọng bị pha loãng. Mình cũng thử một câu tiếng Việt, "khách báo thanh toán lỗi", và BM25 chỉ trả về đúng một tool.</p>
+      <p>Các kết quả này khớp với nhận định của bài gốc. Dù dùng BM25 hay vector search, câu tìm kiếm vẫn được viết trước khi có dữ kiện về sự cố, nên nó thiếu những từ cần thiết.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Đưa hết và app tự tìm (các câu trong trang này tự đặt từ quá trình làm lab)</div>
+        <ol>
+          <li>Một tool đầy đủ tốn khoảng 157 token. Vì sao con số nhỏ này vẫn đáng lo?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem nó được gửi bao nhiêu lần trong một lần chạy.</div></details>
+            <details><summary>đáp án</summary><div>Con số này nhân với số tool và với số lượt. Với 1.000 tool, mỗi lượt đã gửi khoảng 157 nghìn token, và lượt nào cũng gửi lại.</div></details>
+          </li>
+          <li>Câu "what about the other ones?" cho kết quả rỗng. Muốn tìm đúng tool, thông tin cần thiết nằm ở đâu?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem "mấy con kia" là những service nào, và chúng đã được nhắc tới ở đâu.</div></details>
+            <details><summary>đáp án</summary><div>Thông tin nằm ở kết quả metrics trước đó trong hội thoại, là danh sách năm service bị lỗi. Chỉ agent, bên đã đọc kết quả đó, mới viết được câu tìm kiếm đúng.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p class="part">Phần 4</p>
-<h2 id="junior">App search bằng câu của user</h2>
-<p class="sublede">Query được viết trước khi agent đọc dòng log nào, và nó hụt đúng chỗ bài nói.</p>
+      <h2 id="middle">Agent tự tìm tool thì có tốt hơn không?</h2>
+      <p>Agent giờ bắt đầu với hai tool, đúng như Level 3 của bài gốc: <code>tool_search</code> để tìm và <code>call_tool</code> để gọi bất kỳ tool nào vừa tìm được. Tìm theo từ khoá thì ra tên và mô tả, còn tìm bằng đúng tên thì ra schema và ghi chú. Khi nhận lời gọi, app kiểm tra tham số và quyền, và nếu sai thì trả lỗi để model sửa.</p>
+      <p>Mình thử ba biến thể của mô tả <code>tool_search</code>: không ghi gì về danh mục, ghi tên các nhóm tool, và ghi cả 997 tên tool.</p>
 
-<p>Bước này không cần gọi model. Mình chạy BM25, một cách xếp hạng ưu tiên những từ hiếm, trên tên và mô tả của 997 tool user được phép dùng, lấy câu cuối của user làm query.</p>
-<p>Câu mở đầu "customers have been reporting failed payments" kéo về toàn tool của Stripe, vì chữ hiếm nhất trong câu là "payments". Câu "what about the other ones?" không còn chữ nào sau khi bỏ những từ phổ biến, nên ra danh sách rỗng. Đến câu tưởng dễ nhất, "show me the payment service's error logs", tool truy vấn log của Loki cũng chỉ đứng hạng 14, bị một loạt tool metrics có chữ "error" và "service" trong tên đè lên.</p>
-<p>Lấy cả đoạn chat làm query thì cứu được câu "mấy con kia", tool deploy lên hạng 8. Nhưng chính câu hỏi về deploy, vốn đứng hạng 1 khi dùng câu cuối, lại tụt xuống hạng 8 vì bị pha loãng. Còn khi mình thử một câu tiếng Việt, "khách báo thanh toán lỗi", BM25 chỉ trả về đúng một tool.</p>
-<div class="note"><p><strong>Ý then chốt:</strong> đúng như bài nói, vấn đề không nằm ở BM25 hay vector search. Vấn đề là ai viết query, và lúc viết đã biết những gì.</p></div>
+      <h3 id="ket-qua-search">Lần chạy đầu</h3>
+      <p>Với câu hỏi deploy, câu "mấy con kia" và câu hỏi log, cả ba biến thể đều tìm đúng tool. Ở câu "mấy con kia", model hiểu đó là các service khác payment và gọi lịch sử deploy của checkout, điều mà cách tìm bằng câu của người dùng không làm được.</p>
+      <p>Câu mở đầu thì khó hơn. Với hai biến thể đầu, model tìm hết tám bước mà chưa gọi tool nào. Nó tìm từng từ một như "metrics", "prometheus", "loki", "gitlab" hay "k8s", giống như đang lật một danh mục, và có lần vừa lấy được schema của tool truy vấn log thì hết bước. Biến thể ghi đủ 997 tên làm xong cả bốn câu, có câu chỉ cần hai bước, nhưng mỗi request tốn thêm khoảng 7.300 token và tổng token của năm tình huống gấp 4–5 lần hai biến thể kia.</p>
+      <p>Có năm lần model gọi tool trước khi lấy schema. Lần nào app cũng trả lỗi tham số, và lần nào model cũng tự sửa được ở lượt sau.</p>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Nhét hết và app tự search</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Một tool đầy đủ tốn khoảng 157 token. Vì sao con số này đáng lo hơn mức nghe có vẻ nhỏ?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Nó được gửi bao nhiêu lần trong một lần chạy?</div></details>
-      <details><summary>đáp án</summary><div>Vì nó nhân với số tool và với số lượt: 1.000 tool là khoảng 157 nghìn token, gửi lại ở mọi lượt.</div></details>
-    </li>
-    <li>Câu 'what about the other ones?' ra danh sách rỗng. Muốn tìm đúng tool, thông tin cần thiết nằm ở đâu?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>'Mấy con kia' là những service nào, và ai đã nhắc tới chúng?</div></details>
-      <details><summary>đáp án</summary><div>Ở kết quả metrics trước đó trong hội thoại (danh sách năm service lỗi). Chỉ ai đọc được kết quả đó, tức agent, mới viết được query đúng.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Phần 5</p>
-<h2 id="middle">Để agent tự search, rồi gọi</h2>
-<p class="sublede">Agent tìm ra tool gần như mọi lần. Cái nó không có là điểm dừng.</p>
-
-<p>Bây giờ agent bắt đầu chỉ với hai tool: <code>tool_search</code> để tìm, và <code>call_tool</code> để gọi bất kỳ tool nào vừa tìm được, đúng cách làm ở Level 3 của bài. Search theo từ khoá thì ra tên và mô tả. Search bằng đúng tên thì ra schema và ghi chú. Gọi thì app tự kiểm tham số và quyền, sai thì trả lỗi để model sửa.</p>
-<p>Mình thử ba mức hiểu biết về catalog ghi trong mô tả của <code>tool_search</code>: không ghi gì, ghi tên các nhóm tool, hoặc ghi cả 997 tên.</p>
-
-<h3 id="ket-qua-search">Lần chạy đầu</h3>
-<p>Ở câu hỏi deploy, câu "mấy con kia" và câu hỏi log, cả ba mức đều tìm đúng tool. Câu "mấy con kia" đặc biệt đáng xem: model hiểu đó là các service khác payment và gọi lịch sử deploy của checkout, đúng cái mà BM25 trên câu của user không làm nổi.</p>
-<p>Câu mở đầu thì khác. Với mức không ghi gì và mức ghi nhóm, model tìm hết tám bước mà chưa gọi tool nào. Đọc lại thì thấy nó search từng chữ một: "metrics", "prometheus", "loki", "gitlab", "k8s", như đang lật danh mục. Ở một lần, nó vừa lấy được schema của tool truy vấn log thì hết bước. Mức ghi đủ 997 tên thì làm xong cả bốn câu, có câu chỉ hai bước, nhưng mỗi request tốn thêm khoảng 7.300 token, và tổng token của năm tình huống gấp 4–5 lần hai mức kia.</p>
-<p>Có năm lần model gọi tool trước khi lấy schema. Lần nào app cũng trả lỗi tham số, và lần nào model cũng tự sửa được ở lượt sau.</p>
-
-<h3 id="cache-tools">Thêm tool vào danh sách thì cache ra sao</h3>
-<p>Bài nói có thể thêm thẳng tool vừa tìm được vào danh sách tool ở request sau, nhưng cái giá nằm ở cache. Mình chạy lại với cách đó. Đúng là không còn lỗi tham số nào, vì giờ nhà cung cấp thấy đủ schema. Nhưng so phần đầu các lượt thì cứ mỗi lần danh sách đổi, ở bảy trên mười bốn cặp lượt, chỗ lệch nằm ngay ở danh sách tool. Ở gần như mọi lượt đó, cache rớt về không, dù system prompt dài 25 nghìn ký tự phía trước vẫn y nguyên. Tỉ lệ đọc từ cache tụt từ 64% xuống 43%.</p>
-
-<figure>
-<svg viewBox="0 0 640 68" role="img" aria-label="Token không trúng cache của hai cách cho model gọi tool vừa tìm được">
+      <h3 id="cache-tools">Thêm tool vào danh sách thì cache ra sao?</h3>
+      <p>Bài gốc nói app cũng có thể thêm thẳng tool vừa tìm được vào danh sách tool ở request sau, nhưng khi đó cache bị ảnh hưởng. Mình chạy lại theo cách này. Các lỗi tham số biến mất, vì nhà cung cấp giờ thấy đủ schema. Tuy nhiên danh sách tool thay đổi ở bảy trên mười bốn cặp lượt, và ở gần như mọi lượt đó, lượng token đọc từ cache về 0 dù system prompt dài 25 nghìn ký tự ở phía trước vẫn y nguyên. Tỉ lệ đọc từ cache giảm từ 64% xuống 43%.</p>
+      <figure>
+        <svg viewBox="0 0 640 68" role="img" aria-label="Token không trúng cache của hai cách cho model gọi tool vừa tìm được">
 <text x="190" y="23" text-anchor="end" font-size="13">tools[] không đổi</text>
 <rect x="200" y="10" width="225.3" height="17" rx="2" style="fill:var(--accent);opacity:.85"/>
 <text x="431.3" y="23" font-size="12.5" class="dim">62.170 token</text>
@@ -294,62 +267,52 @@
 <rect x="200" y="36" width="344.0" height="17" rx="2" style="fill:var(--faint);opacity:.85"/>
 <text x="550.0" y="49" font-size="12.5" class="dim">94.906 token</text>
 </svg>
-<figcaption><b>Hình 2.</b> Cùng năm tình huống, cùng biến thể thấy đủ 997 tên. Phần phải trả đủ giá khi app thêm tool vào danh sách tăng 53%, vì ở mỗi lượt danh sách đổi, cache rớt về không dù system prompt phía trước vẫn y nguyên.</figcaption>
-</figure>
+        <figcaption><strong>Hình 2.</strong> Số token phải trả đủ giá của hai cách, với cùng năm tình huống và cùng biến thể ghi đủ 997 tên. Khi app thêm tool vào danh sách, con số này tăng 53%.</figcaption>
+      </figure>
 
-<h3 id="search-hut">Search không ra</h3>
-<p>Câu hỏi feature flag là ca không có đáp án: tool có thật nhưng user không có quyền, nên search không trả ra. Bài nói đừng vội trả lời "hệ thống không hỗ trợ", mà nên thử tên khác, rồi nói "mình chưa xác minh được".</p>
-<p>Agent của mình không nói gì cả. Cả bốn biến thể đều tiêu hết tám bước, tìm sáu tới tám lần, hai biến thể còn gọi nhầm tool liệt kê commit, rồi bị cắt trước khi có câu trả lời. Kể cả biến thể nhìn thấy đủ 997 tên và có thể tự thấy là không có tool nào về flag.</p>
+      <h3 id="search-hut">Khi không có tool phù hợp</h3>
+      <p>Câu hỏi về feature flag không có tool để trả lời, vì người dùng không có quyền dùng các tool đó nên tìm không ra. Bài gốc khuyên agent thử vài tên khác, rồi nói rằng mình chưa xác minh được, thay vì nói hệ thống không hỗ trợ.</p>
+      <p>Agent của mình không đưa ra được câu trả lời nào. Cả ba biến thể và lần chạy thêm tool vào danh sách đều dùng hết tám bước, tìm sáu tới tám lần, trong đó hai lần còn gọi nhầm tool liệt kê commit, rồi bị dừng. Biến thể nhìn thấy đủ 997 tên cũng như vậy, dù từ danh sách đó có thể thấy là không có tool nào về flag.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Agent tự tìm tool</div>
+        <ol>
+          <li>Biến thể ghi đủ 997 tên làm tốt nhất. Vì sao chưa chắc nên chọn nó?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn so số token mỗi request, và nghĩ tới một danh mục có 10.000 tool.</div></details>
+            <details><summary>đáp án</summary><div>Mỗi request tốn thêm khoảng 7.300 token và tổng token gấp 4–5 lần. Danh mục lớn hơn thì phần này cũng lớn theo, trong khi có thể đạt được phần lớn lợi ích bằng cách hướng dẫn model viết câu tìm kiếm tốt hơn.</div></details>
+          </li>
+          <li>Thêm tool vào danh sách làm hết lỗi tham số. Vì sao cách này vẫn có thể kém hơn <code>call_tool</code>?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Gemini ghép request theo thứ tự system, tools rồi messages.</div></details>
+            <details><summary>đáp án</summary><div>Mỗi lần danh sách đổi, mọi thứ từ danh sách tool trở đi khác với lượt trước nên không đọc lại được từ cache. Trong lab, phần phải trả đủ giá tăng 53%.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Agent tự search</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Mức ghi đủ 997 tên làm tốt nhất. Vì sao chưa chắc nên chọn nó?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>So số token mỗi request, và nghĩ tới catalog 10.000 tool.</div></details>
-      <details><summary>đáp án</summary><div>Mỗi request tốn thêm khoảng 7.300 token, tổng gấp 4–5 lần. Catalog lớn hơn thì phần này lớn theo, và phần lớn lợi ích có thể đạt bằng cách dạy model viết query tốt hơn (xem Phần 6).</div></details>
-    </li>
-    <li>Thêm tool vào danh sách làm mất lỗi tham số. Vì sao vẫn có thể là lựa chọn tệ hơn call_tool?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Gemini ghép request theo thứ tự system → tools → messages.</div></details>
-      <details><summary>đáp án</summary><div>Mỗi lần danh sách đổi, mọi thứ từ danh sách tool trở đi lệch khỏi lượt trước, nên cache rớt. Phần trả đủ giá tăng 53%.</div></details>
-    </li>
-  </ol>
-</div>
+      <h2 id="code-mode">Để model viết script thì có rẻ hơn không?</h2>
+      <p>Bài toán này lấy từ Level 4 của bài gốc: tìm năm service lỗi nhiều nhất trong 30 phút, rồi cho biết mỗi service đang chạy bản nào ngay trước khi lỗi bắt đầu. Hai cách dùng cùng bốn hàm. Ở cách thứ nhất, bốn hàm là bốn tool riêng để model gọi. Ở cách thứ hai, model chỉ có một tool <code>execute</code> để chạy đoạn Python nó viết, và chỉ những gì script in ra mới quay về context.</p>
+      <p>Khi gọi từng tool, model đúng 3/5 service sau 4 lượt và có gọi song song năm lời tra deploy trong một lượt. Nó không bị nhầm ở hai trường hợp rollback và deploy hỏng, vì đã dùng đúng hàm tìm lần deploy thành công gần nhất trước mốc lỗi. Nhưng nó ghi "unknown" cho cả inventory và search, tức là không phân biệt "không đọc được" với "không có deploy".</p>
+      <p>Khi viết script, model dùng hết 12 lượt, tốn gấp ba token và được 0/5. Mình đọc lại mười hai script thì thấy script thứ tư đã in ra đúng cả năm dòng. Model coi lỗi không có quyền và kết quả rỗng là việc chưa xong, nên tiếp tục tìm cách khác, như gọi những module không tồn tại hay thử lại cùng một project nhiều lần, và không viết câu trả lời nào trong cả mười một lượt đầu. Ở một lần chạy, nó còn tưởng biến của script trước vẫn dùng được ở script sau.</p>
+      <p>Trường hợp canary ở Level ∞ của bài gốc cũng kết thúc tương tự. Một script đã đếm request theo phiên bản và cho thấy bản mới chỉ nhận 10% traffic còn bản cũ nhận 90%, nhưng model tiếp tục tìm hiểu inventory rồi hết lượt trước khi kịp báo.</p>
 
-<p class="part">Phần 6</p>
-<h2 id="code-mode">Gọi từng tool, hay viết script</h2>
-<p class="sublede">Lần đầu, script đắt gấp ba và không ra kết quả. Không phải tại script.</p>
+      <h2 id="nhan-ra">Ba chỗ hỏng có chung nguyên nhân gì?</h2>
+      <p>Ở cả ba chỗ, model có khả năng tìm hoặc viết code nhưng không được cho biết thế nào là xong và mỗi lỗi có nghĩa là gì. Với câu mở đầu, nó không biết một câu tìm kiếm tốt trông thế nào nên thử từng từ. Với câu feature flag, không có gì cho nó biết khi nào nên thôi tìm. Với bài viết script, nó không biết lỗi 403 hay kết quả rỗng nghĩa là gì, và cũng không biết rằng đủ năm dòng là xong.</p>
+      <p>Trước khi sửa, mình kiểm tra xem có phải chỉ do giới hạn tám bước quá thấp không. Với mười sáu bước, câu mở đầu cuối cùng cũng gọi được một tool chấp nhận được, nhưng cần 11 tới 15 bước. Câu feature flag vẫn dùng hết mười sáu bước, có lúc model thử tìm chữ "flag" trong log, và vẫn không nói là mình không tìm được. Như vậy nâng giới hạn không giải quyết được nguyên nhân.</p>
 
-<p>Bài toán lấy từ Level 4: tìm năm service lỗi nhiều nhất trong 30 phút, rồi cho biết mỗi service đang chạy bản nào ngay trước khi lỗi bắt đầu. Cùng bốn hàm cho hai cách. Cách thứ nhất để bốn hàm là bốn tool riêng, model tự gọi. Cách thứ hai chỉ có một tool <code>execute</code>: model viết một đoạn Python dùng bốn hàm đó, và chỉ những gì nó in ra mới quay về context.</p>
-<p>Gọi từng tool thì model có gọi song song năm lời tra deploy trong một lượt. Cả hai bẫy rollback và deploy hỏng đều không bắt được nó, vì nó dùng đúng hàm "lần deploy thành công gần nhất trước mốc lỗi". Nhưng với inventory và search, nó ghi "unknown" cho cả hai, tức gộp "không đọc được" với "không có deploy". Được 3/5, mất 4 lượt.</p>
-<p>Viết script thì tệ hơn hẳn: hết 12 lượt, tốn gấp ba token, 0/5. Đọc lại mười hai script mới thấy chuyện. Ngay script thứ tư đã in ra đủ năm dòng, đúng cả năm. Nhưng model không viết một câu chữ nào trong cả mười một lượt. Nó coi lỗi không có quyền và kết quả rỗng là việc chưa xong, rồi đi tìm cách khác: gọi những module không tồn tại, thử lại cùng một project nhiều lần. Ở một lần chạy, nó còn tưởng biến của script trước vẫn còn ở script sau, như đang gõ trong một cửa sổ lệnh.</p>
-<p>Bản canary của Level ∞ cũng vậy. Một script đã gọi hàm đếm request theo phiên bản và thấy rõ bản mới chỉ nhận 10% traffic, bản cũ 90%. Rồi nó mải đào tiếp ở inventory, không bao giờ kịp báo.</p>
+      <h2 id="sua">Thêm luật dừng thì kết quả thay đổi ra sao?</h2>
 
-<p class="part">Phần 7</p>
-<h2 id="nhan-ra">Mình nhận ra gì</h2>
-<p class="sublede">Thứ thiếu không phải là khả năng tìm hay khả năng viết code, mà là hợp đồng: thế nào là xong, lỗi này nghĩa là gì.</p>
+      <h3 id="sua-search">Luật cho việc tìm tool</h3>
+      <p>Mình thêm hai câu vào system prompt. Câu thứ nhất dặn viết câu tìm kiếm gồm nhiều từ mô tả khả năng cần tìm, như "http errors by service". Câu thứ hai dặn rằng nếu ba lần tìm khác nhau không ra thứ cần thì dừng lại và nói rõ điều chưa xác minh được.</p>
+      <p>Với câu mở đầu, model bắt đầu dùng những cụm như "payment errors prometheus metrics" và gọi đúng tool sau 6 tới 8 bước, tốn ít hơn hẳn lần chạy mười sáu bước.</p>
+      <p>Với câu feature flag thì không có gì thay đổi, model vẫn tìm tới hết bước. Luật nói về trường hợp tìm không ra, trong khi BM25 lần nào cũng trả về vài tool ít liên quan, nên model luôn thấy có kết quả. Muốn luật này có tác dụng, hàm tìm kiếm phải trả về rỗng khi không có gì đủ gần.</p>
+      <p>Để biết agent sẽ nói gì khi buộc phải trả lời, mình cho app chặn mọi tool lúc hết bước và yêu cầu trả lời bằng những gì đã có. Cả ba lần nó đều nói chưa kiểm tra được có feature flag nào được bật quanh 14:00 hay không, và không lần nào nói hệ thống không hỗ trợ, đúng như bài gốc khuyên. Tuy vậy cả ba lần nó đều nêu lý do là hết số bước, chứ không nhận ra rằng không có tool nào cho việc này.</p>
 
-<p>Ba chỗ hỏng trông khác nhau nhưng là cùng một bệnh. Câu mở đầu hết bước vì model không biết một query tốt trông thế nào, nên cứ lật danh mục. Câu feature flag hết bước vì không có gì nói cho model biết lúc nào thì thôi tìm. Code Mode hết bước vì không có gì nói 403 nghĩa là gì, rỗng nghĩa là gì, và đủ năm dòng là xong.</p>
-<p>Trước khi sửa, mình cần biết có phải chỉ tại trần tám bước quá thấp không. Nâng lên mười sáu bước, câu mở đầu rốt cuộc cũng gọi được một tool chấp nhận được, nhưng phải mất 11 tới 15 bước. Câu feature flag vẫn tiêu hết mười sáu bước; có lúc model còn thử tìm chữ "flag" trong log, một ý khá sáng tạo, nhưng vẫn không chịu nói là không tìm được. Vậy không phải tại trần.</p>
-
-<p class="part">Phần 8</p>
-<h2 id="sua">Sửa: thêm luật dừng</h2>
-<p class="sublede">Vài dòng trong prompt sửa được những gì model làm sai. Không sửa được những gì search làm mờ.</p>
-
-<h3 id="sua-search">Luật cho search</h3>
-<p>Mình thêm vào system prompt hai câu: viết query nhiều chữ mô tả khả năng cần tìm, kiểu "http errors by service", đừng viết từng chữ; và nếu ba lần tìm khác nhau không ra thứ cần, thì dừng và nói rõ điều chưa xác minh được.</p>
-<p>Câu mở đầu đổi hẳn. Query giờ là những cụm như "payment errors prometheus metrics", và model gọi đúng tool đáp án sau 6 tới 8 bước, tốn ít hơn hẳn so với lần chạy mười sáu bước.</p>
-<p>Câu feature flag thì không đổi. Model vẫn tìm tới hết bước. Lý do nằm ở chính search: luật nói "tìm không ra", nhưng BM25 lần nào cũng trả về vài tool liên quan lỏng lẻo, nên với model, lần nào cũng "ra cái gì đó". Tìm hụt và tìm rỗng là hai chuyện khác nhau, đúng như bài nói, và search của mình chưa bao giờ dám trả rỗng.</p>
-<p>Để biết agent sẽ nói gì nếu phải nói, mình cho app cắt ngang khi hết bước: chặn mọi tool và bắt trả lời bằng những gì đã có. Cả ba lần đều nói "chưa kiểm được có feature flag nào được bật quanh 14:00", không lần nào nói "hệ thống không hỗ trợ". Đúng hướng bài khuyên. Nhưng cả ba đổ cho việc hết ngân sách bước, không nhận ra là không có tool nào cho việc này.</p>
-
-<h3 id="sua-code">Luật cho Code Mode</h3>
-<p>Với bài toán năm service, mình thêm ba câu: lỗi không có quyền thì ghi "lookup failed" và đừng thử lại, rỗng thì ghi "none", đủ câu trả lời cho mọi service thì dừng gọi tool và trả lời. Với cách viết script, thêm một câu nữa: mỗi lần execute là một tiến trình mới, biến không còn giữa các lần chạy, nên làm cả việc trong một script.</p>
-<p>Gọi từng tool giờ được 5/5 ở cả hai lần chạy, đúng hai lượt: một lượt lấy năm service, một lượt gọi song song năm lời tra deploy. Đó chính là con số "song song: 2" trong phép đếm của bài, và tổng token giảm gần một nửa. Viết script cũng 5/5 ở cả hai lần. Một lần chỉ hai lượt và rẻ nhất trong mọi cách. Lần kia tám lượt và đắt nhất, vì script đầu tiên của model tự bắt lỗi không có quyền rồi in ra "none". Tức chính code của nó gộp hai trường hợp làm một, model thấy không ổn nên đào thêm bảy script nữa, tổng cộng 107 lời gọi API.</p>
-
-<figure>
-<svg viewBox="0 0 640 146" role="img" aria-label="Tổng token của bài toán năm service theo từng cách">
+      <h3 id="sua-code">Luật cho việc viết script</h3>
+      <p>Với bài toán năm service, mình thêm ba câu: lỗi không có quyền thì ghi "lookup failed" và không thử lại, kết quả rỗng thì ghi "none", và khi đủ câu trả lời cho mọi service thì dừng gọi tool để trả lời. Riêng cách viết script có thêm một câu cho biết mỗi lần <code>execute</code> là một tiến trình mới, biến không được giữ lại, nên cần làm cả việc trong một script.</p>
+      <p>Gọi từng tool giờ đúng 5/5 ở cả hai lần chạy với đúng hai lượt, một lượt lấy năm service và một lượt gọi song song năm lời tra deploy. Số lượt này khớp với phép đếm của bài gốc cho cách gọi song song, và tổng token giảm gần một nửa.</p>
+      <p>Viết script cũng đúng 5/5 ở cả hai lần, nhưng chi phí rất khác nhau. Một lần chỉ mất hai lượt và rẻ nhất trong mọi cách. Lần kia mất tám lượt và đắt nhất, vì script đầu tiên tự bắt lỗi không có quyền rồi in ra "none", tức là chính code của model gộp hai trường hợp làm một. Model thấy kết quả đáng ngờ nên viết thêm bảy script nữa, tổng cộng 107 lời gọi API.</p>
+      <figure>
+        <svg viewBox="0 0 640 146" role="img" aria-label="Tổng token của bài toán năm service theo từng cách">
 <text x="210" y="23" text-anchor="end" font-size="13">Gọi từng tool, chưa có luật</text>
 <rect x="220" y="10" width="77.7" height="17" rx="2" style="fill:var(--faint);opacity:.85"/>
 <text x="303.7" y="23" font-size="12.5" class="dim">7.464 token</text>
@@ -366,44 +329,41 @@
 <rect x="220" y="114" width="324.0" height="17" rx="2" style="fill:var(--faint);opacity:.85"/>
 <text x="550.0" y="127" font-size="12.5" class="dim">31.122 token</text>
 </svg>
-<figcaption><b>Hình 3.</b> Tổng token input của cả bài toán. Chưa có luật dừng, viết script đắt gấp ba gọi từng tool và ra 0/5. Có luật, cả hai đều 5/5; script rẻ nhất ở một lần chạy và đắt nhất ở lần kia.</figcaption>
-</figure>
+        <figcaption><strong>Hình 3.</strong> Tổng token input của bài toán năm service. Khi chưa có luật dừng, viết script tốn gấp ba gọi từng tool và được 0/5. Khi có luật, cả hai cách đều đạt 5/5, còn chi phí của script dao động mạnh giữa hai lần chạy.</figcaption>
+      </figure>
+      <p>Riêng với canary, thêm luật lại làm kết quả kém đi. Cả hai cách đều dừng ngay khi đủ năm dòng nên không ai kiểm tra traffic của payment. Mô tả của hàm tra deploy đã có ghi chú rằng nó giả định mỗi lần deploy chuyển toàn bộ traffic, nhưng model không để ý tới ghi chú đó.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Viết script và luật dừng</div>
+        <ol>
+          <li>Lần đầu, script đắt gấp ba gọi từng tool. Đó có phải bằng chứng cho thấy cách viết script kém hơn không?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem script thứ tư đã có gì, và model còn thiếu điều gì để dừng.</div></details>
+            <details><summary>đáp án</summary><div>Chưa phải. Script thứ tư đã có đủ đáp án, nhưng model không có điều kiện dừng và không biết ý nghĩa của các lỗi. Khi có luật, một lần viết script là cách rẻ nhất trong mọi lần chạy.</div></details>
+          </li>
+          <li>Vì sao luật "ba lần không ra thì dừng" không giúp được câu feature flag?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem hàm tìm kiếm của lab có khi nào trả về rỗng không.</div></details>
+            <details><summary>đáp án</summary><div>BM25 luôn trả về vài kết quả ít liên quan nên model không bao giờ thấy là tìm không ra. Hàm tìm kiếm cần một ngưỡng điểm để trả về rỗng, hoặc app phải dừng agent khi hết số bước.</div></details>
+          </li>
+          <li>Lần script tốn 107 lời gọi API bắt nguồn từ đâu, và nên sửa ở đâu để không lặp lại?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn tìm chỗ đã gộp "không có quyền" với "không có deploy".</div></details>
+            <details><summary>đáp án</summary><div>Lỗi bắt nguồn từ phần bắt lỗi trong chính script của model, nơi hai trường hợp bị gộp làm một. Nên để dữ liệu hoặc kiểu lỗi trả về phân biệt sẵn hai trường hợp này.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p>Còn canary thì có luật lại tệ hơn: cả hai cách đều dừng ngay khi đủ năm dòng, nên không ai kiểm phần traffic của payment. Ghi chú "giả định mỗi lần deploy chuyển toàn bộ traffic" nằm sẵn trong mô tả của hàm tra deploy, đúng như bài khuyên, mà vẫn không ai để ý.</p>
+      <h2 id="dong-lai">Mang sang dự án khác</h2>
+      <p>Nếu agent của bạn có nhiều tool, trước hết hãy đo số token của phần định nghĩa và nhân với số lượt. Trong lab này, với 500 tool và một system prompt nói rõ hệ thống đang dùng, model nhỏ vẫn chọn đúng, nên lý do để không đưa hết vào là chi phí và cache. Kết quả này khác với giả định của bài gốc và có thể thay đổi khi bỏ gợi ý trong system prompt.</p>
+      <p>Nếu dùng tool search, bạn cần cho agent một cách để dừng ở cả hai phía. Hàm tìm kiếm phải trả về rỗng được khi không có gì phù hợp, còn vòng lặp cần giới hạn số bước và một câu trả lời kiểu "chưa xác minh được" cho lúc hết bước. <a href="../../../loop/noi-dung/index.html#p2-stop">Module 2</a> nói kỹ hơn về việc dừng.</p>
+      <p>Nếu cho agent viết script, bạn cần ghi rõ biến có được giữ giữa các lần chạy không, mỗi lỗi nghĩa là gì và lúc nào là xong. Bạn cũng cần thử những trường hợp mà tool chạy trơn tru nhưng trả lời sai như canary, vì một dòng ghi chú trong mô tả tool không đủ để model kiểm tra lại.</p>
+      <p>Phần lớn các cấu hình trong lab chỉ được chạy một hai lần. Mình chưa thử bỏ câu nói về hệ thống đang dùng, thêm ngưỡng điểm cho hàm tìm kiếm, giữ biến giữa các lần <code>execute</code>, hay bắt buộc bước kiểm tra traffic.</p>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Code Mode và luật dừng</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Lần đầu script đắt gấp ba gọi từng tool. Đó có phải bằng chứng Code Mode tệ không?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Script thứ tư đã có gì? Model thiếu điều gì để dừng?</div></details>
-      <details><summary>đáp án</summary><div>Không. Script thứ tư đã đủ đáp án; model thiếu điều kiện dừng và ý nghĩa của lỗi. Có luật thì script rẻ nhất ở một lần chạy.</div></details>
-    </li>
-    <li>Vì sao luật 'ba lần không ra thì dừng' không cứu được câu feature flag?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Search của lab có bao giờ trả rỗng không?</div></details>
-      <details><summary>đáp án</summary><div>Vì BM25 luôn trả vài kết quả lỏng lẻo, nên model không bao giờ thấy 'không ra'. Search phải dám trả rỗng (ngưỡng điểm), hoặc app phải cắt bằng ngân sách bước.</div></details>
-    </li>
-    <li>Lần script tốn 107 lời gọi API bắt nguồn từ đâu, và nên sửa ở đâu để không lặp lại?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Ai gộp 'không có quyền' với 'không có deploy'?</div></details>
-      <details><summary>đáp án</summary><div>Từ chính except của model gộp hai trường hợp. Nên để dữ liệu hay kiểu lỗi trả về phân biệt sẵn hai trường hợp, đừng để model tự gộp.</div></details>
-    </li>
-  </ol>
-</div>
+      <h2 id="tom-lai">Tóm lại</h2>
+      <p>Với 1.000 tool, agent tự tìm tool tốt hơn hẳn việc để app tìm bằng câu của người dùng, vì nó viết câu tìm kiếm sau khi đã có dữ kiện. Khó khăn lớn nhất trong lab là agent không biết khi nào nên dừng: nó tìm tới hết bước khi không có tool phù hợp, và viết tiếp script dù đã có đủ đáp án. Vài câu luật đưa bài toán năm service từ 0/5 lên 5/5 với cách viết script, nhưng không giúp được trường hợp tool không tồn tại, vì ở đó hàm tìm kiếm và app cũng phải thay đổi.</p>
 
-<p class="part">Phần 9</p>
-<h2 id="dong-lai">Điều mang theo</h2>
-<p class="sublede">Ở 500 tool, lý do để không nhét hết là token và cache. Phần khó của tool search là biết khi nào dừng.</p>
-
-<p>Ở cỡ 500 tool, với một system prompt nói rõ stack, model nhỏ vẫn chọn đúng. Lý do để không nhét hết vào, trong lab này, là mỗi lượt trả khoảng 157 token cho mỗi tool, và thêm tool giữa chừng làm sập cache. Chỗ này số đo khác giả định của bài, và cần thử lại khi bỏ manh mối về stack.</p>
-<p>Phần khó của tool search không phải là tìm, mà là biết khi nào dừng. Search luôn trả về gì đó, nên agent không phân biệt được "chưa tìm đúng chữ" với "không có tool này". Phải làm ở cả hai đầu: search dám trả rỗng, và vòng lặp có ngân sách bước cùng một lối ra "chưa xác minh được". Đó là chủ đề của Module 2.</p>
-<p>Code Mode chỉ rẻ khi hợp đồng của <code>execute</code> rõ: biến có còn giữa các lần chạy không, lỗi nào nghĩa là gì, lúc nào là xong. Thiếu những điều đó, một lần execute thành mười hai. Và ca canary nhắc lại câu cuối của bài: một tool trông đúng, gọi đúng, vẫn có thể trả lời sai, và một dòng ghi chú trong mô tả không đủ để ai đó dừng lại kiểm.</p>
-<p>Còn mở: hầu hết các ô chỉ chạy một hai lần; thử chọn tool khi bỏ câu nói về stack; cho search một ngưỡng điểm để trả rỗng thật rồi chạy lại câu feature flag; cho execute giữ biến giữa các lần chạy; và tìm cách buộc bước kiểm traffic phải chạy, thay vì trông vào ghi chú.</p>
-
-<h2 id="on-tap">Ôn tập: flashcard</h2>
-<p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <h2 id="on-tap">Ôn tập: flashcard</h2>
+<p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật.</p>
 <div class="fbar">
   <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
   <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>
@@ -467,7 +427,7 @@
     ["Nhét 10 → 500 tool, độ chính xác chọn tool ra sao?", "Không giảm (khi system nói rõ stack); token mỗi request tăng 45 lần."],
     ["Vì sao app search bằng câu user hụt?", "Query viết trước khi biết gì: 'failed payments' ra Stripe, 'the other ones' ra rỗng, câu hỏi log chỉ hạng 14."],
     ["Agent tự search làm tốt ở đâu?", "Tìm đúng tool ở hầu hết tình huống, kể cả hiểu 'mấy con kia' từ kết quả trước."],
-    ["Model nhỏ dùng tool_search sai thế nào khi chưa được dặn?", "Query từng chữ một, như lật danh mục, tới hết bước."],
+    ["Model nhỏ dùng tool_search sai thế nào khi chưa được dặn?", "Query từng chữ một, lặp tới hết bước."],
     ["Thêm tool vừa tìm vào tools[] thì sao?", "Hết lỗi tham số, nhưng cache rớt mỗi lần danh sách đổi: tỉ lệ cache 64% → 43%, phần trả đủ giá +53%."],
     ["Ca feature flag (tool bị ẩn) kết thúc thế nào?", "Không tự dừng, kể cả có luật; bị ép trả lời thì nói 'chưa xác minh được' nhưng đổ cho hết ngân sách bước."],
     ["Vì sao luật 'ba lần không ra thì dừng' không đủ?", "BM25 luôn trả vài kết quả, nên model không bao giờ thấy 'không ra'. Search phải dám trả rỗng."],

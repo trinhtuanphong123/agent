@@ -2,7 +2,7 @@
 
 File này nói **viết chữ thế nào**. Trang trông ra sao, hình và biểu đồ trình bày thế nào thì xem `template-giao-dien.html`. Dùng cả hai file cùng lúc.
 
-Bài mẫu đã được duyệt: `harness/noi-dung/index.html`. `loop/` và `gate/` viết theo cùng giọng. Hãy đọc một bài trước khi viết, học cách nó giải thích và đừng chép câu chữ. Các trang lab và trang của module cũ hơn có thể còn giọng cũ, nên không lấy làm mẫu.
+Bài mẫu đã được duyệt: `harness/noi-dung/index.html`. Trang lý thuyết và lab của `introduction/`, `context/`, `loop/` và `gate/` viết theo cùng giọng. Hãy đọc một bài trước khi viết, học cách nó giải thích và đừng chép câu chữ.
 
 ## 1. Viết cho ai
 

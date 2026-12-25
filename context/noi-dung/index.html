@@ -155,7 +155,7 @@
     .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
 
     @media (max-width:960px){
-      .layout{grid-template-columns:1fr;gap:16px}
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px}
       nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
       nav.toc.open{display:block}
       .reader{padding:26px 20px 56px}
@@ -186,19 +186,20 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-    <a href="#tom-tat">Tóm tắt 1 phút</a>
     <a href="#p1">1. Model đọc context thế nào</a>
-    <a class="sub" href="#p1-attention">Attention có hình dạng</a>
-    <a class="sub" href="#p1-cost">Mỗi token tốn bốn kiểu</a>
-    <a class="sub" href="#p1-cache">Prompt caching</a>
-    <a class="sub" href="#p1-fix">Hướng sửa</a>
+    <a class="sub" href="#p1-attention">Vị trí của thông tin ảnh hưởng thế nào tới câu trả lời?</a>
+    <a class="sub" href="#p1-cost">Một token thừa gây tốn những gì?</a>
+    <a class="sub" href="#p1-cache">Khi nào phần gửi lại được tính giá rẻ?</a>
+    <a class="sub" href="#p1-fix">Vậy nên xếp thông tin theo thứ tự nào?</a>
     <a href="#p2">2. Bốn chỗ đặt context</a>
-    <a class="sub" href="#p2-system">Một: system prompt</a>
-    <a class="sub" href="#p2-tools">Hai: tools</a>
-    <a class="sub" href="#p2-disk">Ba: disk</a>
-    <a class="sub" href="#p2-tail">Bốn: đuôi cửa sổ</a>
-    <a class="sub" href="#p2-memory">Thứ còn lại sau session</a>
-    <a class="sub" href="#p2-compact">Nén cửa sổ</a>
+    <a class="sub" href="#p2-system">System prompt nên chứa những gì?</a>
+    <a class="sub" href="#p2-tools">Vì sao danh sách tool nên giữ cố định?</a>
+    <a class="sub" href="#p2-disk">Nội dung dài nên để ở đâu?</a>
+    <a class="sub" href="#p2-tail">Làm sao để agent không quên mục tiêu?</a>
+    <a class="sub" href="#p2-memory">Khi hội thoại kết thúc thì nên giữ lại gì?</a>
+    <a class="sub" href="#p2-compact">Khi cửa sổ sắp đầy thì nén thế nào?</a>
+    <a href="#tom-lai">Tóm lại</a>
+    <a href="#tu-kiem">Tự kiểm tra</a>
     <a href="#thuc-hanh">Thực hành và đọc thêm</a>
     <a href="#on-tap">Ôn tập: flashcard</a>
     <a href="#nguon">Nguồn</a>
@@ -207,32 +208,16 @@
   <main class="reader">
     <article class="prose">
       <p class="kick">Module 1 · Context · nó thấy gì?</p>
-      <h1>Model đọc context thế nào, và bốn chỗ để đặt mọi thứ vào context</h1>
+      <h1>Context: model đọc những gì bạn gửi như thế nào và mỗi thông tin nên đặt ở đâu</h1>
 
-      <!-- ================= TÓM TẮT ================= -->
-      <h2 id="tom-tat">Tóm tắt 1 phút</h2>
-      <div class="note">
-        <p><strong>Ba ý cần mang theo:</strong></p>
-        <ol>
-          <li><strong>Cửa sổ lớn không phải sức chứa miễn phí.</strong> Model chú ý mạnh ở đầu và cuối cửa sổ, yếu ở giữa. Mỗi token thừa làm câu trả lời tệ hơn, chậm hơn và đắt hơn.</li>
-          <li><strong>Prompt caching chỉ trả tiền cho sự đứng yên.</strong> Phần đầu (prefix) phải giống hệt từng byte thì mới được giảm giá; một dấu thời gian trong system prompt là đủ để mất cache ở mọi lần gọi.</li>
-          <li><strong>Mỗi mẩu context thuộc đúng một trong bốn chỗ</strong>: system prompt, tools, disk, hoặc đuôi cửa sổ. Phần lớn lỗi của agent bắt nguồn từ một thứ đặt sai chỗ.</li>
-        </ol>
-      </div>
-      <p>Câu hỏi xuyên suốt cả module: <strong>mẩu context này thuộc chỗ nào?</strong></p>
-
-      <!-- =====================================================
-           BÀI 1
-           ===================================================== -->
       <p class="part">Bài 1</p>
+
       <h2 id="p1">Model đọc context thế nào</h2>
-      <p class="sublede">Model đọc mọi token bạn gửi, nhưng không coi chúng nặng như nhau.</p>
+      <p>Giả sử bạn làm một agent trả lời câu hỏi dựa trên tài liệu nội bộ. Với mỗi câu hỏi, hệ thống tìm ra 20 tài liệu có vẻ liên quan rồi gửi hết cho model, vì context window của nó đủ chỗ và bạn không muốn bỏ sót. Tài liệu chứa đáp án có mặt trong số đó, nhưng nó đứng thứ mười, và model trả lời sai.</p>
+      <p>Context window là toàn bộ văn bản model nhận được trong một lần gọi. Một cửa sổ lớn cho phép bạn gửi nhiều hơn, nhưng model không chú ý đều tới mọi phần, nên thông tin gửi thêm có thể làm câu trả lời tệ đi, ngoài việc làm nó chậm và đắt hơn.</p>
 
-      <p>Một context window (cửa sổ ngữ cảnh: toàn bộ văn bản model nhận trong một lần gọi) lớn hơn trông như sức chứa miễn phí. Không phải vậy. Model đọc mọi token, nhưng không coi chúng nặng như nhau, và qua một ngưỡng nào đó, mỗi token thêm vào làm câu trả lời <em>tệ hơn</em>, chứ không chỉ chậm hơn và đắt hơn. Bài này nói về cơ chế; bài sau nói về kỷ luật xây trên cơ chế đó.</p>
-
-      <h3 id="p1-attention">Attention có hình dạng</h3>
-      <p>Trong nghiên cứu <em>Lost in the Middle</em><span class="src">[1]</span>, các model trả lời câu hỏi dựa trên một chồng tài liệu được truy xuất, trong đó chỉ một tài liệu chứa đáp án. Các tác giả di chuyển tài liệu đó qua từng vị trí trong chồng. Với 20 tài liệu, GPT-3.5-Turbo đạt:</p>
-
+      <h3 id="p1-attention">Vị trí của thông tin ảnh hưởng thế nào tới câu trả lời?</h3>
+      <p>Nghiên cứu <em>Lost in the Middle</em><span class="src">[1]</span> đo đúng tình huống trên. Các tác giả cho model một chồng tài liệu trong đó chỉ một tài liệu chứa đáp án, rồi chuyển tài liệu đó qua từng vị trí. Bạn thử đoán xem vị trí nào cho kết quả kém nhất trước khi nhìn hình.</p>
       <figure>
         <svg viewBox="0 0 600 230" role="img" aria-label="Độ chính xác theo vị trí tài liệu chứa đáp án: đầu 75.8%, giữa 53.8%, cuối 63.2%, không có tài liệu 56.1%">
           <!-- trục: 80% ở y=20, 50% ở y=170 (5px mỗi điểm %) -->
@@ -258,23 +243,16 @@
           <text x="510" y="198" text-anchor="middle" font-size="13">tài liệu cuối</text>
           <text x="310" y="222" text-anchor="middle" font-size="12" font-style="italic" class="dim">vị trí của tài liệu chứa đáp án trong chồng 20 tài liệu</text>
         </svg>
-        <figcaption><b>Hình 1.</b> Ba chấm là số liệu thật của GPT-3.5-Turbo; đường cong chỉ để minh hoạ hình chữ U. Đường nét đứt là kết quả khi không đưa tài liệu nào (closed-book).</figcaption>
+        <figcaption><strong>Hình 1.</strong> Kết quả của GPT-3.5-Turbo với 20 tài liệu. Ba chấm là số liệu thật, còn đường cong chỉ để minh hoạ hình chữ U. Đường nét đứt là kết quả khi không đưa tài liệu nào.</figcaption>
       </figure>
+      <p>Khi đáp án nằm ở giữa, model chỉ đúng 53.8%, thấp hơn cả mức 56.1% khi nó không được đưa tài liệu nào và phải trả lời bằng kiến thức sẵn có. Như vậy việc có đáp án trong cửa sổ chưa bảo đảm là model dùng được nó.</p>
+      <p>Hình chữ U này lặp lại trên GPT-3.5-Turbo (bản 4K và 16K), Claude 1.3 (kể cả bản 100K), MPT-30B-Instruct và LongChat-13B, với các chồng 10, 20 và 30 tài liệu. Model chú ý mạnh vào đầu cửa sổ (gọi là primacy) và cuối cửa sổ (gọi là recency), còn phần giữa thì yếu hơn. Theo bài gốc, các model mới làm đường cong phẳng bớt nhưng chưa model nào xoá được nó. Khi mình thử trên một model nhỏ của Google, hình chữ U chỉ xuất hiện khi trong log có những câu gần giống đáp án, xem <a href="lab/lab3.html#needle">Lab 3</a>.</p>
+      <p>Whitepaper <em>Context Engineering: Sessions &amp; Memory</em> của Google<span class="src">[2]</span> dùng từ <strong>context rot</strong> cho hiện tượng rộng hơn: context càng dài thì khả năng chú ý vào thông tin quan trọng của model càng giảm.</p>
 
-      <p>Điểm đáng sợ nằm ở đường nét đứt: khi <strong>đáp án nằm ngay trong cửa sổ nhưng bị vùi ở giữa</strong>, model làm <em>tệ hơn</em> (53.8%) so với khi không được đưa tài liệu nào (56.1%).</p>
-      <p>Hình chữ U này lặp lại trên GPT-3.5-Turbo (bản 4K và 16K), Claude 1.3 (kể cả bản 100K), MPT-30B-Instruct và LongChat-13B, với các chồng 10, 20 và 30 tài liệu. Model chú ý mạnh vào <strong>đầu</strong> cửa sổ (primacy, hiệu ứng đầu) và <strong>cuối</strong> cửa sổ (recency, hiệu ứng cuối), và yếu ở mọi thứ nằm giữa. Các model mới hơn làm đường cong phẳng bớt, nhưng chưa model nào xoá được nó.</p>
-      <p>Whitepaper <em>Context Engineering: Sessions &amp; Memory</em> của Google<span class="src">[2]</span> gọi hiện tượng rộng hơn này là <strong>"context rot"</strong> (context mục ruỗng): context càng dài, khả năng của model chú ý vào thông tin quan trọng càng giảm.</p>
-
-      <h3 id="p1-cost">Mỗi token tốn bốn kiểu</h3>
-      <p>Cùng whitepaper đó liệt kê bốn giới hạn thực tế của context dài:</p>
-      <div class="cards">
-        <div class="cardx"><div class="t">Giới hạn cứng</div><div class="h">Window limit</div><div class="b">Cái người ta sợ nhất, nhưng là cái cắn sau cùng.</div></div>
-        <div class="cardx"><div class="t">Tiền</div><div class="h">API cost</div><div class="b">Tăng dần từ token thừa đầu tiên.</div></div>
-        <div class="cardx"><div class="t">Thời gian</div><div class="h">Latency</div><div class="b">Tăng dần từ token thừa đầu tiên.</div></div>
-        <div class="cardx"><div class="t">Chất lượng</div><div class="h">Quality</div><div class="b">Giảm dần từ token thừa đầu tiên.</div></div>
-      </div>
-      <p>Trong vòng lặp agent, chi phí <strong>cộng dồn</strong>: mỗi lượt gửi lại toàn bộ lịch sử, nên một vòng N lượt trả tiền cho context của nó khoảng N lần. Một lần chạy 30 lượt mang theo 20.000 token thừa không lãng phí 20.000 token, mà khoảng <strong>600.000</strong>. Độ trễ tăng theo cùng kiểu, còn chất lượng giảm khi tín hiệu bạn quan tâm trôi dần vào vùng giữa yếu của cửa sổ.</p>
-
+      <h3 id="p1-cost">Một token thừa gây tốn những gì?</h3>
+      <p>Cùng whitepaper đó nêu bốn giới hạn của context dài. Giới hạn dễ nghĩ tới nhất là kích thước tối đa của cửa sổ, nhưng trong thực tế bạn thường gặp nó sau cùng. Ba giới hạn còn lại là chi phí, thời gian chờ và chất lượng câu trả lời, và cả ba bắt đầu xấu đi ngay từ những token thừa đầu tiên.</p>
+      <p>Trong vòng lặp của agent, phần thừa còn bị cộng dồn, vì mỗi lượt gửi lại toàn bộ lịch sử. Nếu một lần chạy có 30 lượt và mang theo 20.000 token thừa từ đầu, thì tổng số token thừa đã gửi là khoảng 600.000. Thời gian chờ cũng tăng theo cách tương tự, còn chất lượng giảm dần khi thông tin bạn cần trôi vào vùng giữa của cửa sổ.</p>
+      <p>Bạn có thể đoán trước con số cho 50 lượt với 8.000 token thừa, rồi kéo thanh trượt để kiểm tra.</p>
       <div class="calc" id="calc">
         <div class="calc-h">Thử tay: token thừa nhân lên qua các lượt</div>
         <p class="small muted" style="margin-bottom:8px;">Đoán trước con số cho 50 lượt × 8.000 token thừa, rồi kéo thanh trượt để kiểm tra.</p>
@@ -283,8 +261,8 @@
         <div class="res">Token lãng phí cả lần chạy: <b id="o-waste">600.000</b></div>
       </div>
 
-      <h3 id="p1-cache">Prompt caching trả tiền cho sự đứng yên</h3>
-      <p>Các nhà cung cấp phục vụ lại một prefix (phần đầu của request) không đổi với giá rẻ hơn nhiều. Với prompt caching của Anthropic<span class="src">[3]</span>, ở phần lớn model:</p>
+      <h3 id="p1-cache">Khi nào phần gửi lại được tính giá rẻ?</h3>
+      <p>Vì agent gửi lại gần như cùng một nội dung ở mỗi lượt, các nhà cung cấp cho phép dùng lại phần đã xử lý với giá thấp hơn nhiều. Cơ chế này gọi là prompt caching, và nó áp dụng cho phần đầu của request, gọi là prefix. Với phần lớn model của Anthropic<span class="src">[3]</span>, giá như sau:</p>
       <table>
         <thead><tr><th>Loại token</th><th>Giá so với input thường</th></tr></thead>
         <tbody>
@@ -293,8 +271,7 @@
           <tr><td>Ghi cache, thời hạn 1 giờ</td><td>2×</td></tr>
         </tbody>
       </table>
-      <p>Cái giá phải trả là độ khắt khe: muốn trúng cache, prefix phải <strong>giống hệt 100%, từng byte</strong>, cho tới điểm đặt cache (cache breakpoint). Cache có thứ bậc: <strong>tools → system prompt → messages</strong>.</p>
-
+      <p>Để được giá thấp, prefix phải giống hệt lần trước từng byte, tính từ đầu tới điểm đặt cache (cache breakpoint). Request được xếp theo thứ tự tools, system prompt rồi messages, nên khi một phần thay đổi thì phần đó và mọi phần đứng sau đều phải tính lại.</p>
       <figure>
         <svg viewBox="0 0 600 140" role="img" aria-label="Thứ bậc cache: sửa system prompt làm mất cache của system và toàn bộ messages phía sau">
           <rect class="box" x="20"  y="40" width="150" height="46" rx="6"/>
@@ -310,63 +287,21 @@
           <path d="M176,94 V106 M580,94 V106" fill="none" style="stroke:var(--c-evals)" stroke-width="1.3"/>
           <text x="378" y="124" text-anchor="middle" font-size="13" font-style="italic" style="fill:var(--c-evals)">mất cache từ chỗ sửa trở về sau</text>
         </svg>
-        <figcaption><b>Hình 2.</b> Thứ tự trong cache là tools, rồi system prompt, rồi messages. Sửa một tầng thì tầng đó và mọi tầng phía sau đều mất cache.</figcaption>
+        <figcaption><strong>Hình 2.</strong> Thứ tự trong cache là tools, system prompt rồi messages. Khi system prompt bị sửa, phần tools vẫn dùng lại được, còn system prompt và messages thì không.</figcaption>
       </figure>
+      <p>Từ thứ tự này suy ra được mức thiệt hại của từng thay đổi. Sửa một định nghĩa tool làm mất cache của cả request, vì tools đứng đầu. Sửa system prompt làm mất cache của toàn bộ lịch sử hội thoại. Nếu system prompt có ghi giờ hiện tại thì request nào cũng khác request trước, nên bạn không bao giờ được hưởng mức giá rẻ hơn 10 lần, mà hệ thống cũng không báo lỗi gì.</p>
+      <p>Prefix còn phải đủ dài mới được cache. Mức tối thiểu là từ 512 đến 4.096 token tuỳ model, và khi prompt ngắn hơn mức đó, caching bị bỏ qua mà cũng không có thông báo.</p>
 
-      <p>Hệ quả cụ thể:</p>
-      <ul>
-        <li>Sửa <strong>một định nghĩa tool</strong> làm mất cache của mọi thứ phía sau nó, tức là toàn bộ.</li>
-        <li>Bất kỳ thay đổi nào trong <strong>system prompt</strong> làm mất cache của toàn bộ lịch sử messages.</li>
-        <li>Một <strong>dấu thời gian</strong> trong system prompt đảm bảo trượt cache ở mọi lần gọi, lặng lẽ khiến bạn mất trọn mức giảm 10 lần.</li>
-        <li>Có <strong>độ dài tối thiểu để được cache</strong>, từ 512 đến 4.096 token tuỳ model. Ngắn hơn mức đó thì caching bị bỏ qua mà không báo lỗi gì.</li>
-      </ul>
+      <h3 id="p1-fix">Vậy nên xếp thông tin theo thứ tự nào?</h3>
+      <p>Cách model chú ý và cách tính giá của cache dẫn tới cùng một cách sắp xếp. Những thứ không bao giờ đổi nên nằm ở đầu, vì ở đó chúng được cache và được chú ý tốt. Những thứ quan trọng ngay lúc này nên nằm ở cuối, nơi model cũng chú ý tốt và việc thay đổi không làm hỏng cache của phần trước. Những thứ dài hoặc chỉ cần trong chốc lát nên nằm ngoài cửa sổ, chẳng hạn trong một file, và chỉ được lấy vào khi cần.</p>
+      <p>Với giá trị động như giờ hiện tại, chữ "cuối" cần được hiểu cẩn thận. Khi <a href="lab/lab3.html#cache">đo trên Gemini</a>, mình thấy đặt giờ ở cuối system prompt vẫn trượt cache cả 5 trên 5 lần. Phải đặt nó sau một tin nhắn đầu cố định thì mới trúng, 3 trên 3 lần. Quy tắc của mỗi nhà cung cấp có thể khác nhau, nên bạn cần kiểm tra trên đúng nhà cung cấp mình dùng.</p>
+      <p>Bài 2 biến cách sắp xếp này thành bốn chỗ cụ thể và nói rõ mỗi chỗ chứa gì.</p>
 
-      <h3 id="p1-fix">Hướng sửa</h3>
-      <p>Cơ chế chỉ về một hướng duy nhất:</p>
-      <div class="note">
-        <ul style="margin-bottom:0;">
-          <li>Thứ <strong>không bao giờ đổi</strong> đặt ở tận đầu: ở đó nó rẻ (được cache) và được chú ý tốt (primacy).</li>
-          <li>Thứ <strong>quan trọng ngay lúc này</strong> đặt ở tận cuối: ở đó recency làm việc cho bạn.</li>
-          <li>Thứ <strong>lớn hoặc tạm thời</strong> nằm hẳn ngoài cửa sổ, trên disk, cần mới lấy.</li>
-        </ul>
-      </div>
-      <p>Kỷ luật đặt chỗ đó là nội dung của bài tiếp theo; handbook về harness đi sâu hơn vào cách nối nó vào một agent thật.</p>
-
-      <div class="check">
-        <div class="check-h">✎ Tự kiểm tra: Bài 1 <span class="muted" style="letter-spacing:0;text-transform:none;">(câu hỏi thêm, không có trong bài gốc)</span></div>
-        <p class="muted small" style="margin:0;">Viết câu trả lời của bạn vào ô trước, rồi mới mở gợi ý hoặc đáp án.</p>
-        <ol>
-          <li>Trong thí nghiệm <em>Lost in the Middle</em>, điều gì đáng ngạc nhiên ở con số 53.8%? Nó nói gì về việc "cứ nhét thêm tài liệu cho chắc"?
-            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>So 53.8% với đường nét đứt trong Hình 1.</div></details>
-            <details><summary>đáp án</summary><div>53.8% <strong>thấp hơn</strong> mức 56.1% khi không có tài liệu nào. Đáp án có mặt trong cửa sổ nhưng nằm ở vùng giữa yếu thì model làm còn tệ hơn không có. Vì vậy nhét thêm tài liệu không phải "cho chắc": nó có thể đẩy thông tin quan trọng vào giữa và làm kết quả xấu đi.</div></details>
-          </li>
-          <li>Một agent chạy 50 lượt, mỗi lượt mang theo 8.000 token log không cần thiết. Khoảng bao nhiêu token bị lãng phí, và vì sao không phải 8.000?
-            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Mỗi lượt gửi lại những gì?</div></details>
-            <details><summary>đáp án</summary><div>Khoảng <strong>400.000 token</strong> (50 × 8.000). Mỗi lượt gửi lại toàn bộ lịch sử, nên phần thừa bị trả tiền ở mọi lượt. Bạn có thể kiểm tra bằng thanh trượt phía trên.</div></details>
-          </li>
-          <li>System prompt của bạn mở đầu bằng dòng <code>Thời gian hiện tại: 2026-12-20 14:03:11</code>. Chuyện gì xảy ra với cache, và nên sửa thế nào?
-            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Dòng đó có giống nhau giữa hai lần gọi không? Và system prompt nằm ở tầng nào của cache?</div></details>
-            <details><summary>đáp án</summary><div>Mỗi lần gọi, dòng đó khác đi, nên prefix không bao giờ giống hệt: <strong>trượt cache ở mọi lần gọi</strong>, kể cả cache của toàn bộ messages phía sau. Sửa: bỏ thời gian ra khỏi system prompt và đưa nó vào phần messages (gần đuôi nếu model cần biết lúc này).</div></details>
-          </li>
-          <li>Bạn bật caching cho một prompt dài 300 token nhưng số token đọc từ cache luôn bằng 0, và API không báo lỗi gì. Nguyên nhân khả dĩ nhất?
-            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>đáp án</summary><div>Prompt <strong>ngắn hơn độ dài tối thiểu để được cache</strong> (512 đến 4.096 token tuỳ model). Dưới ngưỡng đó, caching bị bỏ qua mà không có lỗi nào.</div></details>
-          </li>
-        </ol>
-      </div>
-
-      <!-- =====================================================
-           BÀI 2
-           ===================================================== -->
       <p class="part">Bài 2</p>
+
       <h2 id="p2">Bốn chỗ đặt context</h2>
-      <p class="sublede">Mỗi mẩu context thuộc đúng một trong bốn chỗ, và phần lớn lỗi của agent là do một thứ nằm sai chỗ.</p>
-
-      <p>Bài trước đã xác lập "vật lý" của cửa sổ: attention ưu tiên đầu và cuối, token nào cũng tốn tiền, và caching chỉ có lợi khi prefix không bao giờ dịch chuyển. Kỷ luật rút ra từ đó nói thì đơn giản: <strong>mỗi mẩu context thuộc đúng một trong bốn chỗ.</strong></p>
-
+      <p>Giả sử agent của bạn cần biết năm thứ: luôn trả lời bằng JSON, tên người dùng, nội dung một báo cáo PDF 60 trang, việc đang phải làm, và cách gọi tool tìm kiếm. Cách làm nhanh nhất là đưa hết vào system prompt, nhưng khi đó tên người dùng làm hỏng cache, bản báo cáo bị gửi lại ở mọi lượt, còn việc đang làm thì nằm ngày càng xa phần cuối.</p>
+      <p>Bài gốc đề nghị xếp mỗi thông tin vào đúng một trong bốn chỗ là system prompt, tools, disk và đuôi cửa sổ, và cho rằng phần lớn lỗi của agent đến từ một thứ bị đặt sai chỗ.</p>
       <figure>
         <svg viewBox="0 0 600 190" role="img" aria-label="Bốn chỗ: tools và system prompt ở đầu cửa sổ, đuôi ở cuối, disk nằm ngoài cửa sổ">
           <defs><marker id="arr-disk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -395,24 +330,21 @@
           <path class="ln" d="M538,112 V150 H294 V116" marker-end="url(#arr-disk)" style="stroke-dasharray:5 4"/>
           <text x="416" y="168" text-anchor="middle" font-size="12" font-style="italic" class="dim">chỉ đường dẫn + một dòng biên nhận đi vào cửa sổ</text>
         </svg>
-        <figcaption><b>Hình 3.</b> Ba chỗ nằm trong cửa sổ, một chỗ nằm ngoài. Số thứ tự theo bài gốc; vị trí trong hình theo thứ bậc cache (tools đứng trước system prompt).</figcaption>
+        <figcaption><strong>Hình 3.</strong> Ba chỗ nằm trong cửa sổ và một chỗ nằm ngoài. Số thứ tự theo bài gốc, còn vị trí trong hình theo thứ tự cache, trong đó tools đứng trước system prompt.</figcaption>
       </figure>
 
-      <h3 id="p2-system">Một: system prompt</h3>
-      <p>Chỉ chứa thứ <strong>đúng ở mọi lần gọi</strong>: persona, luật cứng, định dạng output. Không gì khác. Nó phải <strong>đứng yên từng byte</strong>: không dấu thời gian, không tên người dùng, không memory truy xuất ra, không "task hiện tại".</p>
-      <p>Bất cứ thứ gì động trong system prompt đều phá cache ở mọi request (system nằm trên messages trong thứ bậc cache), và phí luôn vị trí primacy cho thứ không cần nó. Hãy coi mỗi lần sửa system prompt là một <strong>bản phát hành</strong>, không phải một lần chỉnh vặt.</p>
+      <h3 id="p2-system">System prompt nên chứa những gì?</h3>
+      <p>System prompt chỉ nên chứa những gì đúng ở mọi lần gọi, gồm vai trò của agent, các luật cứng và định dạng output. Nó không nên có giờ hiện tại, tên người dùng, thông tin lấy từ memory hay việc đang làm, vì những thứ này thay đổi. Mỗi lần thay đổi như vậy làm mất cache của toàn bộ messages phía sau, và chúng cũng chiếm mất vị trí được chú ý tốt ở đầu cửa sổ.</p>
+      <p>Vì một chỉnh sửa nhỏ ở đây ảnh hưởng tới mọi request, bài gốc khuyên coi mỗi lần sửa system prompt như một lần phát hành phiên bản mới.</p>
 
-      <h3 id="p2-tools">Hai: tools</h3>
-      <p>Bộ tool <strong>cố định suốt cả cuộc hội thoại</strong>. Không bao giờ thêm hay bớt định nghĩa giữa chừng: tools đứng đầu thứ bậc cache, nên động vào một tool là mất cache của toàn bộ prefix, và hành vi của model cũng thay đổi theo.</p>
-      <div class="note">
-        <p><strong>Khi một tool phải ngừng dùng được:</strong> <em>chặn lời gọi</em> chứ đừng xoá định nghĩa. Bắt lời gọi lại và trả về <code>"this tool is disabled for this task"</code>, còn danh sách định nghĩa giữ nguyên.</p>
-      </div>
-      <p>Định nghĩa tool rất đắt. Bài <em>Advanced tool use</em> của Anthropic (11/2025)<span class="src">[4]</span> đo một cấu hình MCP bình thường với năm server: <strong>58 tool tiêu khoảng 55K token</strong> trước khi cuộc hội thoại bắt đầu. Nội bộ Anthropic từng thấy <strong>134K token</strong> định nghĩa trước khi tối ưu.</p>
-      <p>Quy tắc: dưới khoảng <strong>hai mươi tool</strong> thì cứ nạp hết; vượt mức đó thì chuyển sang <em>tool search</em> (model tự tìm định nghĩa khi cần), sẽ học ở bài <em>Context in practice</em>.</p>
+      <h3 id="p2-tools">Vì sao danh sách tool nên giữ cố định?</h3>
+      <p>Danh sách tool đứng đầu thứ tự cache, nên thêm hay bớt một tool giữa cuộc hội thoại làm mất cache của toàn bộ prefix. Hành vi của model cũng có thể thay đổi theo. Vì vậy bạn nên chọn bộ tool từ đầu và giữ nguyên tới cuối.</p>
+      <p>Nếu giữa chừng có một tool không được dùng nữa, bạn giữ nguyên định nghĩa của nó và <strong>chặn ở lúc thực thi</strong>: chương trình nhận lời gọi rồi trả về <code>"this tool is disabled for this task"</code>. Trong <a href="lab/lab1-2.html#audit">Lab 1–2</a>, mình thử bỏ hẳn tool khỏi danh sách và thấy model vẫn gọi nó, nên cách bỏ định nghĩa vừa mất cache vừa không chặn được gì.</p>
+      <p>Định nghĩa tool cũng chiếm nhiều chỗ. Bài <em>Advanced tool use</em> của Anthropic (11/2025)<span class="src">[4]</span> đo một cấu hình MCP với năm server và thấy 58 tool tốn khoảng 55K token trước khi cuộc hội thoại bắt đầu. Nội bộ Anthropic từng có lúc dùng tới 134K token cho phần định nghĩa trước khi tối ưu. Bài gốc đề nghị nạp hết khi có dưới khoảng hai mươi tool, và chuyển sang <em>tool search</em>, tức là để model tự tìm định nghĩa khi cần, khi vượt mức đó. Trong <a href="lab/lab4.html#nhet-het">Lab 4</a>, model nhỏ vẫn chọn đúng khi có 500 tool và system prompt nói rõ hệ thống đang dùng gì, nên ở đó lý do để không nạp hết là chi phí token.</p>
 
-      <h3 id="p2-disk">Ba: disk</h3>
-      <p>Thứ gì <strong>lớn hoặc sống lâu</strong> thì cho vào file; chỉ <strong>đường dẫn</strong> đi vào cửa sổ. Giữ chìa khoá, không giữ nội dung. Một tool tải về trang web 40.000 token không nên trả cả trang về:</p>
-<pre><code>import hashlib, pathlib, urllib.request
+      <h3 id="p2-disk">Nội dung dài nên để ở đâu?</h3>
+      <p>Nội dung dài hoặc cần giữ lâu nên được ghi ra file, và chỉ đường dẫn đi vào cửa sổ. Ví dụ, khi một tool tải về trang web 40.000 token, nó ghi trang đó ra disk rồi trả lại một dòng cho biết đã lưu ở đâu:</p>
+      <pre><code>import hashlib, pathlib, urllib.request
 
 def fetch_to_disk(url: str) -> str:
     text = urllib.request.urlopen(url).read().decode("utf-8", "replace")
@@ -420,11 +352,11 @@ def fetch_to_disk(url: str) -> str:
     path.parent.mkdir(exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return f"saved {len(text)} chars to {path}"</code></pre>
-      <p>Agent đọc từng đoạn của file khi cần. Cửa sổ chỉ giữ một <strong>biên nhận khoảng 15 token</strong> thay vì cả tài liệu.</p>
+      <p>Cửa sổ khi đó chỉ nhận thêm một dòng khoảng 15 token, và agent đọc từng đoạn của file khi cần. Nếu tool trả về cả trang, 40.000 token đó sẽ bị gửi lại ở mọi lượt sau, dù agent chỉ cần một câu trong đó.</p>
 
-      <h3 id="p2-tail">Bốn: đuôi cửa sổ</h3>
-      <p>Cuối cửa sổ là vị trí được chú ý tốt nhất bạn có. Cứ vài bước lại <strong>nhắc lại mục tiêu hiện tại</strong> ở đó: một hai dòng, nối sau kết quả tool mới nhất. Trong một vòng lặp dài, instruction ban đầu đã trôi vào vùng giữa yếu; dòng nhắc ở đuôi là thứ giữ model đúng việc, với giá khoảng ba mươi token mỗi lượt.</p>
-
+      <h3 id="p2-tail">Làm sao để agent không quên mục tiêu?</h3>
+      <p>Trong một lần chạy dài, yêu cầu ban đầu trôi dần vào vùng giữa của cửa sổ, nơi model chú ý kém. Cách khắc phục là cứ vài bước lại nhắc mục tiêu hiện tại ở cuối cửa sổ bằng một hai dòng, đặt ngay sau kết quả tool mới nhất. Mỗi lần nhắc tốn khoảng ba mươi token.</p>
+      <p>Bảng dưới đây gom lại bốn chỗ:</p>
       <table>
         <thead><tr><th>Chỗ</th><th>Đặt gì</th><th>Không đặt gì</th><th>Vì sao</th></tr></thead>
         <tbody>
@@ -435,9 +367,8 @@ def fetch_to_disk(url: str) -> str:
         </tbody>
       </table>
 
-      <h3 id="p2-memory">Thứ còn lại sau session</h3>
-      <p>Whitepaper <em>Sessions &amp; Memory</em> của Google<span class="src">[2]</span> vạch ranh giới rõ ràng: <strong>session là bàn làm việc</strong> cho một cuộc hội thoại; <strong>memory là tủ hồ sơ</strong> tồn tại qua nhiều cuộc hội thoại. Định nghĩa của nó quan trọng: memory là <strong>thông tin đã được trích ra</strong>, không phải đoạn hội thoại thô.</p>
-
+      <h3 id="p2-memory">Khi hội thoại kết thúc thì nên giữ lại gì?</h3>
+      <p>Whitepaper <em>Sessions &amp; Memory</em> của Google<span class="src">[2]</span> phân biệt session với memory. Session giống bàn làm việc của một cuộc hội thoại, còn memory giống tủ hồ sơ được giữ qua nhiều cuộc. Thứ được cất vào tủ là <strong>thông tin đã trích ra</strong> từ hội thoại, chẳng hạn sở thích ổn định, quyết định còn hiệu lực và những dữ kiện mất công mới tìm được.</p>
       <figure>
         <svg viewBox="0 0 600 150" role="img" aria-label="Quy trình memory: transcript qua extraction rồi consolidation thành memory, transcript gốc giữ trên disk">
           <defs><marker id="arr-mem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
@@ -461,18 +392,12 @@ def fetch_to_disk(url: str) -> str:
           <path class="ln" d="M69,90 V122 H120" marker-end="url(#arr-mem)"/>
           <text x="126" y="126" font-size="12.5" class="dim">transcript gốc nằm trên disk làm bằng chứng gốc (provenance)</text>
         </svg>
-        <figcaption><b>Hình 4.</b> Không lưu transcript vào memory. Transcript đi qua hai bước chạy nền, phần còn lại là bản chắt lọc; bản gốc nằm trên disk.</figcaption>
+        <figcaption><strong>Hình 4.</strong> Transcript đi qua hai bước chạy nền để thành memory, còn bản gốc được giữ trên disk để đối chiếu.</figcaption>
       </figure>
+      <p>Quá trình trong Hình 4 có hai bước. Ở bước extraction, một LLM rút ra những dữ kiện khớp với các chủ đề đã định trước, như sở thích, quyết định hay mục tiêu. Ở bước consolidation, dữ kiện mới được so với những gì đã có để gộp lại, cập nhật, hoặc xoá khi mâu thuẫn. Cả hai bước chạy nền sau khi câu trả lời đã được gửi, nên người dùng không phải chờ.</p>
 
-      <ul>
-        <li><strong>Extraction (trích xuất):</strong> một LLM chỉ rút ra những fact khớp với các chủ đề đã định trước, như sở thích, quyết định, mục tiêu.</li>
-        <li><strong>Consolidation (hợp nhất):</strong> fact mới được so với fact đã có, rồi gộp, cập nhật, hoặc xoá khi mâu thuẫn.</li>
-        <li>Cả hai chạy <strong>nền, sau khi câu trả lời đã gửi đi</strong>, không bao giờ nằm trên đường nóng (hot path, đường xử lý mà người dùng phải chờ).</li>
-      </ul>
-      <p>Thứ được lưu giữa các session là bản chắt lọc: sở thích ổn định, quyết định còn hiệu lực, những fact phải vất vả mới có được. Transcript nằm trên disk làm bằng chứng gốc.</p>
-
-      <h3 id="p2-compact">Nén cửa sổ</h3>
-      <p>Cho session đang chạy, whitepaper nêu ba chiến lược, xếp theo độ tinh vi tăng dần:</p>
+      <h3 id="p2-compact">Khi cửa sổ sắp đầy thì nén thế nào?</h3>
+      <p>Với một session đang chạy, whitepaper nêu ba cách rút gọn lịch sử, xếp từ đơn giản tới phức tạp:</p>
       <table>
         <thead><tr><th>Chiến lược</th><th>Cách làm</th></tr></thead>
         <tbody>
@@ -481,35 +406,58 @@ def fetch_to_disk(url: str) -> str:
           <tr><td><strong>Recursive summarisation</strong></td><td>Thay các lượt cũ bằng một bản tóm tắt cuốn chiếu, đặt trước các lượt gần đây được giữ nguyên văn.</td></tr>
         </tbody>
       </table>
-      <p>Kích hoạt việc nén khi: <strong>vượt ngưỡng đếm</strong> (số lượt hoặc số token), khi <strong>không có hoạt động</strong> một lúc, hoặc khi <strong>xong một task</strong>. Trang <em>context hygiene</em> trong handbook về loop đi sâu hơn vào việc nén trong các vòng lặp chạy lâu.</p>
+      <p>Hai cách đầu bỏ hẳn phần cũ nên có thể mất những chi tiết còn cần, trong khi cách thứ ba giữ lại ý chính nhưng phải gọi model để tóm tắt. Việc nén có thể được kích hoạt khi số lượt hoặc số token vượt ngưỡng, khi hội thoại không có hoạt động một lúc, hoặc khi vừa xong một việc. Trang <em>context hygiene</em> trong handbook về loop nói kỹ hơn về cách nén cho những vòng lặp chạy lâu.</p>
 
+      <h2 id="tom-lai">Tóm lại</h2>
+      <p>Model chú ý tốt ở đầu và cuối cửa sổ, còn nhà cung cấp chỉ giảm giá cho phần đầu không thay đổi. Vì vậy phần đầu dành cho những gì cố định, là danh sách tool và system prompt, phần cuối dành cho mục tiêu hiện tại, còn nội dung dài thì nằm trên disk và chỉ được lấy vào từng đoạn. Khi agent trả lời kém hoặc tốn nhiều tiền hơn dự kiến, bạn có thể bắt đầu bằng cách xem có thông tin nào đang nằm sai chỗ.</p>
+
+      <h2 id="tu-kiem">Tự kiểm tra</h2>
       <div class="check">
-        <div class="check-h">✎ Tự kiểm tra: Bài 2 <span class="muted" style="letter-spacing:0;text-transform:none;">(câu hỏi thêm, không có trong bài gốc)</span></div>
+        <div class="check-h">✎ Tám câu, viết ra trước khi mở đáp án. Các câu này được thêm, không có trong bài gốc</div>
         <ol>
-          <li>Xếp từng mẩu sau vào đúng chỗ: (a) "Luôn trả lời bằng JSON theo schema X"; (b) tên người dùng và ngày giờ hiện tại; (c) một báo cáo PDF 60 trang; (d) "Mục tiêu hiện tại: sửa lỗi đăng nhập"; (e) định nghĩa tool <code>search_docs</code>.
+          <li>Trong thí nghiệm <em>Lost in the Middle</em>, con số 53.8% cho biết gì về việc gửi thêm tài liệu cho chắc?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Với mỗi mẩu, hỏi: nó có đúng ở <em>mọi</em> lần gọi không? Nó có lớn không? Nó có quan trọng <em>ngay lúc này</em> không?</div></details>
-            <details><summary>đáp án</summary><div>(a) <strong>System prompt</strong>: đúng ở mọi lần gọi. (b) <strong>Không</strong> vào system prompt vì nó động; đưa vào phần messages. (c) <strong>Disk</strong>: cửa sổ chỉ giữ đường dẫn và biên nhận. (d) <strong>Đuôi</strong>: nhắc lại vài bước một lần. (e) <strong>Tools</strong>: nạp từ đầu và giữ cố định.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn so 53.8% với đường nét đứt trong Hình 1.</div></details>
+            <details><summary>đáp án</summary><div>Con số này thấp hơn mức 56.1% khi không có tài liệu nào, tức là model làm kém hơn dù đáp án có trong cửa sổ. Gửi thêm tài liệu có thể đẩy thông tin quan trọng vào giữa và làm kết quả xấu đi, nên việc chọn đúng vài tài liệu quan trọng hơn việc gửi nhiều.</div></details>
+          </li>
+          <li>Một agent chạy 50 lượt, mỗi lượt mang theo 8.000 token log không cần thiết. Khoảng bao nhiêu token bị lãng phí?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn thử xem mỗi lượt gửi lại những gì.</div></details>
+            <details><summary>đáp án</summary><div>Khoảng <strong>400.000 token</strong>, tức 50 × 8.000. Mỗi lượt gửi lại toàn bộ lịch sử nên phần thừa bị tính ở mọi lượt. Bạn có thể kiểm tra bằng thanh trượt ở trên.</div></details>
+          </li>
+          <li>System prompt của bạn mở đầu bằng dòng <code>Thời gian hiện tại: 2026-12-20 14:03:11</code>. Chuyện gì xảy ra với cache, và nên sửa thế nào?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem dòng đó có giống nhau giữa hai lần gọi không, và system prompt đứng ở đâu trong thứ tự cache.</div></details>
+            <details><summary>đáp án</summary><div>Dòng đó khác đi ở mỗi lần gọi, nên cache trượt từ system prompt trở về sau, gồm cả toàn bộ messages. Bạn nên bỏ giờ khỏi system prompt và đưa nó vào phần messages, phía sau những tin nhắn không đổi.</div></details>
+          </li>
+          <li>Bạn bật caching cho một prompt dài 300 token nhưng số token đọc từ cache luôn bằng 0, và API không báo lỗi gì. Nguyên nhân khả dĩ nhất là gì?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>đáp án</summary><div>Prompt ngắn hơn độ dài tối thiểu để được cache, là từ 512 đến 4.096 token tuỳ model. Dưới mức đó, caching bị bỏ qua mà không có thông báo.</div></details>
+          </li>
+          <li>Xếp từng thông tin sau vào đúng chỗ: (a) "Luôn trả lời bằng JSON theo schema X"; (b) tên người dùng và ngày giờ hiện tại; (c) một báo cáo PDF 60 trang; (d) "Mục tiêu hiện tại: sửa lỗi đăng nhập"; (e) định nghĩa tool <code>search_docs</code>.
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Với mỗi thông tin, bạn xét xem nó có đúng ở mọi lần gọi không, có dài không, và có quan trọng ngay lúc này không.</div></details>
+            <details><summary>đáp án</summary><div>(a) nằm trong <strong>system prompt</strong> vì đúng ở mọi lần gọi. (b) nằm trong phần messages vì nó thay đổi. (c) nằm trên <strong>disk</strong>, cửa sổ chỉ giữ đường dẫn. (d) nằm ở <strong>đuôi</strong> và được nhắc lại sau vài bước. (e) nằm trong <strong>tools</strong>, nạp từ đầu và giữ cố định.</div></details>
           </li>
           <li>Giữa một lần chạy, task không còn cần quyền xoá file. Đồng nghiệp đề xuất bỏ tool <code>delete_file</code> khỏi danh sách. Bạn làm gì, và vì sao?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Tools nằm ở tầng nào của cache?</div></details>
-            <details><summary>đáp án</summary><div>Giữ nguyên định nghĩa, <strong>chặn lời gọi</strong>: bắt lại và trả về chuỗi kiểu "this tool is disabled for this task". Bỏ tool sẽ làm mất cache của toàn bộ prefix (tools là tầng đầu tiên) và khiến hành vi model thay đổi giữa chừng.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn xem tools đứng ở đâu trong thứ tự cache.</div></details>
+            <details><summary>đáp án</summary><div>Bạn nên giữ nguyên định nghĩa và chặn khi thực thi, bằng cách trả về một câu như "this tool is disabled for this task". Nếu bỏ tool khỏi danh sách, toàn bộ prefix mất cache vì tools đứng đầu, và hành vi của model có thể thay đổi giữa chừng.</div></details>
           </li>
-          <li>Một đồng nghiệp lưu toàn bộ transcript của mỗi cuộc hội thoại vào memory dài hạn "để không mất gì". Cách này sai ở đâu, và nên làm thế nào?
+          <li>Một đồng nghiệp lưu toàn bộ transcript của mỗi cuộc hội thoại vào memory dài hạn "để không mất gì". Cách này có vấn đề gì, và nên làm thế nào?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>đáp án</summary><div>Memory là <strong>thông tin đã trích ra</strong>, không phải hội thoại thô. Nên chạy extraction (rút fact theo chủ đề) rồi consolidation (gộp, cập nhật, xoá khi mâu thuẫn), ở chế độ chạy nền sau khi trả lời. Transcript vẫn giữ, nhưng nằm trên disk làm bằng chứng gốc, không nằm trong memory.</div></details>
+            <details><summary>đáp án</summary><div>Memory nên chứa thông tin đã trích ra. Nếu lưu nguyên hội thoại thì lần sau model phải đọc lại rất nhiều nội dung không liên quan. Bạn nên chạy extraction rồi consolidation ở chế độ nền sau khi trả lời, và vẫn giữ transcript trên disk để đối chiếu khi cần.</div></details>
           </li>
-          <li>Sau khoảng 40 lượt, agent bắt đầu làm lạc đề dù instruction ban đầu rất rõ. Cách sửa rẻ nhất là gì?
+          <li>Sau khoảng 40 lượt, agent bắt đầu làm lạc đề dù yêu cầu ban đầu rất rõ. Cách sửa rẻ nhất là gì?
             <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-            <details><summary>gợi ý</summary><div>Instruction ban đầu bây giờ nằm ở vùng nào của cửa sổ?</div></details>
-            <details><summary>đáp án</summary><div>Instruction đã trôi vào vùng giữa yếu. Cứ vài bước <strong>nhắc lại mục tiêu ở đuôi</strong> (một hai dòng sau kết quả tool mới nhất), tốn khoảng ba mươi token mỗi lượt.</div></details>
+            <details><summary>gợi ý</summary><div>Bạn xem yêu cầu ban đầu lúc này nằm ở vùng nào của cửa sổ.</div></details>
+            <details><summary>đáp án</summary><div>Yêu cầu đã trôi vào vùng giữa, nơi model chú ý kém. Bạn có thể nhắc lại mục tiêu ở đuôi sau mỗi vài bước, bằng một hai dòng đặt sau kết quả tool mới nhất, với giá khoảng ba mươi token.</div></details>
           </li>
         </ol>
       </div>
 
       <h2 id="thuc-hanh">Thực hành và đọc thêm</h2>
-      <p>Những gì ở trên được thử lại bằng tay trong bốn lab, rồi đối chiếu với hai bài viết của CloudThinker.</p>
+      <p>Các ý trong bài được thử lại trong bốn lab, rồi đối chiếu với hai bài viết của CloudThinker.</p>
       <div class="cards">
         <div class="cardx"><div class="t">Lab 1–2</div><div class="h"><a href="lab/lab1-2.html">Agent đọc web</a></div><div class="b">Một agent tệ, một bản audit, rồi sửa từng chỗ context làm hỏng nó.</div></div>
         <div class="cardx"><div class="t">Lab 3</div><div class="h"><a href="lab/lab3.html">Đo context</a></div><div class="b">Kim trong đống cỏ, cache trúng hay trượt, và subagent giữ context gọn ra sao.</div></div>
@@ -518,9 +466,8 @@ def fetch_to_disk(url: str) -> str:
         <div class="cardx"><div class="t">Đọc thêm</div><div class="h"><a href="doc-them/agent-1000-tools.html">Agent có 1.000 tool</a></div><div class="b">Từ nhét hết tới tool search, Code Mode và tool tự sinh.</div></div>
       </div>
 
-      <!-- ================= ÔN TẬP ================= -->
       <h2 id="on-tap">Ôn tập: flashcard</h2>
-      <p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật.</p>
       <div class="fbar">
         <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
         <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>

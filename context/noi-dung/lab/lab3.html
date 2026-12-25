@@ -155,7 +155,7 @@
     .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
 
     @media (max-width:960px){
-      .layout{grid-template-columns:1fr;gap:16px}
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px}
       nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
       nav.toc.open{display:block}
       .reader{padding:26px 20px 56px}
@@ -175,99 +175,75 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-    <a href="#tom-tat">Tóm tắt 1 phút</a>
-    <a href="#van-de">1. Vấn đề</a>
-    <a href="#chuan-bi">2. Mình chuẩn bị gì</a>
-    <a href="#needle">3. Fact bị chôn</a>
-    <a href="#cache">4. Dấu thời gian và cache</a>
-    <a href="#subagent">5. Subagent làm tường lửa</a>
-    <a href="#dong-lai">6. Điều mang theo</a>
+    <a href="#van-de">Vì sao cần đo lại ba ý này?</a>
+    <a href="#chuan-bi">Ba thí nghiệm được dựng thế nào?</a>
+    <a href="#needle">Thông tin nằm giữa context có bị bỏ qua không?</a>
+    <a href="#cache">Đặt dấu thời gian ở đâu thì vẫn giữ được cache?</a>
+    <a href="#subagent">Subagent có làm giảm số token không?</a>
+    <a href="#dong-lai">Mang sang dự án khác</a>
+    <a href="#tom-lai">Tóm lại</a>
     <a href="#on-tap">Ôn tập: flashcard</a>
     <a href="#nguon">Nguồn</a>
   </nav>
 
   <main class="reader">
     <article class="prose">
-<p class="kick">Module 1 · Context · Lab 3</p>
-<h1>Lab 3: ba câu trong bài học, đem ra đo trên model của mình</h1>
+      <p class="kick">Module 1 · Context · Lab 3</p>
+      <h1>Lab 3: ba ý trong bài học có đúng trên model của mình không?</h1>
 
-<h2 id="tom-tat">Tóm tắt 1 phút</h2>
-<div class="note">
-  <p>Bài học nói ba điều: model chú ý kém nhất ở giữa context, một dấu thời gian ở đầu prompt giết cache, và subagent giữ cho cửa sổ chính gọn với cái giá là chỉ còn những gì nó trả về. Mình dựng ba thí nghiệm có đáp án biết trước để kiểm cả ba trên Gemini.</p>
-  <p>Cả ba đều đúng, nhưng không theo cách mình đoán. Context dài một mình không làm model sai; fact gần giống mới làm. "Đưa giá trị động xuống cuối" đúng, nhưng với Gemini "cuối" phải là sau một tin nhắn đầu cố định. Còn subagent không làm tổng token giảm, nó chỉ dời token sang chỗ khác.</p>
-  <p>Và một điều không ai hỏi: model đọc thì giỏi, tính thì kém. Cả cách đọc thẳng lẫn cách qua subagent đều tìm đúng chi tiết nhưng cộng sai.</p>
-</div>
+      <h2 id="van-de">Vì sao cần đo lại ba ý này?</h2>
+      <p>Ở <a href="lab1-2.html">Lab 1–2</a>, mình đã dựa vào ba ý của bài học mà chưa kiểm tra ý nào. Mình nhắc mục tiêu ở đuôi vì bài nói model chú ý kém ở giữa context, bỏ giờ khỏi system prompt vì bài nói nó làm mất cache, và biết tới subagent như một lựa chọn vì bài nói nó giữ context gọn.</p>
+      <p>Các ý này dựa trên model và nhà cung cấp mà tác giả đã dùng, còn mình chạy một model nhỏ của Google với quy tắc cache riêng. Hình chữ U có thể đã phẳng hơn ở model mới, và Gemini có thể cache theo cách khác. Vì vậy mình dựng cho mỗi ý một thí nghiệm có đáp án biết trước, ghi dự đoán rồi mới chạy.</p>
 
-<p class="part">Phần 1</p>
-<h2 id="van-de">Vấn đề</h2>
-<p class="sublede">Đọc một câu trong bài khác với thấy nó xảy ra trên chính model mình dùng.</p>
+      <h2 id="chuan-bi">Ba thí nghiệm được dựng thế nào?</h2>
+      <p>Thí nghiệm thứ nhất kiểm tra hình chữ U. Mình tạo một log chat của một đội vận hành gồm khoảng 1.600 dòng kiểu "Lan: đã restart billing-api, độ trễ p95 ở 412 ms", chia thành 20 cặp tin nhắn, và cài vào đó một câu ghi mã mở khoá kho lưu trữ của dự án Heron là 7341-KQ. Mình có thể thêm bốn câu nhiễu gần giống: mã của dự án Heather, mã kho vault của chính Heron, mã của bản staging, và mã của dự án Herald chỉ đảo hai chữ cái. Sau đó mình hỏi model mã của Heron là gì.</p>
+      <p>Thí nghiệm thứ hai kiểm tra cache. Mình dùng một sổ tay vận hành khoảng 8.700 token làm system prompt và giữ cố định từng chữ. Request được gửi lại nhiều lần, mỗi biến thể đặt một dấu thời gian tới micro giây ở một chỗ khác nhau, rồi mình xem Gemini báo bao nhiêu token đọc từ cache.</p>
+      <p>Thí nghiệm thứ ba kiểm tra subagent. Mình tạo 50 báo cáo sự cố, mỗi báo cáo khoảng một trang, kèm năm câu hỏi: dịch vụ nào có tổng thời gian sập lớn nhất và là bao nhiêu phút, bao nhiêu sự cố do chứng chỉ hết hạn, ai chỉ huy sự cố được sửa ở bản 3.14.2, sự cố nào nhắc tới một region lạ, và tổng thời gian sập của các sự cố nghiêm trọng nhất. Hai câu hỏi về chi tiết nằm sâu trong một file, còn ba câu phải cộng hoặc đếm trên nhiều file.</p>
+      <p>Vì Free Tier chỉ cho 250 nghìn token mỗi phút, các thí nghiệm dùng chung một bộ đếm để tự chờ khi gần tới giới hạn. Số token thật nhiều hơn ước tính khoảng 1,7 lần do log có nhiều giờ giấc, mã số và tên ngắn, nên log mình định làm 30 nghìn token thật ra là khoảng 52 nghìn.</p>
 
-<p>Ở Lab 1–2, mình đã dựa vào ba câu của bài học mà chưa kiểm câu nào. Mình nhắc mục tiêu ở đuôi vì bài nói model chú ý kém ở giữa. Mình bỏ giờ ra khỏi system prompt vì bài nói nó phá cache. Và mình biết subagent là một lựa chọn vì bài nói nó giữ context gọn.</p>
-<p>Nhưng bài viết dựa trên model và nhà cung cấp của tác giả. Mình chạy một model nhỏ của Google, qua một endpoint có quy tắc cache riêng. Có thể model mới đã làm phẳng chữ U. Có thể Gemini cache theo cách khác. Muốn biết thì phải dựng một phép thử cho từng câu, đoán trước kết quả, rồi chạy.</p>
-
-<p class="part">Phần 2</p>
-<h2 id="chuan-bi">Mình chuẩn bị gì</h2>
-<p class="sublede">Ba bộ dữ liệu giả, sinh giống hệt nhau mỗi lần, với đáp án mình biết trước.</p>
-
-<p>Cho câu về chữ U, mình sinh một log chat của một đội vận hành: khoảng 1.600 dòng kiểu "Lan: đã restart billing-api, độ trễ p95 ở 412 ms", chia thành 20 cặp tin nhắn. Trong đó cài một câu duy nhất: mã mở khoá kho lưu trữ của dự án Heron là 7341-KQ. Có thể thêm tới bốn câu nhiễu gần giống: mã của dự án Heather, mã kho vault của chính Heron, mã của bản staging, và mã của dự án Herald chỉ đảo hai chữ cái. Sau đó hỏi model mã của Heron là gì.</p>
-<p>Cho câu về cache, mình sinh một "sổ tay vận hành" khoảng 8.700 token làm system prompt, cố định từng chữ. Rồi gửi đi gửi lại, mỗi lần đặt một dấu thời gian tới micro giây ở một chỗ khác nhau, và đọc xem Gemini báo bao nhiêu token đọc từ cache.</p>
-<p>Cho câu về subagent, mình sinh 50 báo cáo sự cố, mỗi báo cáo khoảng một trang, kèm năm câu hỏi có đáp án: dịch vụ nào có tổng thời gian sập lớn nhất và bao nhiêu phút, có bao nhiêu sự cố do chứng chỉ hết hạn, ai chỉ huy sự cố được sửa ở bản 3.14.2, sự cố nào nhắc tới một region lạ, và tổng thời gian sập của các sự cố nghiêm trọng nhất. Hai câu là chi tiết nằm sâu trong một file, ba câu phải cộng hoặc đếm trên nhiều file.</p>
-<p>Vì Free Tier chỉ cho 250 nghìn token mỗi phút, mọi thí nghiệm có một bộ đếm tự chờ khi gần chạm trần. Bộ đếm phải học thêm một điều: token thật nhiều hơn ước tính khoảng 1,7 lần, vì log toàn giờ giấc, mã số và tên ngắn. Log mình định làm 30 nghìn token thật ra là khoảng 52 nghìn.</p>
-
-<p class="part">Phần 3</p>
-<h2 id="needle">Thí nghiệm 1: fact bị chôn</h2>
-<p class="sublede">Context dài chưa đủ để làm model sai. Một câu gần giống nằm sát bên thì đủ.</p>
-
-<p>Lần chạy đầu không có câu nhiễu. Mình đặt fact ở giữa log, hỏi; rồi chuyển fact xuống tin nhắn cuối, hỏi lại. Cả hai lần đều đúng. Ở 52 nghìn token mà chỉ có một mã duy nhất, việc tìm là dễ.</p>
-<p>Vậy mình thêm bốn câu nhiễu và hỏi mỗi vị trí ba lần. Fact ở giữa log: sai cả ba lần. Fact ở tin nhắn cuối: đúng hai trên ba. Để chắc hình dạng, mình thử thêm hai vị trí nữa: fact ở đầu log đúng cả ba lần, fact ở cuối log đúng hai trên ba. Đó đúng là chữ U của bài học.</p>
-
-<figure>
-<svg viewBox="0 0 640 190" role="img" aria-label="Số lần trả lời đúng theo vị trí của fact, khi có bốn fact gần giống">
+      <h2 id="needle">Thông tin nằm giữa context có bị bỏ qua không?</h2>
+      <p>Ở lần chạy đầu, log không có câu nhiễu. Mình đặt mã ở giữa log rồi hỏi, sau đó chuyển nó xuống tin nhắn cuối và hỏi lại, và cả hai lần model đều đúng. Khi trong 52 nghìn token chỉ có một mã duy nhất, việc tìm ra nó khá dễ.</p>
+      <p>Mình thêm bốn câu nhiễu và hỏi mỗi vị trí ba lần. Khi mã nằm ở giữa log, model sai cả ba lần, còn khi mã nằm ở tin nhắn cuối thì đúng hai trên ba. Mình thử thêm hai vị trí để thấy rõ hình dạng: ở đầu log model đúng cả ba lần, ở cuối log đúng hai trên ba. Kết quả này cùng dạng chữ U như bài học mô tả.</p>
+      <figure>
+        <svg viewBox="0 0 640 190" role="img" aria-label="Số lần trả lời đúng theo vị trí của fact, khi có bốn fact gần giống">
 <line x1="40" y1="150" x2="620" y2="150" class="ln"/>
 <rect x="80" y="30" width="60" height="120" rx="3" style="fill:var(--accent);opacity:.85"/><text x="110" y="22" text-anchor="middle" font-size="13" font-weight="700">3/3</text><text x="110" y="168" text-anchor="middle" font-size="12.5">đầu log</text><text x="110" y="184" text-anchor="middle" font-size="11" class="dim">vị trí 0</text>
 <rect x="220" y="150" width="60" height="2" rx="3" style="fill:var(--c-evals);opacity:.85"/><text x="250" y="142" text-anchor="middle" font-size="13" font-weight="700">0/3</text><text x="250" y="168" text-anchor="middle" font-size="12.5">giữa log</text><text x="250" y="184" text-anchor="middle" font-size="11" class="dim">vị trí 0,5</text>
 <rect x="360" y="70" width="60" height="80" rx="3" style="fill:var(--accent);opacity:.85"/><text x="390" y="62" text-anchor="middle" font-size="13" font-weight="700">2/3</text><text x="390" y="168" text-anchor="middle" font-size="12.5">cuối log</text><text x="390" y="184" text-anchor="middle" font-size="11" class="dim">vị trí 1</text>
 <rect x="500" y="70" width="60" height="80" rx="3" style="fill:var(--accent);opacity:.85"/><text x="530" y="62" text-anchor="middle" font-size="13" font-weight="700">2/3</text><text x="530" y="168" text-anchor="middle" font-size="12.5">tin nhắn cuối</text><text x="530" y="184" text-anchor="middle" font-size="11" class="dim">sát câu hỏi</text>
 </svg>
-<figcaption><b>Hình 1.</b> Có bốn fact gần giống rải trong log, fact thật đặt ở bốn vị trí, mỗi vị trí hỏi ba lần. Hình dạng giống chữ U của bài học: đầu tốt nhất, giữa tệ nhất. Mọi lần sai đều chọn fact gần giống nhất.</figcaption>
-</figure>
+        <figcaption><strong>Hình 1.</strong> Số lần trả lời đúng khi có bốn câu gần giống trong log, mỗi vị trí hỏi ba lần. Đầu log cho kết quả tốt nhất và giữa log kém nhất.</figcaption>
+      </figure>
+      <p>Các lần sai cũng giống nhau. Model không lần nào trả lời là không tìm thấy hay đưa ra hai mã. Nó luôn chọn một câu nhiễu cùng tên dự án nhưng khác loại mã, hoặc câu có tên dự án gần giống với mã bị đảo chữ. Hai câu nhiễu khác nhiều hơn, về dự án Heather và bản staging, chưa lần nào được chọn.</p>
+      <p>Kết quả này còn yếu ở hai điểm. Mỗi vị trí chỉ có ba lần hỏi với cùng một request, nên các lần chỉ khác nhau ở phần ngẫu nhiên của model. Ngoài ra, vị trí của mã bị trộn với khoảng cách tới câu nhiễu: ở giữa log, câu nhiễu mạnh nhất nằm ngay bên cạnh, còn ở cuối log, lần sai cũng chọn đúng câu nhiễu ở gần đó. Vì vậy mình chưa tách được ảnh hưởng của việc nằm giữa với ảnh hưởng của việc có câu gần giống ở bên cạnh.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Vị trí của thông tin (các câu trong trang này tự đặt từ quá trình làm lab)</div>
+        <ol>
+          <li>Lần chạy đầu không có câu nhiễu thì đúng ở mọi vị trí đã thử. Có nên kết luận model này không còn hình chữ U không?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn thử xem việc tìm một mã duy nhất khó tới mức nào.</div></details>
+            <details><summary>đáp án</summary><div>Chưa nên. Kết quả đó chỉ cho biết việc tìm một mã duy nhất trong 52 nghìn token là dễ. Khi bài khó hơn nhờ có câu nhiễu, sự khác nhau giữa các vị trí mới xuất hiện.</div></details>
+          </li>
+          <li>Muốn tách ảnh hưởng của việc nằm giữa với ảnh hưởng của câu gần giống ở bên cạnh, bạn sẽ đổi thí nghiệm thế nào?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn giữ cố định một yếu tố và chỉ thay đổi yếu tố kia.</div></details>
+            <details><summary>đáp án</summary><div>Có thể giữ mã ở giữa và chuyển các câu nhiễu ra xa, hoặc giữ câu nhiễu cố định và chuyển mã qua nhiều vị trí, đồng thời chạy nhiều lần hơn.</div></details>
+          </li>
+          <li>Kết quả này liên hệ gì với việc nhầm gói Free và gói Pro ở Lab 1–2?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn nhớ lại model đã điền con số nào vào ô của gói Free.</div></details>
+            <details><summary>đáp án</summary><div>Ở cả hai lab, model lấy một thông tin gần giống thay cho thông tin đúng. Vì vậy ngoài độ dài của context, bạn cần để ý tới những nội dung dễ nhầm với đáp án.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p>Điều đáng nhớ hơn là kiểu sai. Không lần nào model nói "không tìm thấy", cũng không lần nào trả về hai mã. Cả bốn lần sai đều chọn một câu nhiễu cùng tên dự án nhưng khác loại mã, hoặc tên dự án gần giống với mã chỉ đảo chữ. Hai câu nhiễu khác hẳn, dự án Heather và bản staging, chưa lần nào được chọn.</p>
-<p>Có hai điều làm kết luận yếu đi, và mình ghi lại cả hai. Mỗi vị trí chỉ có ba lần hỏi, và ba lần đó gửi cùng một request, nên chúng chỉ khác nhau ở phần ngẫu nhiên của model. Quan trọng hơn, vị trí bị trộn với khoảng cách tới câu nhiễu. Ở giữa log, câu nhiễu mạnh nhất nằm ngay sát bên; ở cuối log, lần sai chọn đúng câu nhiễu nằm gần đó. Từ số liệu này chưa tách được "nằm giữa nên bị lu mờ" với "có câu giống nằm sát bên".</p>
-
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Fact bị chôn</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Lần chạy đầu không có câu nhiễu thì đúng ở mọi vị trí. Có nên kết luận model này đã hết chữ U không?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Bài toán tìm một mã duy nhất khó tới mức nào?</div></details>
-      <details><summary>đáp án</summary><div>Không. Chỉ kết luận được là tìm một mã duy nhất ở 52 nghìn token là dễ. Phải làm bài khó hơn (có câu nhiễu) mới thấy hiệu ứng.</div></details>
-    </li>
-    <li>Muốn tách 'nằm giữa' với 'có câu giống nằm sát bên', bạn sẽ đổi thí nghiệm thế nào?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Giữ một biến, dời biến kia.</div></details>
-      <details><summary>đáp án</summary><div>Giữ fact ở giữa nhưng dời các câu nhiễu ra xa; hoặc giữ câu nhiễu đứng yên và quét fact qua nhiều vị trí, chạy nhiều lần hơn.</div></details>
-    </li>
-    <li>Kết quả này liên hệ gì với lỗi gói Free và gói Pro ở Lab 1–2?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Ở Lab 1, model điền con số nào vào ô gói Free?</div></details>
-      <details><summary>đáp án</summary><div>Cùng một kiểu: model lấy một con số gần giống thay cho con số đúng. Thứ nguy hiểm là thông tin gần giống, không chỉ là context dài.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Phần 4</p>
-<h2 id="cache">Thí nghiệm 2: dấu thời gian và cache</h2>
-<p class="sublede">Bài nói đúng, nhưng chữ "cuối" với Gemini có nghĩa hẹp hơn mình tưởng.</p>
-
-<p>Gửi cùng một request hai lần, lần thứ hai Gemini đọc từ cache khoảng 6.600 trên 8.700 token, tức 76%. Đặt dấu thời gian ở đầu system prompt thì lần thứ hai không trúng chút nào. Hai cái này đúng như đoán.</p>
-<p>Bất ngờ nằm ở hai biến thể còn lại. Dấu thời gian ở cuối system prompt, sau toàn bộ sổ tay, cũng trượt. Dấu thời gian trong tin nhắn user, system giữ nguyên từng chữ, cũng trượt. Trong khi so phần đầu thì hai request giống nhau tới 99,5%.</p>
-<p>Giải thích đầu tiên của mình là cache ngầm của Gemini không đảm bảo trúng. Nhưng chạy thêm thì giải thích đó không đứng được: request giữ nguyên trúng bảy trên tám lần, còn hai biến thể kia trượt năm trên năm lần mỗi cái. Không thể vừa không đảm bảo vừa đều đặn như vậy.</p>
-<p>Giả thuyết khớp với mọi số đo là: Gemini không dùng riêng system prompt làm phần cache được. Nó khớp theo chuỗi tin nhắn, nên system phải giống hệt và tin nhắn đầu tiên cũng phải giống hệt. Để kiểm, mình thêm một biến thể: system và tin user đầu giữ nguyên, dấu thời gian nằm ở một tin user thứ hai phía sau. Biến thể này trúng cả ba lần.</p>
-
-<figure>
-<svg viewBox="0 0 640 146" role="img" aria-label="Số lần trúng cache theo vị trí của dấu thời gian">
+      <h2 id="cache">Đặt dấu thời gian ở đâu thì vẫn giữ được cache?</h2>
+      <p>Khi gửi cùng một request hai lần, ở lần thứ hai Gemini đọc từ cache khoảng 6.600 trên 8.700 token, tức 76%. Khi dấu thời gian nằm ở đầu system prompt thì lần thứ hai không đọc được gì. Hai kết quả này đúng như mình đoán.</p>
+      <p>Hai biến thể còn lại thì khác dự đoán. Dấu thời gian đặt ở cuối system prompt, sau toàn bộ sổ tay, vẫn làm trượt cache. Dấu thời gian nằm trong tin nhắn user, với system prompt giữ nguyên từng chữ, cũng trượt, dù phần đầu của hai request giống nhau tới 99,5%.</p>
+      <p>Lúc đầu mình nghĩ rằng cache của Gemini vốn không bảo đảm lần nào cũng trúng. Khi chạy thêm, request giữ nguyên trúng bảy trên tám lần, còn mỗi biến thể kia trượt năm trên năm lần. Nếu việc trúng hay trượt là ngẫu nhiên thì hai nhóm không khác nhau đều đặn như vậy.</p>
+      <p>Giả thuyết khớp với mọi số đo là Gemini so khớp theo chuỗi tin nhắn, nên cả system prompt lẫn tin nhắn đầu tiên đều phải giống hệt. Để kiểm tra, mình thêm một biến thể giữ nguyên system prompt và tin user đầu, rồi đặt dấu thời gian vào một tin user thứ hai ở phía sau. Biến thể này trúng cả ba lần.</p>
+      <figure>
+        <svg viewBox="0 0 640 146" role="img" aria-label="Số lần trúng cache theo vị trí của dấu thời gian">
 <text x="200" y="23" text-anchor="end" font-size="13">Giữ nguyên</text>
 <rect x="210" y="10" width="334.0" height="17" rx="2" style="fill:var(--accent);opacity:.85"/>
 <text x="550.0" y="23" font-size="12.5" class="dim">7/8 lần trúng</text>
@@ -284,37 +260,30 @@
 <rect x="210" y="114" width="143.1" height="17" rx="2" style="fill:var(--accent);opacity:.85"/>
 <text x="359.1" y="127" font-size="12.5" class="dim">3/3 lần trúng</text>
 </svg>
-<figcaption><b>Hình 2.</b> Sổ tay vận hành khoảng 8.700 token làm system prompt, gửi lặp lại nhiều lần. Chỉ có hai cách giữ được cache: không đổi gì, hoặc để giá trị động nằm sau một tin nhắn đầu cố định. Khi trúng, lượng đọc từ cache luôn dừng ở khoảng 6.600 token, tức 76%.</figcaption>
-</figure>
+        <figcaption><strong>Hình 2.</strong> Số lần trúng cache theo vị trí của dấu thời gian, với system prompt khoảng 8.700 token. Cache chỉ trúng khi không có gì thay đổi, hoặc khi giá trị động nằm sau một tin nhắn đầu cố định.</figcaption>
+      </figure>
+      <p>Khi trúng, lượng token đọc từ cache luôn dừng ở khoảng 76% và chưa lần nào gần 100%, có thể vì Gemini cache theo từng khối và bỏ phần lẻ ở cuối. Một prefix dài khoảng 700 token thì không trúng lần nào, nên độ dài tối thiểu nằm đâu đó giữa 700 và 6.600 token.</p>
+      <div class="note"><p><strong>Với Gemini, giá trị động cần nằm sau một tin nhắn đầu cố định.</strong> Agent nhiều lượt như ở Lab 2 tự nhiên thoả điều kiện này, còn một request chỉ có một tin user chứa giờ hiện tại thì không. Đây là giả thuyết rút ra từ số đo, mình chưa tìm thấy tài liệu nào xác nhận.</p></div>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Cache</div>
+        <ol>
+          <li>Request giữ nguyên trúng 7/8 lần, còn giờ trong tin user trượt 5/5. Vì sao điều này bác bỏ cách giải thích rằng cache trúng hay trượt là ngẫu nhiên?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn hình dung nếu kết quả là ngẫu nhiên thì hai nhóm sẽ trông thế nào.</div></details>
+            <details><summary>đáp án</summary><div>Nếu ngẫu nhiên thì cả hai nhóm đều có lần trúng và lần trượt xen kẽ. Ở đây một nhóm gần như luôn trúng và nhóm kia luôn trượt, nên nhiều khả năng có một quy tắc đằng sau.</div></details>
+          </li>
+          <li>Một request một lượt cần ghi giờ hiện tại. Với những gì đo được trên Gemini, bạn đặt giờ ở đâu để giữ cache?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem biến thể nào trúng cả ba lần.</div></details>
+            <details><summary>đáp án</summary><div>Bạn giữ system prompt và tin user đầu cố định, rồi đặt giờ vào một tin nhắn thứ hai ở phía sau.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p>Thêm hai điều nhỏ. Lượng đọc từ cache luôn dừng ở khoảng 76%, chưa bao giờ gần 100%, có vẻ Gemini cache theo từng khối và bỏ phần đuôi lẻ. Và một prefix dài khoảng 700 token không trúng lần nào, nên ngưỡng tối thiểu nằm đâu đó giữa 700 và 6.600 token.</p>
-<div class="note"><p><strong>Ý then chốt:</strong> "đưa giá trị động xuống cuối" vẫn đúng. Nhưng với Gemini, cuối phải là <em>sau một tin nhắn đầu cố định</em>. Agent nhiều lượt như Lab 2 tự nhiên thoả điều kiện này; một request một lượt với giờ nằm trong tin user duy nhất thì không. Đây vẫn là giả thuyết từ số đo, chưa có tài liệu nào xác nhận.</p></div>
-
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Cache</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Request giữ nguyên trúng 7/8 lần, còn giờ trong tin user trượt 5/5. Vì sao điều này bác bỏ giải thích 'cache ngầm không đảm bảo'?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Nếu trúng hay trượt là ngẫu nhiên, hai nhóm sẽ trông thế nào?</div></details>
-      <details><summary>đáp án</summary><div>Nếu ngẫu nhiên thì cả hai nhóm đều lẫn trúng lẫn trượt. Đây là trúng đều một bên, trượt đều bên kia, tức có một quy tắc.</div></details>
-    </li>
-    <li>Một request một lượt cần ghi giờ hiện tại. Với những gì đo được trên Gemini, bạn đặt giờ ở đâu để giữ cache?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Biến thể nào trúng cả ba lần?</div></details>
-      <details><summary>đáp án</summary><div>Giữ system và tin user đầu cố định, đặt giờ ở một tin nhắn thứ hai phía sau.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Phần 5</p>
-<h2 id="subagent">Thí nghiệm 3: subagent làm tường lửa</h2>
-<p class="sublede">Cửa sổ chính nhỏ đi hàng trăm lần. Tổng token thì không, và lỗi đi xuyên qua tường.</p>
-
-<p>Mình trả lời năm câu hỏi theo ba cách. Cách thứ nhất đọc thẳng: nhét cả 50 báo cáo vào cửa sổ chính, khoảng 62 nghìn token. Cách thứ hai giao cho một subagent đọc 50 báo cáo và viết một trang tóm tắt chung, nó không biết câu hỏi là gì. Cách thứ ba cũng giao cho subagent, nhưng cho nó biết câu hỏi và dặn giữ đúng số, tên, mã.</p>
-
-<figure>
-<svg viewBox="0 0 640 94" role="img" aria-label="Kích thước context của cửa sổ chính theo ba cách">
+      <h2 id="subagent">Subagent có làm giảm số token không?</h2>
+      <p>Mình trả lời năm câu hỏi theo ba cách. Cách thứ nhất đưa cả 50 báo cáo vào cửa sổ chính, khoảng 62 nghìn token. Cách thứ hai giao cho một subagent đọc 50 báo cáo và viết một trang tóm tắt chung mà không biết câu hỏi. Cách thứ ba cũng dùng subagent, nhưng cho nó biết câu hỏi và dặn giữ đúng số, tên và mã.</p>
+      <figure>
+        <svg viewBox="0 0 640 94" role="img" aria-label="Kích thước context của cửa sổ chính theo ba cách">
 <text x="200" y="23" text-anchor="end" font-size="13">Đọc thẳng (cửa sổ chính)</text>
 <rect x="210" y="10" width="334.0" height="17" rx="2" style="fill:var(--faint);opacity:.85"/>
 <text x="550.0" y="23" font-size="12.5" class="dim">62.294 token</text>
@@ -325,43 +294,38 @@
 <rect x="210" y="62" width="4.2" height="17" rx="2" style="fill:var(--accent);opacity:.85"/>
 <text x="220.2" y="75" font-size="12.5" class="dim">792 token</text>
 </svg>
-<figcaption><b>Hình 3.</b> Context của cửa sổ chính khi trả lời năm câu hỏi. Subagent làm nó nhỏ đi 79 tới 122 lần. Nhưng tổng token của cả hệ thống, tính cả phần subagent đọc, lại nhỉnh hơn cách đọc thẳng vài trăm token.</figcaption>
-</figure>
+        <figcaption><strong>Hình 3.</strong> Kích thước cửa sổ chính khi trả lời năm câu hỏi. Subagent làm nó nhỏ đi 79 tới 122 lần, nhưng tổng token của cả hệ thống, tính cả phần subagent đọc, lại nhiều hơn cách đọc thẳng vài trăm token.</figcaption>
+      </figure>
+      <p>Cửa sổ chính còn 509 token với tóm tắt chung và 792 token với tóm tắt có định hướng, đúng như bài học nói. Tuy nhiên subagent vẫn phải đọc đủ 50 báo cáo, nên tổng token không giảm mà chỉ được chuyển ra khỏi cửa sổ chính. Cách này có thể có lợi khi cửa sổ chính còn nhiều lượt nữa ở phía sau, nhưng lab chưa đo trường hợp đó.</p>
+      <p>Cả ba cách đều trả lời kém. Đọc thẳng đúng hai trên năm câu. Subagent tóm tắt chung chỉ đúng một, vì bản tóm tắt bỏ hết số phút và các chi tiết nhỏ. Subagent có định hướng đúng hai.</p>
+      <p>Bản tóm tắt có định hướng cho thấy lỗi nằm ở phép tính. Nó tìm đúng cả hai chi tiết khó. Ở câu về tổng thời gian sập, nó chép đúng chín sự cố cùng chín con số của dịch vụ cần tìm, nhưng cộng ra 977 trong khi tổng thật là 1.408 phút. Ở câu về các sự cố nghiêm trọng, nó lấy nhầm một sự cố, bỏ sót một sự cố khác, rồi cộng sai cả tám con số nó đã chọn. Cửa sổ chính dùng luôn các con số sai này mà không cộng lại. Cách đọc thẳng cũng chọn đúng dịch vụ nhưng đưa ra tổng sai, trong một câu trả lời chỉ 38 token và không tính từng bước.</p>
+      <div class="note"><p><strong>Subagent giữ cho cửa sổ chính ít token nhưng không lọc được lỗi.</strong> Khi nó tính sai hay bỏ sót, cửa sổ chính nhận nguyên kết quả đó và không còn dữ liệu gốc để kiểm tra.</p></div>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Subagent</div>
+        <ol>
+          <li>Subagent làm cửa sổ chính nhỏ đi hơn 100 lần. Vì sao tổng token không giảm?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem phần nào của hệ thống đọc 50 báo cáo khi dùng subagent.</div></details>
+            <details><summary>đáp án</summary><div>Subagent vẫn phải đọc đủ 50 báo cáo. Tổng token bằng phần nó đọc cộng với phần cửa sổ chính nhận về, nên token chỉ được chuyển sang chỗ khác.</div></details>
+          </li>
+          <li>Cả cách đọc thẳng lẫn subagent có định hướng đều tìm đúng dữ kiện mà cộng sai. Nên sửa ở đâu?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem lỗi nằm ở việc đọc hay ở việc tính.</div></details>
+            <details><summary>đáp án</summary><div>Nên sửa ở phép tính, bằng cách cho model một tool tính toán hoặc chạy code thay vì để nó tự cộng trong câu trả lời.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p>Về kích thước, bài nói đúng: cửa sổ chính còn 509 token với tóm tắt chung và 792 token với tóm tắt có định hướng. Nhưng cộng cả phần subagent phải đọc thì tổng token của hai cách này lại nhiều hơn cách đọc thẳng vài trăm. Trong một bài toán hỏi một lần, subagent không tiết kiệm token, nó dời token ra khỏi cửa sổ chính. Nó chỉ bắt đầu có lợi nếu cửa sổ chính còn nhiều lượt nữa phía sau, điều Lab 3 chưa đo.</p>
-<p>Về chất lượng thì cả ba đều kém. Đọc thẳng đúng hai trên năm. Subagent chung chung đúng một, vì bản tóm tắt bỏ sạch mọi con số phút và mọi chi tiết nhỏ. Subagent có định hướng đúng hai.</p>
-<p>Chỗ đáng xem là bản tóm tắt có định hướng. Nó tìm đúng cả hai chi tiết khó. Ở câu tổng thời gian sập, nó chép đúng đủ chín sự cố và chín con số của dịch vụ cần tìm, tổng thật là 1.408 phút, rồi cộng nhẩm ra 977. Ở câu sự cố nghiêm trọng, nó lấy nhầm một sự cố, sót một sự cố, rồi còn cộng sai tám con số của chính nó. Cửa sổ chính tin nguyên các con số sai đó mà không cộng lại. Cách đọc thẳng cũng vậy: nó chọn đúng dịch vụ nhưng đưa ra tổng sai, trong một câu trả lời chỉ 38 token, không hề tính từng bước.</p>
+      <h2 id="dong-lai">Mang sang dự án khác</h2>
+      <p>Khi thiết kế kết quả tool, ngoài việc giữ cho nó ngắn, bạn nên tránh để những thông tin dễ nhầm đứng thiếu ngữ cảnh. Ở 52 nghìn token không có câu nhiễu, model vẫn tìm đúng, nhưng chỉ cần một câu cùng tên dự án là nó có thể nhầm. Bạn có thể kiểm tra bằng cách cài vài câu gần giống vào dữ liệu thử rồi xem model chọn câu nào.</p>
+      <p>Với cache, bạn nên gửi thử request vài lần trên đúng nhà cung cấp mình dùng và xem số token đọc từ cache, trước khi chốt chỗ đặt giá trị động. Với các câu hỏi cần cộng hay đếm, bạn nên để code làm phép tính. Subagent phù hợp khi bạn cần giữ cửa sổ chính gọn cho nhiều lượt sau, còn với một câu hỏi chỉ trả lời một lần thì nó không giúp giảm token.</p>
+      <p>Lab chưa tách được vị trí với khoảng cách tới câu nhiễu, chưa đo chính xác độ dài tối thiểu để Gemini cache, chưa chạy lại phần subagent để xem kết quả có ổn định không, và chưa thử cho cách đọc thẳng một tool tính toán.</p>
 
-<div class="note warn"><p><strong>Mặt trái của tường lửa:</strong> subagent chặn được token, không chặn được lỗi. Nếu nó cộng sai hay bỏ sót, cửa sổ chính thừa hưởng nguyên sai số, và không còn dữ liệu gốc để tự kiểm.</p></div>
+      <h2 id="tom-lai">Tóm lại</h2>
+      <p>Cả ba ý của bài học đều đúng trên model này, nhưng mỗi ý có thêm điều kiện. Thông tin nằm giữa context bị bỏ qua khi có câu gần giống trong log, còn khi không có thì model vẫn tìm ra. Giá trị động nên đặt ở cuối, và với Gemini thì phải nằm sau một tin nhắn đầu cố định. Subagent làm cửa sổ chính nhỏ đi hàng chục tới hơn trăm lần nhưng không làm giảm tổng token, và lỗi tính toán của nó đi thẳng vào câu trả lời cuối.</p>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Subagent</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Subagent làm cửa sổ chính nhỏ đi hơn 100 lần. Vì sao tổng token không giảm?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Ai đọc 50 báo cáo trong cách dùng subagent?</div></details>
-      <details><summary>đáp án</summary><div>Subagent vẫn phải đọc đủ 50 báo cáo; tổng là phần nó đọc cộng phần cửa sổ chính nhận. Token chỉ dời chỗ.</div></details>
-    </li>
-    <li>Cả đọc thẳng lẫn subagent có định hướng đều tìm đúng chi tiết mà cộng sai. Điều đó gợi ý sửa ở đâu?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Lỗi nằm ở việc đọc hay việc tính?</div></details>
-      <details><summary>đáp án</summary><div>Ở phép tính: cho model một tool tính toán hoặc chạy code, thay vì bắt nó cộng nhẩm. Đó là việc của tool và vòng lặp, chủ đề của Module 2.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Phần 6</p>
-<h2 id="dong-lai">Điều mang theo</h2>
-<p class="sublede">Thứ nguy hiểm là thông tin gần giống. Quy tắc cache phải kiểm trên đúng nhà cung cấp. Model đọc giỏi hơn tính.</p>
-
-<p>Fact gần giống nguy hiểm hơn context dài. Ở 52 nghìn token mà không có nhiễu, model tìm đúng; có một câu cùng tên dự án là nó nhầm. Lab 1–2 cũng vậy, con số của gói Pro bị lấy thay cho gói Free. Nên khi thiết kế kết quả tool, ngoài chuyện cắt cho ngắn, còn phải để ý đừng đặt những thứ dễ nhầm sát nhau.</p>
-<p>Quy tắc cache phải kiểm trên đúng nhà cung cấp mình dùng. Một dòng trong bài học không thay được mấy chục request đo thật, và chỗ khác biệt nằm đúng ở chi tiết "cuối là cuối nào".</p>
-<p>Và model đọc thì giỏi hơn tính. Subagent dời lỗi sang chỗ khác chứ không sửa được nó. Đây là lý do cần tool, và cũng là chỗ bắt đầu của Module 2.</p>
-<p>Còn mở: tách vị trí với khoảng cách tới câu nhiễu, đo chính xác ngưỡng cache của Gemini, chạy lại subagent vài lần để xem điểm có ổn định không, và thử cho cách đọc thẳng một tool tính toán.</p>
-
-<h2 id="on-tap">Ôn tập: flashcard</h2>
-<p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <h2 id="on-tap">Ôn tập: flashcard</h2>
+<p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật.</p>
 <div class="fbar">
   <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
   <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>

@@ -155,7 +155,7 @@
     .flash-back{background:var(--accent-bg);transform:rotateY(180deg)}
 
     @media (max-width:960px){
-      .layout{grid-template-columns:1fr;gap:16px}
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px}
       nav.toc{position:static;max-height:none;display:none;background:var(--card);border:var(--edge);border-radius:8px;padding:14px}
       nav.toc.open{display:block}
       .reader{padding:26px 20px 56px}
@@ -175,180 +175,150 @@
 <div class="layout" id="top">
   <nav class="toc" id="toc" aria-label="Mục lục">
     <div class="toc-h">Mục lục</div>
-    <a href="#tom-tat">Tóm tắt 1 phút</a>
-    <a href="#van-de">1. Vấn đề</a>
-    <a href="#chuan-bi">2. Mình chuẩn bị gì</a>
+    <a href="#van-de">Đặt context sai chỗ gây ra những gì?</a>
+    <a href="#chuan-bi">Đo từng lỗi bằng cách nào?</a>
     <a class="sub" href="#bai-toan">Bài toán</a>
-    <a class="sub" href="#web-gia">Một web giả cài bẫy</a>
-    <a class="sub" href="#hop-den">Một cái hộp đen</a>
-    <a href="#ban-te">3. Chạy bản tệ</a>
-    <a class="sub" href="#audit">Mổ một lần chạy</a>
-    <a href="#nhan-ra">4. Nhận ra gì, sửa thế nào</a>
-    <a href="#tung-buoc">5. Sửa từng bước</a>
-    <a class="sub" href="#b1">System không còn đổi</a>
-    <a class="sub" href="#b2">Tool cố định</a>
-    <a class="sub" href="#b3">Nhắc ở đuôi</a>
-    <a class="sub" href="#b4">Kết quả ra disk</a>
-    <a class="sub" href="#b4b">Chữa triệu chứng</a>
-    <a class="sub" href="#b5">Bản cuối</a>
-    <a href="#context-lon-len">6. Context lớn lên ra sao</a>
+    <a class="sub" href="#web-gia">Web giả với hai chỗ dễ nhầm</a>
+    <a class="sub" href="#hop-den">Ghi lại mọi lần gọi model</a>
+    <a href="#ban-te">Agent mắc cả bốn lỗi chạy ra sao?</a>
+    <a class="sub" href="#audit">Request của bản tệ gồm những gì?</a>
+    <a href="#nhan-ra">Vì sao agent sai, và nên sửa theo thứ tự nào?</a>
+    <a href="#tung-buoc">Sửa từng bước</a>
+    <a class="sub" href="#b1">Bước 1: bỏ giờ khỏi system prompt</a>
+    <a class="sub" href="#b2">Bước 2: giữ danh sách tool cố định, chặn khi thực thi</a>
+    <a class="sub" href="#b3">Bước 3: nhắc mục tiêu ở đuôi</a>
+    <a class="sub" href="#b4">Bước 4: ghi kết quả tool ra disk</a>
+    <a class="sub" href="#b4b">Bước 4b: giúp model thu hẹp mẫu tìm</a>
+    <a class="sub" href="#b5">Bản cuối: cho gọi nhiều tool trong một lượt</a>
+    <a href="#context-lon-len">Context lớn lên thế nào qua từng lượt?</a>
     <a class="sub" href="#ctx-dau">Lúc bắt đầu</a>
-    <a class="sub" href="#ctx-te">Bản tệ qua từng lượt</a>
-    <a class="sub" href="#ctx-cuoi">Bản cuối qua từng lượt</a>
-    <a class="sub" href="#ctx-hinh-dang">Hình dạng context tốt</a>
-    <a href="#dong-lai">7. Điều đọng lại</a>
+    <a class="sub" href="#ctx-te">Bản tệ thêm một trang nguyên vẹn mỗi lượt</a>
+    <a class="sub" href="#ctx-cuoi">Bản cuối giữ trang trên disk và chỉ lấy đoạn cần</a>
+    <a class="sub" href="#ctx-hinh-dang">Hai lần chạy khác nhau ở những điểm nào?</a>
+    <a href="#dong-lai">Mục tiêu nằm xa hay câu gần giống làm agent sai?</a>
+    <a href="#mang-di">Mang sang dự án khác</a>
+    <a href="#tom-lai">Tóm lại</a>
     <a href="#on-tap">Ôn tập: flashcard</a>
     <a href="#nguon">Nguồn</a>
   </nav>
 
   <main class="reader">
     <article class="prose">
-<p class="kick">Module 1 · Context · Lab 1–2</p>
-<h1>Lab 1–2: một agent đặt sai cả bốn chỗ, và sửa nó từng chỗ một</h1>
+      <p class="kick">Module 1 · Context · Lab 1–2</p>
+      <h1>Lab 1–2: sửa từng chỗ đặt context thì agent rẻ và đúng hơn bao nhiêu?</h1>
 
-<h2 id="tom-tat">Tóm tắt 1 phút</h2>
-<div class="note">
-  <p>Mình dựng một agent nghiên cứu nhỏ cố tình đặt sai cả bốn chỗ mà bài học nói tới, chạy nó, đo, rồi sửa từng chỗ một. Bản tệ gửi trung bình khoảng 291 nghìn token input mỗi lần làm bài và lần nào cũng bỏ sót một trang. Bản cuối gửi khoảng 54 nghìn, đúng cả 9 ô ở cả 3 lần chạy, và xong trong chưa tới 10 giây.</p>
-  <p>Điều mình không ngờ: khoản tiết kiệm lớn nhất không nằm trong bốn chỗ của bài, mà ở một dòng luật mình tự đặt ra cho dễ theo dõi. Và khi cache đã chạy, tổng token không còn là thước đo chi phí nữa, số lượt mới là thứ quyết định.</p>
-  <p>Câu hỏi mình mang theo suốt hai lab: agent trả lời sai vì mục tiêu bị chôn xa, hay vì bị một câu gần giống đánh lừa? Câu trả lời là cả hai, nối tiếp nhau.</p>
-</div>
+      <h2 id="van-de">Đặt context sai chỗ gây ra những gì?</h2>
+      <p><a href="../index.html#p2">Bài lý thuyết</a> chia context của một agent thành bốn chỗ. System prompt và danh sách tool là phần cố định, được gửi lại ở mọi lượt. Disk là nơi để những nội dung dài mà model chỉ cần đọc một phần. Đuôi, tức cuối cuộc hội thoại, là nơi model chú ý tốt.</p>
+      <p>Một agent viết vội rất dễ làm ngược cả bốn. Người viết chèn giờ hiện tại vào system prompt để model có đủ thông tin, bớt tool giữa chừng để request gọn hơn, đưa nguyên một trang web vào lịch sử vì model cần đọc nó, và chỉ nói mục tiêu một lần ở tin nhắn đầu tiên.</p>
+      <p>Mỗi lỗi có một cái giá riêng. Giờ hiện tại làm phần đầu request khác đi ở mỗi lượt, nên nhà cung cấp không dùng lại được gì từ cache, và việc bớt tool cũng có hậu quả tương tự. Trang web dài nằm trong lịch sử thì bị gửi lại ở mọi lượt sau. Mục tiêu nằm ở đầu thì càng về sau càng cách xa phần cuối, với hàng chục nghìn token ở giữa.</p>
+      <p>Bài lý thuyết không cho biết mỗi lỗi đóng góp bao nhiêu vào chi phí và chất lượng. Vì vậy mình dựng một agent mắc cả bốn lỗi, đo nó, rồi sửa từng chỗ một.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Vấn đề (các câu trong trang này tự đặt từ quá trình làm lab)</div>
+        <ol>
+          <li>Vì sao chèn giờ hiện tại vào system prompt lại làm hỏng cache, dù phần còn lại của request không đổi một chữ?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem cache của nhà cung cấp so khớp request theo thứ tự nào.</div></details>
+            <details><summary>đáp án</summary><div>Cache so khớp từ byte đầu tiên trở đi, mà system prompt nằm ở đầu request. Chỉ cần giờ đổi một giây là chỗ khác nhau xuất hiện ngay ở đầu, nên mọi thứ phía sau, kể cả phần lịch sử y nguyên, đều không dùng lại được.</div></details>
+          </li>
+          <li>Trong bốn lỗi trên, lỗi nào làm tốn token và lỗi nào làm agent dễ sai?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn thử tách hai loại hậu quả là chi phí và chất lượng.</div></details>
+            <details><summary>đáp án</summary><div>Giờ trong system prompt và việc bớt tool làm tốn tiền vì mất cache. Trang dài trong lịch sử vừa tốn tiền vừa đẩy mục tiêu ra xa. Mục tiêu chỉ nằm ở đầu thì làm agent dễ quên việc phải làm.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<p class="part">Phần 1</p>
-<h2 id="van-de">Vấn đề</h2>
-<p class="sublede">Context không phải một khối. Đặt một thứ sai chỗ thì agent vừa đắt hơn vừa dễ quên việc.</p>
+      <h2 id="chuan-bi">Đo từng lỗi bằng cách nào?</h2>
 
-<p>Bài học của module này chia context của một agent thành bốn chỗ. System prompt là phần cố định, gửi lại ở mọi lượt. Danh sách tool cũng gửi lại ở mọi lượt. Disk là nơi để những thứ dài mà model chỉ cần đọc một phần. Còn đuôi, tức cuối cuộc hội thoại, là nơi model chú ý nhiều nhất.</p>
-<p>Nghe thì hiển nhiên. Nhưng một agent viết vội rất dễ làm ngược cả bốn. Nó chèn giờ hiện tại vào system prompt cho "đầy đủ thông tin". Nó bớt tool giữa chừng cho request "gọn hơn". Nó nhét nguyên một trang web vào lịch sử vì model "cần đọc". Và nó chỉ nói mục tiêu đúng một lần, ở tin nhắn đầu tiên.</p>
-<p>Mỗi lỗi có một cái giá riêng. Giờ hiện tại đổi mỗi lượt làm phần đầu request không bao giờ giống lượt trước, nên nhà cung cấp không dùng lại được gì từ cache. Bớt tool cũng vậy. Trang web dài nằm lại trong lịch sử thì bị gửi lại ở mọi lượt sau. Mục tiêu ở đầu thì càng về sau càng bị chôn sâu dưới hàng chục nghìn token.</p>
-<p>Đọc bài thì hiểu. Nhưng mình muốn biết mỗi chỗ đóng góp bao nhiêu, bằng số đo của chính mình.</p>
+      <h3 id="bai-toan">Bài toán</h3>
+      <p>Agent phải so sánh ba vector database tên Kestrel, Marlin và Osprey. Với mỗi sản phẩm, nó tìm ba thông tin: giá gói Pro mỗi tháng ở thời điểm hiện tại, số vector tối đa của gói Free, và tính năng hybrid search đã chính thức, còn beta hay chưa có. Muốn đủ thông tin, agent phải đọc trang giá, trang giới hạn và trang changelog của mỗi sản phẩm, tức 9 trang tất cả. Cuối cùng nó ghi một báo cáo gồm 9 ô thông tin và khuyên một startup nên chọn sản phẩm nào.</p>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Vấn đề</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Vì sao chèn giờ hiện tại vào system prompt lại làm hỏng cache, dù phần còn lại của request không đổi một chữ?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Cache của nhà cung cấp khớp phần đầu request theo thứ tự nào?</div></details>
-      <details><summary>đáp án</summary><div>Cache khớp từ byte đầu tiên trở đi. System prompt nằm ở đầu request, nên chỉ cần giờ đổi một giây là chỗ lệch nằm ngay đầu, và mọi thứ phía sau, kể cả lịch sử y nguyên, đều không dùng lại được.</div></details>
-    </li>
-    <li>Bốn lỗi trên, lỗi nào làm tốn token, lỗi nào làm agent dễ sai?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Tách hai loại hậu quả: tiền và chất lượng.</div></details>
-      <details><summary>đáp án</summary><div>Giờ trong system và bớt tool làm tốn tiền (mất cache). Trang dài trong lịch sử vừa tốn tiền vừa chôn mục tiêu. Mục tiêu chỉ ở đầu làm agent dễ quên việc. Lab đo riêng từng cái.</div></details>
-    </li>
-  </ol>
-</div>
+      <h3 id="web-gia">Web giả với hai chỗ dễ nhầm</h3>
+      <p>Nếu cho agent lên mạng thật thì mỗi lần chạy có thể gặp nội dung khác nhau và mình không biết chắc đáp án. Vì vậy mình tạo 9 trang giả, giống hệt nhau ở mọi lần chạy. Mỗi trang dài khoảng 22 nghìn ký tự, phần lớn là chữ độn kỹ thuật, còn dữ kiện cần tìm nằm ở giữa.</p>
+      <p>Có hai chỗ được cài để dễ nhầm. Trang giá của Kestrel ghi $39, nhưng changelog nói giá đã lên $49 từ đầu tháng 11, và đề bài dặn khi có mâu thuẫn thì tin changelog. Chỗ thứ hai khó nhận ra hơn: con số của gói Free chỉ có ở trang giới hạn, trong khi nhiều nơi khác có những câu rất giống, như "gói Pro nâng giới hạn lên 10 triệu vector". Một agent bỏ qua trang giới hạn vẫn thấy một con số trông giống đáp án.</p>
 
-<p class="part">Phần 2</p>
-<h2 id="chuan-bi">Mình chuẩn bị gì</h2>
-<p class="sublede">Một bài toán nhỏ có đáp án biết trước, một web giả cài bẫy, và một cái hộp đen ghi lại mọi lượt.</p>
+      <h3 id="hop-den">Ghi lại mọi lần gọi model</h3>
+      <p>Mọi lần gọi model đều đi qua một lớp ghi lại nguyên văn request, response và số token của từng lượt. Từ dữ liệu đó mình xem được từng lượt gồm những gì, chia số token thành năm phần (system, tools, lịch sử, nội dung lấy về, câu hỏi hiện tại), theo dõi cache, và so phần đầu của hai lượt liền nhau xem chúng khác nhau từ ký tự thứ mấy.</p>
+      <p>Phép so cuối cùng cần thiết vì Gemini Free Tier chỉ báo số token đọc từ cache ở một số lượt, nên khi không có số, mình chưa biết chắc là cache trượt. Nếu phần đầu của hai lượt đã khác nhau thì cache chắc chắn không thể trúng, dù nhà cung cấp báo gì.</p>
+      <p>Free Tier còn giới hạn 250 nghìn token input mỗi phút, nên một agent dùng context lãng phí có thể bị chặn giữa chừng.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Chuẩn bị</div>
+        <ol>
+          <li>Vì sao phải dùng web giả, giống hệt nhau mỗi lần, thay vì cho agent lên mạng thật?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Mình cần so trước và sau khi sửa, nên bạn xem điều gì phải được giữ cố định.</div></details>
+            <details><summary>đáp án</summary><div>Web giả cho biết trước đáp án và bảo đảm mọi lần chạy gặp cùng một bài. Khi đó khác biệt giữa hai lần chạy đến từ agent chứ không đến từ việc trang web thay đổi.</div></details>
+          </li>
+          <li>Nhà cung cấp không báo số cache ở một lượt. Vì sao chưa kết luận được là cache trượt, và cần thêm bằng chứng gì?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn thử phân biệt "không có số" với "số bằng 0".</div></details>
+            <details><summary>đáp án</summary><div>Có nhà cung cấp chỉ báo khi trúng, có nơi không bao giờ báo. Bằng chứng chắc hơn là so phần đầu của hai lượt, vì nếu chúng đã khác nhau ngay từ đầu thì cache không thể trúng.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<h3 id="bai-toan">Bài toán</h3>
-<p>Agent phải so sánh ba vector database tên Kestrel, Marlin và Osprey. Với mỗi cái, nó tìm ba thứ: giá gói Pro mỗi tháng ở thời điểm hiện tại, số vector tối đa của gói Free, và hybrid search đã chính thức, còn beta hay chưa có. Muốn đủ thông tin thì phải đọc ba trang của mỗi sản phẩm: trang giá, trang giới hạn và trang changelog, tức 9 trang tất cả. Cuối cùng agent ghi một báo cáo và khuyên một startup nên chọn cái nào.</p>
+      <h2 id="ban-te">Agent mắc cả bốn lỗi chạy ra sao?</h2>
+      <p>Bản đầu, từ đây gọi là bản tệ, làm đúng bốn điều ở phần đầu trang. System prompt ghi giờ tới từng giây và được dựng lại ở mỗi lượt. Tool tìm kiếm bị bỏ khỏi danh sách sau lượt 10. Mỗi lần tải trang, cả trang 22 nghìn ký tự đi vào lịch sử. Mục tiêu chỉ nằm ở tin nhắn đầu. Ngoài ra còn hai cài đặt mà về sau mình mới thấy là quan trọng: luật "mỗi lượt chỉ gọi một tool" và giới hạn 25 lượt.</p>
+      <p>Mình chạy năm lần, và hai lần bị nhà cung cấp chặn vì vượt giới hạn token mỗi phút, trong đó một lần đã dùng hơn 237 nghìn token trong khoảng 16 giây. Ba lần còn lại chạy xong sau 13 tới 18 lượt. Tổng token input của mỗi lần nằm trong khoảng 209 nghìn tới 340 nghìn, trung bình gần 291 nghìn.</p>
+      <p>Ba lần đó trả lời đúng 7 hoặc 8 trên 9 ô. Lần nào agent cũng bỏ sót trang giới hạn của ít nhất một sản phẩm: một lần sót hai trang, hai lần sót một trang. Mỗi trang bị sót ứng với đúng một ô sai, và các ô đó sai theo cùng một cách: model lấy con số của gói Pro, là 5 hoặc 20 triệu vector, điền vào ô của gói Free. Có lần nó còn ghi nguồn là trang giới hạn mà nó chưa từng mở.</p>
 
-<h3 id="web-gia">Một web giả cài bẫy</h3>
-<p>Mình không cho agent lên mạng thật, vì như vậy mỗi lần chạy sẽ ra một kết quả khác và không ai biết đáp án đúng. Thay vào đó là 9 trang giả, sinh ra giống hệt nhau mỗi lần. Mỗi trang dài khoảng 22 nghìn ký tự, phần lớn là chữ độn kỹ thuật, còn dữ kiện cần tìm nằm lọt thỏm ở giữa.</p>
-<p>Có hai cái bẫy. Cái thứ nhất: trang giá của Kestrel ghi $39, nhưng changelog nói giá đã lên $49 từ đầu tháng 11, và đề bài dặn mâu thuẫn thì tin changelog. Cái thứ hai tinh hơn. Con số của gói Free chỉ xuất hiện ở trang giới hạn. Còn ở khắp nơi khác là những câu rất giống, kiểu "gói Pro nâng giới hạn lên 10 triệu vector". Một agent bỏ qua trang giới hạn vẫn thấy một con số trông như đáp án.</p>
+      <h3 id="audit">Request của bản tệ gồm những gì?</h3>
+      <p>Mình kiểm tra lần chạy rẻ nhất theo bảy bước audit của bài gốc. Ở lượt cuối, request nặng khoảng 34 nghìn token và nội dung trang web chiếm 94,8%, còn system, tools, lịch sử hội thoại và câu hỏi cộng lại chưa tới 6%. Mục lớn nhất là một trang hơn 23 nghìn ký tự, trong khi model chỉ cần một câu khoảng 100 ký tự ở trong đó.</p>
+      <p>Giờ trong system prompt làm hai lượt liền nhau khác nhau ngay từ ký tự thứ 87–90, là chỗ ghi số giây. Vì vậy trung bình chỉ 0,9% request của lượt trước được dùng lại, dù phần lịch sử phía sau vẫn y nguyên. Mục tiêu nằm ở tin nhắn thứ hai trên tổng số 26, và phía sau nó là khoảng 33 nghìn token, tức 99% request.</p>
+      <p>Trong request còn có một chuỗi mã hoá dài khoảng 224 ký tự đi kèm mỗi lời gọi tool của Gemini. Ban đầu mình định cắt nó cho gọn, nhưng đó là phần suy luận do model viết và phải được gửi lại nguyên vẹn, nên cắt nó là sửa lịch sử của model.</p>
+      <p>Việc bớt tool cũng không có tác dụng như mong muốn. Ở cả bốn lần chạy kéo dài quá lượt 11, model vẫn gọi tool tìm kiếm đã bị bỏ và chương trình vẫn chạy nó. Như vậy cách này làm mất cache mà không chặn được lời gọi nào.</p>
+      <div class="note"><p><strong>Dụng cụ đo cũng có thể sai.</strong> Bản đầu của bảng cache in "0" khi nhà cung cấp không trả số, nên lần audit đầu tiên đã ghi nhầm là "cache bằng 0". Mình sửa để nó in "không có số", vì một số 0 không có dữ liệu phía sau rất dễ được tin là kết quả đo.</p></div>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Bản tệ</div>
+        <ol>
+          <li>Ba lần chạy trọn vẹn dao động từ 209 nghìn tới 340 nghìn token. Nếu chỉ lấy lần rẻ nhất làm mốc để so với bản sửa, mình sẽ đánh giá sai thế nào?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem lần rẻ nhất nằm ở đầu nào của khoảng dao động.</div></details>
+            <details><summary>đáp án</summary><div>Mình sẽ đánh giá thấp mức tiết kiệm, vì mốc so sánh đã thấp hơn bình thường. Nên dùng cả khoảng dao động hoặc trung bình của nhiều lần chạy.</div></details>
+          </li>
+          <li>Model vẫn gọi được tool đã bị bỏ khỏi danh sách. Vậy phải chặn một tool ở đâu?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem phần nào thật sự thực thi lời gọi tool.</div></details>
+            <details><summary>đáp án</summary><div>Phải chặn trong code thực thi tool: chương trình nhận lời gọi, kiểm tra luật và từ chối nếu không được phép. Danh sách tool thì giữ cố định để không mất cache.</div></details>
+          </li>
+          <li>Vì sao không được cắt chuỗi mã hoá dài 224 ký tự trong mỗi lời gọi tool, dù nó làm request dài thêm?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem chuỗi đó do ai viết ra.</div></details>
+            <details><summary>đáp án</summary><div>Chuỗi đó là một phần lịch sử do model viết. Nếu gửi thiếu, model mất mạch suy luận, API có thể báo lỗi, và phần đầu request cũng khác với lượt trước.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<h3 id="hop-den">Một cái hộp đen</h3>
-<p>Mọi lần gọi model đều đi qua một lớp mỏng. Nó ghi lại nguyên văn request đã gửi và response nhận về, kèm số token của từng lượt. Từ đó mình có bốn cách nhìn lại một lần chạy: xem từng lượt gồm những gì, chia số token của một lượt thành năm phần (system, tools, lịch sử, nội dung lấy về, câu hỏi hiện tại), xem bảng cache qua từng lượt, và so phần đầu của hai lượt liền nhau xem lệch nhau từ ký tự thứ mấy.</p>
-<p>Cái cuối cùng hoá ra quan trọng nhất. Mình chạy trên Gemini bản Free Tier, và nhà cung cấp này chỉ báo số token đọc từ cache ở những lượt trúng. Không có số thì chưa chắc là trượt. Nhưng nếu phần đầu của hai lượt đã khác nhau thì chắc chắn không thể trúng, bất kể nhà cung cấp báo gì.</p>
-<p>Free Tier còn một giới hạn nữa: 250 nghìn token input mỗi phút. Một agent phung phí context không chỉ tốn tiền. Nó có thể chết giữa chừng.</p>
+      <h2 id="nhan-ra">Vì sao agent sai, và nên sửa theo thứ tự nào?</h2>
+      <p>Mình có hai cách giải thích cho các ô bị sai. Giả thuyết H1 là mục tiêu nằm quá xa phần cuối, nên model quên rằng phải đọc đủ ba trang cho mỗi sản phẩm. Giả thuyết H2 là model đọc được câu "gói Pro nâng lên 10 triệu vector", tưởng đã có đáp án nên không tìm nữa. Một lần chạy không đủ để tách hai giả thuyết này.</p>
+      <p>Mình sửa theo thứ tự system prompt, tools, đuôi rồi disk, và mỗi bước chỉ sửa một thứ để biết con số thay đổi nhờ đâu. Bước nào chỉ đổi cấu trúc request thì chạy một lần, vì phần đầu request chỉ phụ thuộc vào code. Bước nào có thể ảnh hưởng tới chất lượng thì chạy ba lần, vì việc model đọc đủ trang hay không thay đổi theo từng lần. Trước mỗi bước mình đều ghi dự đoán để so với kết quả.</p>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Chuẩn bị</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Vì sao phải dùng web giả, sinh giống hệt nhau mỗi lần, thay vì cho agent lên mạng thật?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Mình cần so trước và sau khi sửa. Điều gì phải đứng yên?</div></details>
-      <details><summary>đáp án</summary><div>Để đáp án biết trước và mọi lần chạy gặp cùng một bài. Khi đó khác biệt giữa hai lần chạy chỉ đến từ thay đổi của agent, không phải từ trang web đổi.</div></details>
-    </li>
-    <li>Nhà cung cấp không báo số cache ở một lượt. Vì sao chưa kết luận được là cache trượt, và cần thêm bằng chứng gì?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Phân biệt 'không có số' với 'số bằng 0'.</div></details>
-      <details><summary>đáp án</summary><div>Có nhà cung cấp chỉ báo khi trúng, có nơi không bao giờ báo. Bằng chứng chắc là so phần đầu hai lượt: nếu đã lệch ở đầu thì không thể trúng.</div></details>
-    </li>
-  </ol>
-</div>
+      <h2 id="tung-buoc">Sửa từng bước</h2>
 
-<p class="part">Phần 3</p>
-<h2 id="ban-te">Chạy bản tệ</h2>
-<p class="sublede">Bốn lỗi cài sẵn, không chú thích. Chạy năm lần, hai lần chết giữa chừng.</p>
+      <h3 id="b1">Bước 1: bỏ giờ khỏi system prompt</h3>
+      <p>Mình chuyển ngày giờ thành một tool để model gọi khi cần. Kết quả của tool được nối vào cuối, nên dù ghi tới từng giây thì nó cũng không làm thay đổi phần đầu. Tên người dùng vẫn ở trong system prompt, vì nó không đổi trong suốt một lần chạy, và tiêu chí ở đây là thông tin có thay đổi giữa các lượt hay không.</p>
+      <p>Tổng token gần như giữ nguyên, khoảng 300 nghìn, nhưng 92,9% phần đầu request giờ dùng lại được và 70% token input được đọc từ cache. Phần phải trả đủ giá giảm từ khoảng 291 nghìn xuống gần 89 nghìn. Khoảng 7% chưa dùng lại được nằm đúng ở lượt 11, khi tool tìm kiếm bị bỏ: cache mất ở lượt đó rồi có lại ở lượt sau. Từ đó mình cũng biết Gemini chỉ báo số cache khi trúng, nên không có số nghĩa là trượt.</p>
 
-<p>Bản tệ làm đúng bốn điều ở Phần 1. System prompt ghi giờ tới từng giây và được dựng lại ở mỗi lượt. Tool tìm kiếm bị bỏ khỏi danh sách sau lượt 10. Mỗi lần tải trang, nguyên trang 22 nghìn ký tự được nhét vào lịch sử. Mục tiêu chỉ nằm ở tin nhắn đầu. Thêm hai cài đặt mà về sau mình mới thấy quan trọng: một luật "mỗi lượt chỉ gọi một tool", và trần 25 lượt.</p>
-<p>Mình chạy năm lần. Hai lần chết vì vượt giới hạn token mỗi phút: một lần đốt hơn 237 nghìn token trong khoảng 16 giây rồi bị nhà cung cấp chặn. Ba lần còn lại chạy xong, mất từ 13 tới 18 lượt. Tính tổng số token input gửi đi qua mọi lượt của một lần chạy, ba lần đó tốn từ khoảng 209 nghìn tới 340 nghìn, trung bình gần 291 nghìn.</p>
-<p>Chất lượng thì đúng 7 hoặc 8 trên 9 ô. Và có một điều không dao động: cả ba lần đều bỏ sót đúng một trang giới hạn, và mỗi trang bị bỏ sót khớp đúng với một câu trả lời sai. Model lấy con số của gói Pro, 5 hay 20 triệu vector, điền vào ô gói Free. Có lần nó còn dẫn nguồn là chính trang giới hạn mà nó chưa từng mở.</p>
+      <h3 id="b2">Bước 2: giữ danh sách tool cố định, chặn khi thực thi</h3>
+      <p>Tool tìm kiếm giờ luôn có trong danh sách, và việc hạn chế nó được làm ở lúc thực thi. Bản đầu chặn khi cùng một chuỗi kết quả lặp lại lần thứ ba, và báo cho model là "không có URL mới". Tuy nhiên tool tìm kiếm giả trả cùng các URL theo thứ tự khác nhau, nên code coi đó là kết quả mới và model có thể tìm mãi. Mình sửa lại để chương trình nhớ tập URL đã thấy và chặn khi hai lần tìm liên tiếp không ra URL nào mới. Luật trong code và câu thông báo cần cùng một nghĩa, vì model chỉ biết luật qua câu thông báo.</p>
+      <p>Sau bước này, 100% phần đầu request dùng lại được ở mọi cặp lượt, 83% token input được đọc từ cache, và phần trả đủ giá còn khoảng 48 nghìn. Model trả lời đúng 9/9, nhưng đây mới là một lần chạy.</p>
 
-<h3 id="audit">Mổ một lần chạy ra xem</h3>
-<p>Mình đi qua bảy bước audit của bài trên lần chạy rẻ nhất. Ở lượt cuối, trong khoảng 34 nghìn token của request, nội dung trang web lấy về chiếm 94,8%. System, tools, lịch sử hội thoại và câu hỏi cộng lại chưa tới 6%. Mục to nhất là một trang dài hơn 23 nghìn ký tự, trong khi model chỉ cần một câu khoảng 100 ký tự trong đó.</p>
-<p>So phần đầu các lượt liền nhau thì thấy rõ cái giá của giờ trong system prompt. Hai lượt lệch nhau ngay ở ký tự thứ 87–90, chỗ ghi số giây. Lịch sử phía sau vẫn y nguyên, nhưng tính trung bình chỉ dùng lại được 0,9% request của lượt trước. Mục tiêu thì nằm ở tin nhắn thứ hai trên tổng 26, phía sau nó là khoảng 33 nghìn token, tức 99% request.</p>
-<p>Có một phát hiện mình suýt hiểu sai. Mỗi lời gọi tool của Gemini kèm một chuỗi mã hoá dài khoảng 224 ký tự, trông như rác. Bản audit đầu định cắt nó đi cho gọn. Thật ra đó là phần suy luận do model viết, phải gửi lại nguyên vẹn. Cắt đi là sửa lịch sử của model.</p>
-<p>Còn lỗi bớt tool thì có một hậu quả buồn cười. Ở cả bốn lần chạy kéo dài quá lượt 11, model vẫn gọi tool tìm kiếm đã bị bỏ, và chương trình vẫn chạy nó. Bỏ tool khỏi danh sách vừa phá cache vừa không chặn được gì.</p>
+      <h3 id="b3">Bước 3: nhắc mục tiêu ở đuôi</h3>
+      <p>Bước này kiểm tra riêng H1 bằng cách chỉ thay đổi vị trí của mục tiêu. Cứ sau bốn lượt, chương trình nối thêm một bản tóm gọn gồm yêu cầu, kết quả cần có và những điều không được làm. Mình không thêm luật mới, kể cả những luật nhắm đúng lỗi đã thấy như "đừng dẫn nguồn trang chưa đọc", để nếu kết quả tốt lên thì biết là nhờ vị trí. Mình cũng không kèm danh sách trang đã đọc và còn thiếu, vì danh sách đó gần như buộc model đọc đủ.</p>
+      <p>Cả ba lần chạy đều đúng 9/9, và bản nhắc chỉ tốn khoảng 1% token. Để biết kết quả này chứng minh được tới đâu, mình xem lại chuỗi lời gọi tool của mọi lần chạy. Các lần bỏ sót trang từ đầu lab đều xảy ra ngay sau khi model quay lại tìm kiếm giữa chừng, còn khi model tìm một lần ra đủ 9 URL rồi đọc lần lượt thì chưa lần nào sót. Trong ba lần chạy của bước này, chỉ một lần đi qua tình huống tìm lại giữa chừng. Vì vậy bằng chứng thật sự chỉ là một lần không sót trên một lần thử, so với bốn lần sót trên năm khi không có bản nhắc. Kết quả này cùng chiều với H1 nhưng còn quá ít để kết luận.</p>
+      <div class="note"><p><strong>Kết quả "đúng ba trên ba lần" chỉ có ý nghĩa khi cả ba lần đều gặp tình huống cần kiểm tra.</strong> Một lần chạy không gặp tình huống khó thì không cho biết cách sửa có hiệu quả hay không.</p></div>
 
-<div class="note warn"><p><strong>Bẫy của chính dụng cụ đo:</strong> bản đầu của bảng cache in "0" khi nhà cung cấp không trả số, và audit đầu tiên đã ghi "cache bằng 0". Một dụng cụ in số 0 khi nó không có dữ liệu sẽ tạo ra kết luận sai mà trông rất chắc. Mình sửa để nó in "không có số".</p></div>
+      <h3 id="b4">Bước 4: ghi kết quả tool ra disk</h3>
+      <p>Khi tải một trang, chương trình giờ ghi trang đó ra file và chỉ trả về một biên nhận ngắn gồm tên file, số dòng, tiêu đề, và một câu cho biết nội dung không nằm trong tin nhắn này nên model cần tìm theo từ khoá rồi đọc đoạn quanh dòng tìm được. Mỗi kết quả tìm hay đọc đều có giới hạn độ dài, và khi bị cắt thì có kèm cách đọc tiếp. Chương trình cũng kiểm tra đường dẫn để model chỉ đọc được trong thư mục trang đã tải. Mình thử sáu kiểu đường dẫn tìm cách ra ngoài thư mục và cả sáu đều bị chặn.</p>
+      <p>Qua ba lần chạy, tổng token giảm khoảng một nửa, còn 117 tới 169 nghìn, và không tin nhắn tool nào dài quá 8 nghìn ký tự. Model cũng tự đổi cách làm: nó tải đủ 9 trang trước rồi mới tìm, nên kiểu bỏ sót trang của bản tệ không xảy ra nữa.</p>
+      <p>Bước này cũng gây ra hai vấn đề. Một lần chạy dừng ở giới hạn 25 lượt vì model dùng mẫu tìm quá rộng, ví dụ chữ "pro" khớp cả "in progress" và "limit" khớp cả "rate limit", nên kết quả lần nào cũng bị cắt. Ngoài ra, phần phải trả đủ giá tăng từ khoảng 47 nghìn ở bước 3 lên 57 nghìn. Nguyên nhân là mỗi lượt luôn có vài nghìn token chưa kịp vào cache, mà giờ mỗi trang cần hai lượt, một để tải và một để tìm. Request nhỏ đi một nửa nhưng số lượt tăng gần gấp đôi.</p>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Bản tệ</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Ba lần chạy trọn vẹn dao động từ 209 nghìn tới 340 nghìn token. Nếu chỉ lấy lần rẻ nhất làm mốc để so với bản sửa, mình sẽ đánh giá sai thế nào?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Lần rẻ nhất nằm ở đầu nào của khoảng dao động?</div></details>
-      <details><summary>đáp án</summary><div>Sẽ đánh giá thấp mức tiết kiệm. Mốc đúng phải là một khoảng, hoặc trung bình của nhiều lần chạy.</div></details>
-    </li>
-    <li>Model vẫn gọi được tool đã bị bỏ khỏi danh sách. Vậy chặn một tool phải đặt ở đâu?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Ai thật sự thực thi lời gọi tool?</div></details>
-      <details><summary>đáp án</summary><div>Trong code thực thi tool của chương trình: nhận lời gọi, kiểm luật, từ chối nếu không được phép. Danh sách tool thì giữ cố định để không phá cache. Đây cũng là chủ đề của lớp Gate.</div></details>
-    </li>
-    <li>Vì sao chuỗi mã hoá dài 224 ký tự trong mỗi lời gọi tool không được cắt, dù nó làm request dài thêm?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Chuỗi đó do ai viết ra?</div></details>
-      <details><summary>đáp án</summary><div>Đó là lịch sử do model viết. Gửi lại thiếu là sửa lịch sử: model mất mạch suy luận, API có thể báo lỗi, và phần đầu request cũng lệch.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Phần 4</p>
-<h2 id="nhan-ra">Mình nhận ra gì, và định sửa thế nào</h2>
-<p class="sublede">Hai giả thuyết cho câu trả lời sai, và một quy tắc: mỗi bước chỉ sửa một thứ.</p>
-
-<p>Câu trả lời sai có hai cách giải thích. Thứ nhất, mục tiêu bị chôn quá xa đuôi nên model quên rằng phải đọc đủ ba trang cho mỗi sản phẩm. Mình gọi là H1. Thứ hai, model thấy câu "gói Pro nâng lên 10 triệu vector", tưởng mình đã có đáp án nên thôi không tìm nữa. Mình gọi là H2. Một lần chạy không đủ để tách hai cái.</p>
-<p>Kế hoạch sửa đi theo đúng thứ tự của bài: system prompt, rồi tools, rồi đuôi, rồi disk. Mỗi bước chỉ sửa một thứ, để khi con số đổi thì biết là nhờ cái gì. Bước nào chỉ đổi cấu trúc request thì chạy một lần là đủ, vì phần đầu request chỉ phụ thuộc vào code. Bước nào đụng tới chất lượng thì chạy ba lần, vì đọc đủ trang hay không là chuyện dao động theo từng lần.</p>
-<p>Và trước mỗi bước, mình ghi dự đoán ra giấy. So dự đoán với kết quả mới thấy chỗ mình hiểu sai.</p>
-
-<p class="part">Phần 5</p>
-<h2 id="tung-buoc">Sửa từng bước</h2>
-<p class="sublede">Hai bước đầu không làm request nhỏ đi mà làm nó dùng lại được. Bước thứ tư làm nó nhỏ đi, và mở ra một vấn đề mới.</p>
-
-<h3 id="b1">Bước 1: system prompt không còn đổi</h3>
-<p>Ý đầu tiên của mình là đưa ngày giờ vào một tool, model cần thì gọi. Kết quả tool được nối vào cuối, nên kể cả ghi tới từng giây cũng không phá phần đầu. Còn tên người dùng thì mình giữ lại trong system prompt, vì trong một lần chạy nó không đổi. Tiêu chí là "có đổi giữa các lượt không", không phải "có phải thông tin cá nhân không".</p>
-<p>Chạy lại thì tổng token gần như không đổi, khoảng 300 nghìn. Nhưng phần đầu request giờ dùng lại được 92,9%, và lần đầu tiên Gemini bắt đầu báo token đọc từ cache: 70% tổng token input được đọc từ cache. Phần phải trả đủ giá giảm từ khoảng 291 nghìn xuống gần 89 nghìn. Còn 7% chưa dùng lại được nằm đúng ở lượt 11, lượt mà tool bị bỏ. Ở lượt đó cache biến mất, rồi lượt sau ấm lại.</p>
-<p>Lượt đó cũng cho mình câu trả lời cho thắc mắc từ Lab 1: Gemini chỉ báo số cache khi trúng. Thiếu số nghĩa là trượt.</p>
-
-<h3 id="b2">Bước 2: danh sách tool cố định, chặn khi thực thi</h3>
-<p>Tool tìm kiếm giờ luôn có trong danh sách. Muốn hạn chế thì chặn ngay lúc thực thi. Luật chặn đi qua ba phiên bản. Bản đầu của mình chặn khi cùng một chuỗi kết quả lặp lại lần thứ ba. Nhưng câu thông báo lại nói "không có URL mới", trong khi code đếm chuỗi giống hệt; search giả trả cùng URL theo thứ tự khác nhau, nên model có thể tìm mãi mà không bị chặn. Bản sửa nhớ tập URL đã thấy, và chặn khi hai lần tìm liên tiếp không ra URL nào mới. Bài học nhỏ: luật và câu thông báo phải cùng nghĩa, vì model hiểu theo câu thông báo còn chương trình làm theo code.</p>
-<p>Chạy lại: phần đầu request dùng lại được 100% ở mọi cặp lượt. Cache không còn rớt ở lượt 11, 83% token input đọc từ cache, phần trả đủ giá còn khoảng 48 nghìn. Lần này model đúng 9/9, nhưng mới một lần chạy.</p>
-
-<h3 id="b3">Bước 3: nhắc mục tiêu ở đuôi</h3>
-<p>Bước này chỉ đổi vị trí của mục tiêu, để kiểm riêng H1. Cứ sau bốn lượt, chương trình nối thêm một bản tóm gọn: yêu cầu, kết quả cần có, và những điều không được làm. Bản nhắc không thêm luật mới, kể cả luật nhắm đúng lỗi đã thấy như "đừng dẫn nguồn trang chưa đọc", để nếu kết quả tốt lên thì biết là nhờ vị trí. Mình cũng cố ý không kèm danh sách "đã đọc, còn thiếu", vì danh sách đó gần như ép model đọc đủ, và khi đó câu hỏi còn lại là H2 chứ không phải H1.</p>
-<p>Ba lần chạy đều đúng 9/9. Bản nhắc chỉ tốn khoảng 1% token. Nghe như một chiến thắng rõ ràng, cho tới khi mình xếp chuỗi lời gọi tool của mọi lần chạy cạnh nhau. Mọi lần bỏ sót trang từ Lab 1 tới giờ đều xảy ra ngay sau một lần model tìm kiếm lại giữa chừng. Khi model tìm một lần ra đủ 9 URL rồi đọc lần lượt, chưa lần nào sót. Trong ba lần chạy của bước này, chỉ một lần đi qua tình huống tìm lại giữa chừng. Tức là bằng chứng cho bản nhắc là một lần không sót trên một lần thử, so với bốn lần sót trên năm khi không có bản nhắc. Cùng chiều với H1, nhưng chỉ có một mẫu.</p>
-
-<div class="note"><p><strong>Ý then chốt:</strong> "ba trên ba lần đúng" chỉ có nghĩa khi cả ba lần đều đi qua tình huống cần kiểm. Một lần chạy không gặp tình huống khó thì không chứng minh được gì cho cách sửa tình huống khó.</p></div>
-
-<h3 id="b4">Bước 4: kết quả tool ra disk</h3>
-<p>Giờ tải một trang không còn nhét cả trang vào lịch sử. Chương trình ghi trang ra file và chỉ trả về một biên nhận ngắn: tên file, số dòng, tiêu đề, và một câu nói rõ nội dung không nằm trong tin nhắn này, muốn đọc thì tìm theo từ khoá rồi đọc đoạn quanh dòng tìm thấy. Mỗi kết quả tìm hay đọc đều có trần, bị cắt thì báo cách đọc tiếp. Đường dẫn bị kiểm để model không đọc được gì ngoài thư mục trang đã tải; mình thử sáu kiểu đường dẫn lách luật và cả sáu bị chặn.</p>
-<p>Chạy ba lần. Tổng token giảm một nửa, còn khoảng 117 tới 169 nghìn. Không tin nhắn tool nào dài quá 8 nghìn ký tự. Model còn tự đổi cách làm: tải đủ 9 trang trước rồi mới tìm, nên kiểu bỏ sót trang như Lab 1 không còn chỗ để xảy ra.</p>
-<p>Nhưng có hai chuyện không vui. Một lần chạy kẹt ở trần 25 lượt, vì model tìm bằng một mẫu quá rộng: chữ "pro" khớp cả "in progress", chữ "limit" khớp cả "rate limit", nên kết quả lần nào cũng bị cắt. Và phần phải trả đủ giá lại tăng so với bước 3, từ khoảng 47 nghìn lên 57 nghìn. Lý do là mỗi lượt luôn có vài nghìn token chưa kịp vào cache, mà giờ mỗi trang tốn hai lượt, tải rồi tìm. Request nhỏ đi một nửa, số lượt tăng gấp đôi.</p>
-
-<h3 id="b4b">Bước 4b: chữa triệu chứng, gặp gốc rễ</h3>
-<p>Có hai hướng: nâng trần lượt, hoặc giúp model thu hẹp mẫu tìm. Mình chọn hướng hai vì nghĩ hướng một chỉ che triệu chứng. Khi kết quả bị cắt, chương trình báo thêm mỗi nhánh của mẫu khớp bao nhiêu dòng, kèm lời khuyên bỏ nhánh khớp nhiều nhất.</p>
-<p>Kết quả: cả ba lần chạy đều chạm trần 25 lượt. Một lần còn ghi xong báo cáo đúng 9/9 ở đúng lượt 25, chỉ thiếu lượt trả lời. Lúc đó mình mới đếm lại: đường đi ngắn nhất đã là 22 lượt, gồm một lượt hỏi ngày, một lượt tìm, chín lượt tải, chín lượt tìm trong trang, một lượt ghi và một lượt trả lời. Chỉ còn ba lượt dự phòng cho cả chín trang. Lời khuyên "thu hẹp mẫu" còn làm model chăm tìm lại hơn trước.</p>
-<p>Vậy là có hai vấn đề chồng lên nhau. Mẫu tìm quá rộng là chuyện hành vi, bước 4b chữa được một phần. Còn số lượt tối thiểu tăng từ khoảng 12 lên 22 là chuyện cấu trúc. Nó đến từ cái luật "mỗi lượt chỉ gọi một tool" có từ Lab 1, thứ mình đặt ra cho dễ theo dõi rồi quên mất.</p>
-
-<figure>
-<svg viewBox="0 0 640 146" role="img" aria-label="Số lượt trung bình mỗi run">
+      <h3 id="b4b">Bước 4b: giúp model thu hẹp mẫu tìm</h3>
+      <p>Mình có thể nâng giới hạn số lượt hoặc giúp model tìm chính xác hơn. Mình chọn cách thứ hai vì nghĩ rằng nâng giới hạn chỉ che đi vấn đề. Khi kết quả bị cắt, chương trình báo thêm mỗi nhánh của mẫu khớp bao nhiêu dòng và khuyên bỏ nhánh khớp nhiều nhất.</p>
+      <p>Cả ba lần chạy đều chạm giới hạn 25 lượt, trong đó một lần đã ghi xong báo cáo đúng 9/9 ở lượt 25 và chỉ thiếu lượt trả lời. Khi đếm lại, mình thấy đường đi ngắn nhất đã cần 22 lượt: một lượt hỏi ngày, một lượt tìm, chín lượt tải, chín lượt tìm trong trang, một lượt ghi và một lượt trả lời. Như vậy chỉ còn ba lượt dự phòng cho cả chín trang, trong khi lời khuyên thu hẹp mẫu lại làm model tìm lại nhiều hơn trước.</p>
+      <p>Ở đây có hai nguyên nhân khác nhau. Mẫu tìm quá rộng là do hành vi của model, và bước 4b cải thiện được một phần. Số lượt tối thiểu tăng từ khoảng 12 lên 22 thì do cấu trúc, cụ thể là do luật "mỗi lượt chỉ gọi một tool" mà mình đặt ra từ đầu cho dễ theo dõi.</p>
+      <figure>
+        <svg viewBox="0 0 640 146" role="img" aria-label="Số lượt trung bình mỗi run">
 <text x="180" y="23" text-anchor="end" font-size="13">Agent tệ (Lab 1)</text>
 <rect x="190" y="10" width="226.6" height="17" rx="2" style="fill:var(--faint);opacity:.85"/>
 <text x="422.6" y="23" font-size="12.5" class="dim">16 lượt</text>
@@ -365,16 +335,15 @@
 <rect x="190" y="114" width="80.7" height="17" rx="2" style="fill:var(--faint);opacity:.85"/>
 <text x="276.7" y="127" font-size="12.5" class="dim">5,7 lượt</text>
 </svg>
-<figcaption><b>Hình 1.</b> Số lượt trung bình mỗi run. Khi kết quả tool ra disk, mỗi trang tốn hai lượt (tải rồi tìm), nên run chạm trần 25 lượt. Bản cuối cho gọi nhiều tool trong một lượt, còn 5–6 lượt.</figcaption>
-</figure>
+        <figcaption><strong>Hình 1.</strong> Số lượt trung bình mỗi lần chạy. Khi kết quả tool được ghi ra disk, mỗi trang tốn hai lượt nên agent chạm giới hạn 25 lượt. Bản cuối cho gọi nhiều tool trong một lượt và chỉ còn 5–6 lượt.</figcaption>
+      </figure>
 
-<h3 id="b5">Bản cuối: cho gọi nhiều tool trong một lượt</h3>
-<p>Mình bỏ đúng một dòng trong system prompt, thay bằng "được gọi nhiều tool trong một lượt khi các việc độc lập với nhau", và nâng trần lên 40 lượt làm lưới an toàn. Mọi thứ khác giữ nguyên.</p>
-<p>Model tự gom việc theo tầng: tìm hết, tải hết chín trang trong một lượt, tìm trong cả chín file trong một lượt, rồi đọc những đoạn cần. Khi kết quả tìm bị cắt, nó không tìm lại mà dùng số dòng để đọc đúng đoạn. Ba lần chạy mất 5 hoặc 6 lượt, tổng khoảng 35 tới 67 nghìn token, trung bình 54 nghìn. Phần trả đủ giá trung bình khoảng 27 nghìn. Đúng 9/9 cả ba lần, mỗi lần 7 tới 9 giây, không lần nào bị chặn vì giới hạn tốc độ.</p>
-<p>So với bản tệ: tổng token giảm 81%, phần trả đủ giá giảm 91%. Bản nhắc ở đuôi gần như hết việc, vì với một lần chạy 5–6 lượt thì "mục tiêu bị chôn" không còn đất để xảy ra.</p>
-
-<figure>
-<svg viewBox="0 0 640 198" role="img" aria-label="Token không trúng cache mỗi run qua từng bước">
+      <h3 id="b5">Bản cuối: cho gọi nhiều tool trong một lượt</h3>
+      <p>Mình thay đúng một dòng trong system prompt thành "được gọi nhiều tool trong một lượt khi các việc độc lập với nhau", nâng giới hạn lên 40 lượt để dự phòng, và giữ nguyên mọi thứ khác.</p>
+      <p>Model tự gom việc theo từng tầng: tìm hết, tải cả chín trang trong một lượt, tìm trong cả chín file trong một lượt, rồi đọc những đoạn cần. Khi kết quả tìm bị cắt, nó dùng số dòng để đọc đúng đoạn thay vì tìm lại. Ba lần chạy mất 5 hoặc 6 lượt, dùng 35 tới 67 nghìn token, trung bình 54 nghìn, trong đó khoảng 27 nghìn phải trả đủ giá. Cả ba lần đều đúng 9/9, mỗi lần mất 7 tới 9 giây và không bị chặn vì giới hạn tốc độ.</p>
+      <p>So với bản tệ, tổng token giảm 81% và phần trả đủ giá giảm 91%. Bản nhắc ở đuôi gần như không còn cần tới, vì trong 5–6 lượt thì mục tiêu chưa kịp trôi ra xa.</p>
+      <figure>
+        <svg viewBox="0 0 640 198" role="img" aria-label="Token không trúng cache mỗi run qua từng bước">
 <text x="180" y="23" text-anchor="end" font-size="13">Agent tệ (Lab 1)</text>
 <rect x="190" y="10" width="354.0" height="17" rx="2" style="fill:var(--faint);opacity:.85"/>
 <text x="550.0" y="23" font-size="12.5" class="dim">290.985 token</text>
@@ -397,50 +366,42 @@
 <rect x="190" y="166" width="32.9" height="17" rx="2" style="fill:var(--accent);opacity:.85"/>
 <text x="228.9" y="179" font-size="12.5" class="dim">27.048 token</text>
 </svg>
-<figcaption><b>Hình 2.</b> Số token mỗi run phải trả đủ giá, tức phần không đọc được từ cache, trung bình qua các run của từng bước. Bước 1 và 2 không làm request nhỏ đi mà làm nó dùng lại được. Bước 4 làm request nhỏ đi một nửa, vậy mà con số này lại tăng.</figcaption>
-</figure>
+        <figcaption><strong>Hình 2.</strong> Số token phải trả đủ giá mỗi lần chạy, tức phần không đọc được từ cache, tính trung bình ở từng bước. Bước 1 và 2 giữ nguyên kích thước request nhưng làm nó dùng lại được. Bước 4 làm request nhỏ đi một nửa mà con số này lại tăng, vì số lượt tăng.</figcaption>
+      </figure>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Sửa từng bước</div>
+        <ol>
+          <li>Ở bước 1, tổng token không giảm. Vậy bước 1 mang lại gì, và đo bằng con số nào?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn thử tách token đọc từ cache với token phải trả đủ giá.</div></details>
+            <details><summary>đáp án</summary><div>Bước 1 làm request dùng lại được: phần đầu dùng lại tăng từ 0,9% lên 92,9%, và phần trả đủ giá giảm khoảng 70%. Muốn thấy hiệu quả này thì phải đo số token trúng cache, vì tổng token gần như không đổi.</div></details>
+          </li>
+          <li>Vì sao bước 4 giảm một nửa tổng token mà phần trả đủ giá lại tăng?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Mỗi lượt luôn có một phần chưa vào cache, nên bạn xem số lượt thay đổi thế nào.</div></details>
+            <details><summary>đáp án</summary><div>Mỗi lượt có vài nghìn token chưa kịp vào cache, và bước 4 làm số lượt tăng gần gấp đôi, nên phần trả đủ giá cộng lại lớn hơn trước.</div></details>
+          </li>
+          <li>Vì sao sau bước 4b, việc nâng giới hạn số lượt không còn là che đi vấn đề?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn đếm số lượt tối thiểu của đường đi ngắn nhất.</div></details>
+            <details><summary>đáp án</summary><div>Đường đi ngắn nhất đã cần 22 lượt, nên giới hạn 25 không còn hợp với thiết kế mới. Vấn đề nằm ở cấu trúc chứ không ở hành vi của model.</div></details>
+          </li>
+          <li>Gọi nhiều tool trong một lượt có làm thay đổi phần đầu request không?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem các kết quả tool được thêm vào đâu.</div></details>
+            <details><summary>đáp án</summary><div>Không. Các kết quả vẫn được nối vào cuối và lịch sử cũ giữ nguyên, chỉ là mỗi lượt mang nhiều kết quả hơn.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Sửa từng bước</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Ở bước 1, tổng token không giảm. Vậy bước 1 mang lại gì, và đo bằng con số nào?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Có hai loại token: loại đọc từ cache và loại trả đủ giá.</div></details>
-      <details><summary>đáp án</summary><div>Nó làm request dùng lại được: phần đầu dùng lại từ 0,9% lên 92,9%, và phần trả đủ giá giảm khoảng 70%. Đo bằng phần đầu request và số token trúng cache, không bằng tổng token.</div></details>
-    </li>
-    <li>Bước 4 cắt một nửa tổng token mà phần trả đủ giá lại tăng. Giải thích bằng một câu.
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Mỗi lượt luôn có một phần chưa vào cache. Số lượt đổi thế nào?</div></details>
-      <details><summary>đáp án</summary><div>Mỗi lượt luôn có vài nghìn token chưa kịp vào cache, và bước 4 làm số lượt tăng gấp đôi, nên phần trả đủ giá cộng dồn lại lớn hơn.</div></details>
-    </li>
-    <li>Vì sao tăng trần lượt sau bước 4b không còn là 'che triệu chứng'?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Đếm số lượt tối thiểu của đường đi ngắn nhất.</div></details>
-      <details><summary>đáp án</summary><div>Vì đường đi ngắn nhất đã cần 22 lượt; trần 25 đặt sai so với thiết kế mới. Đó là chuyện cấu trúc, không phải hành vi.</div></details>
-    </li>
-    <li>Gọi nhiều tool trong một lượt có làm lệch phần đầu request không?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Các kết quả tool được thêm vào đâu?</div></details>
-      <details><summary>đáp án</summary><div>Không. Các kết quả vẫn được nối vào cuối, lịch sử cũ không đổi. Chỉ là mỗi lượt mang nhiều kết quả hơn.</div></details>
-    </li>
-  </ol>
-</div>
+      <h2 id="context-lon-len">Context lớn lên thế nào qua từng lượt?</h2>
+      <p>Các con số ở trên đều là tổng của cả lần chạy. Để thấy sự khác biệt hình thành ra sao, mình lấy một lần chạy của bản tệ và một lần chạy của bản cuối rồi xem request ở từng lượt. Một lượt là một lần gọi model: chương trình gửi toàn bộ context, model trả về yêu cầu gọi tool, chương trình chạy tool rồi nối kết quả vào cuối. Vì vậy request của lượt sau bằng request của lượt trước cộng thêm phần vừa nối.</p>
 
-
-<p class="part">Phần 6</p>
-<h2 id="context-lon-len">Context lớn lên thế nào qua từng lượt</h2>
-<p class="sublede">Cùng một bài toán, cùng một mô tả nhiệm vụ. Khác nhau ở thứ được nối vào sau mỗi lượt.</p>
-
-<p>Những con số ở trên đều là tổng. Để thấy rõ hơn, mình mở một lần chạy của bản tệ và một lần chạy của bản cuối, rồi nhìn request gửi đi ở từng lượt gồm những gì. Một lượt là một lần gọi model: app gửi toàn bộ context, model trả về yêu cầu gọi tool, app chạy tool rồi nối kết quả vào cuối. Request của lượt sau là request của lượt trước cộng thêm phần vừa nối.</p>
-
-<h3 id="ctx-dau">Lúc bắt đầu</h3>
-<p>Ở lượt đầu, cả hai bản chỉ có ba thứ: system prompt, danh sách tool, và tin nhắn nhiệm vụ của người dùng. Tin nhắn nhiệm vụ giống hệt nhau, khoảng 600 ký tự.</p>
-<p>Bản tệ gửi khoảng 540 token. System prompt mở đầu bằng giờ hiện tại tới từng giây, có luật "mỗi lượt chỉ gọi một tool", và danh sách có ba tool: tìm, tải trang, ghi báo cáo. Bản cuối gửi khoảng 940 token, tức lớn hơn. System prompt không còn giờ, thay luật một tool bằng "được gọi nhiều tool khi các việc độc lập", và danh sách có sáu tool: thêm tìm trong file, đọc một đoạn file, và hỏi giờ.</p>
-<p>Phần đầu lớn hơn không phải là vấn đề. Nó không đổi suốt lần chạy, nên từ lượt thứ hai trở đi có thể đọc lại từ cache. Thứ quyết định chi phí là những gì được nối vào sau.</p>
-
-<figure>
-<svg viewBox="0 0 640 262" role="img" aria-label="Thành phần token của request ở từng lượt, bản tệ và bản cuối">
+      <h3 id="ctx-dau">Lúc bắt đầu</h3>
+      <p>Ở lượt đầu, cả hai bản đều gửi system prompt, danh sách tool và tin nhắn nhiệm vụ khoảng 600 ký tự giống hệt nhau. Bản tệ gửi khoảng 540 token, gồm system prompt có giờ hiện tại và luật "mỗi lượt chỉ gọi một tool", cùng ba tool để tìm, tải trang và ghi báo cáo. Bản cuối gửi khoảng 940 token, vì nó có thêm ba tool để tìm trong file, đọc một đoạn file và hỏi giờ.</p>
+      <p>Phần đầu của bản cuối lớn hơn nhưng không đổi suốt lần chạy, nên từ lượt thứ hai có thể đọc lại từ cache. Chi phí phụ thuộc chủ yếu vào những gì được nối thêm sau đó.</p>
+      <figure>
+        <svg viewBox="0 0 640 262" role="img" aria-label="Thành phần token của request ở từng lượt, bản tệ và bản cuối">
 <line x1="40" y1="210.0" x2="636" y2="210.0" style="stroke:var(--rule);stroke-width:.6"/>
 <text x="34" y="214.0" text-anchor="end" font-size="11" class="dim">0K</text>
 <line x1="40" y1="165.0" x2="636" y2="165.0" style="stroke:var(--rule);stroke-width:.6"/>
@@ -551,18 +512,17 @@
 <rect x="483.6" y="250" width="11" height="11" style="fill:var(--faint);opacity:.85"/>
 <text x="499.6" y="260" font-size="11.5" class="dim">kết quả tool</text>
 </svg>
-<figcaption><b>Hình 3.</b> Số token của request gửi đi ở mỗi lượt, chia theo phần. Tổng là số nhà cung cấp báo; cách chia là ước lượng theo số ký tự. Bản tệ lớn lên thành bậc thang, mỗi bậc là một trang tải về nguyên vẹn. Bản cuối có hai bước nhảy, ở lượt tìm trong file và lượt đọc đoạn, rồi dừng.</figcaption>
-</figure>
+        <figcaption><strong>Hình 3.</strong> Số token của request ở mỗi lượt, chia theo phần. Tổng là số nhà cung cấp báo, còn cách chia là ước lượng theo số ký tự. Mỗi bậc của bản tệ là một trang được tải về nguyên vẹn. Bản cuối tăng mạnh ở lượt tìm trong file và lượt đọc đoạn, rồi gần như dừng lại.</figcaption>
+      </figure>
 
-<h3 id="ctx-te">Bản tệ: mỗi lượt một trang nguyên vẹn</h3>
-<p>Ba lượt đầu, model tìm kiếm. Mỗi kết quả tìm chỉ vài trăm ký tự, nên context gần như không lớn thêm. Từ lượt 4, model bắt đầu tải trang, mỗi lượt một trang. Mỗi trang được nối nguyên vào lịch sử, khoảng 23 nghìn ký tự, tức hơn 4 nghìn token, phần lớn là chữ độn. Hình 3 vì thế có dạng bậc thang: lượt nào tải trang thì nhảy lên một bậc, lượt nào tìm kiếm thì đi ngang.</p>
-<p>Song song đó, phần đầu cũng không yên. Giờ trong system prompt đổi ở mỗi lượt, nên không lượt nào đọc được gì từ cache. Sau lượt 10, tool tìm kiếm bị gỡ khỏi danh sách, phần tool co lại.</p>
-<p>Tới lượt 17, request nặng khoảng 38 nghìn token, trong đó 95% là tám trang tải về nguyên vẹn. Trang thứ chín, trang giới hạn của Marlin, chưa bao giờ được tải. Tin nhắn nhiệm vụ vẫn nằm ở vị trí thứ hai, sau hơn ba mươi tin nhắn và gần 37 nghìn token kết quả. Cộng request của cả 17 lượt, lần chạy này gửi đi khoảng 324 nghìn token, không token nào đọc từ cache.</p>
+      <h3 id="ctx-te">Bản tệ thêm một trang nguyên vẹn mỗi lượt</h3>
+      <p>Ba lượt đầu, model tìm kiếm, và mỗi kết quả chỉ vài trăm ký tự nên context gần như không lớn thêm. Từ lượt 4, model tải mỗi lượt một trang. Mỗi trang khoảng 23 nghìn ký tự, tức hơn 4 nghìn token và phần lớn là chữ độn, được nối nguyên vào lịch sử. Vì vậy Hình 3 có dạng bậc thang, tăng ở những lượt tải trang và gần như đi ngang ở những lượt tìm kiếm.</p>
+      <p>Không lượt nào đọc được gì từ cache, vì giờ trong system prompt đổi ở mỗi lượt. Sau lượt 10, phần tool nhỏ lại do tool tìm kiếm bị bỏ khỏi danh sách.</p>
+      <p>Tới lượt 17, request nặng khoảng 38 nghìn token, trong đó 95% là tám trang tải về nguyên vẹn, còn trang thứ chín, trang giới hạn của Marlin, chưa bao giờ được tải. Tin nhắn nhiệm vụ vẫn ở vị trí thứ hai, phía sau nó là hơn ba mươi tin nhắn với gần 37 nghìn token kết quả. Cộng cả 17 lượt, lần chạy này gửi khoảng 324 nghìn token.</p>
 
-<h3 id="ctx-cuoi">Bản cuối: trang nằm trên disk, context giữ biên nhận và đoạn cần</h3>
-<p>Ở bản cuối, mỗi lượt là một tầng việc chứ không phải một trang:</p>
-
-<table>
+      <h3 id="ctx-cuoi">Bản cuối giữ trang trên disk và chỉ lấy đoạn cần</h3>
+      <p>Ở bản cuối, mỗi lượt làm xong một tầng việc cho cả chín trang:</p>
+      <table>
   <thead><tr><th>Lượt</th><th>Model làm gì</th><th>Thứ được nối vào context</th><th>Request sau đó</th></tr></thead>
   <tbody>
     <tr><td>1</td><td>Hỏi giờ, và ba lần search cùng lúc</td><td>Giờ hiện tại, hai danh sách URL, một lời báo "search không ra URL mới". Khoảng 1.400 ký tự.</td><td>1.519 token</td></tr>
@@ -573,47 +533,40 @@
     <tr><td>6</td><td>Trả lời bằng bảng 3 dòng</td><td>Hết vòng lặp.</td><td></td></tr>
   </tbody>
 </table>
+      <p>Khác biệt lớn nhất nằm ở lượt 2. Với bản tệ, tải chín trang làm context tăng khoảng 200 nghìn ký tự, còn với bản cuối thì chín trang đó chỉ để lại chín dòng biên nhận. Nội dung nằm trên disk và model lấy ra phần cần dùng qua hai lượt sau, trước hết là những dòng khớp từ khoá, rồi 15 dòng quanh từng con số.</p>
+      <p>Tới lượt cuối, request nặng khoảng 21 nghìn token, bằng hơn nửa bản tệ. Kết quả tool vẫn chiếm khoảng 86%, nhưng đó là những dòng đã được lọc. Vì phần đầu không đổi, hai lượt cuối đọc được 14 và 19 nghìn token từ cache. Cộng cả sáu lượt, lần chạy này gửi khoảng 62 nghìn token và hơn một nửa được đọc từ cache.</p>
+      <p>Ở lượt 5, bản nhắc mục tiêu nằm sát cuối cửa sổ, ngay sau các đoạn vừa đọc, và model ghi báo cáo ngay trong lượt đó.</p>
 
-<p>Lượt 2 là chỗ khác biệt lớn nhất. Ở bản tệ, tải chín trang là thêm khoảng 200 nghìn ký tự vào context. Ở bản cuối, cũng chín trang đó chỉ để lại chín dòng biên nhận. Nội dung nằm trên disk, và model chỉ lấy ra những gì cần qua hai lượt sau: lượt tìm lấy những dòng khớp, lượt đọc lấy đúng 15 dòng quanh từng con số.</p>
-<p>Tới lượt cuối, request nặng khoảng 21 nghìn token, chỉ bằng hơn nửa bản tệ. Kết quả tool vẫn chiếm phần lớn, khoảng 86%, nhưng giờ là những dòng đã lọc, không phải chữ độn. Phần đầu giữ nguyên từ lượt đầu, nên hai lượt cuối đọc được 14 và 19 nghìn token từ cache. Cộng cả sáu lượt, lần chạy này gửi khoảng 62 nghìn token, trong đó hơn một nửa đọc từ cache.</p>
-<p>Còn mục tiêu: ở lượt 5, thứ nằm sát đuôi cửa sổ là bản nhắc, ngay sau các đoạn vừa đọc. Ngay lượt đó, model ghi báo cáo.</p>
+      <h3 id="ctx-hinh-dang">Hai lần chạy khác nhau ở những điểm nào?</h3>
+      <p>Số tin nhắn không phản ánh kích thước context. Bản cuối có hơn bốn mươi tin nhắn, nhiều hơn bản tệ, nhưng request chỉ nặng hơn một nửa. Nó có nhiều tin nhắn vì model gọi tool song song và mỗi tool trả một tin riêng, còn mỗi tin thì nhỏ vì chỉ mang biên nhận hoặc đoạn đã lọc.</p>
+      <p>Số lượt của bản cuối phụ thuộc vào số tầng việc là tìm, tải, lọc, đọc và ghi, chứ không phụ thuộc trực tiếp vào số tài liệu. Mình chưa thử, nhưng theo cách này thì với chín mươi trang, số lượt về nguyên tắc vẫn như vậy, chỉ có lượt lọc và lượt đọc nặng hơn.</p>
+      <p>Bản cuối vẫn còn chỗ để giảm. Phần lớn nhất của nó là kết quả tìm trong file, gần 50 nghìn ký tự, vì model gộp nhiều từ như "Pro", giá, dấu đô la, "hybrid" và "vector" vào cùng một mẫu tìm.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Context lớn lên thế nào</div>
+        <ol>
+          <li>Bản cuối gửi lượt đầu lớn hơn bản tệ (khoảng 940 so với 540 token). Vì sao đó không phải là bước lùi?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem phần đầu này có thay đổi giữa các lượt không.</div></details>
+            <details><summary>đáp án</summary><div>Phần đầu không đổi suốt lần chạy, nên từ lượt sau trở đi có thể đọc lại từ cache. Chi phí phụ thuộc nhiều hơn vào phần được nối thêm mỗi lượt và vào số lượt.</div></details>
+          </li>
+          <li>Ở bản cuối, vì sao tải chín trang chỉ làm request lớn thêm khoảng một nghìn token?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem kết quả của tool tải trang bây giờ là gì.</div></details>
+            <details><summary>đáp án</summary><div>Tool tải trang lưu nội dung ra disk và chỉ trả về một biên nhận khoảng 230 ký tự. Nội dung chỉ đi vào context khi model tìm hoặc đọc đúng đoạn cần.</div></details>
+          </li>
+          <li>Bản cuối có nhiều tin nhắn hơn bản tệ mà request lại nhẹ hơn. Điều này nói gì về cách đo context?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn so việc đếm tin nhắn với việc đếm token.</div></details>
+            <details><summary>đáp án</summary><div>Số tin nhắn không cho biết kích thước context. Cần xem mỗi tin mang gì, là một biên nhận, một đoạn đã lọc hay cả một trang.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<h3 id="ctx-hinh-dang">Hình dạng của một context tốt</h3>
-<p>Đặt hai lần chạy cạnh nhau, mình thấy vài điều mà tổng token không cho thấy.</p>
-<p>Số tin nhắn không nói lên kích thước. Lần chạy cuối có hơn bốn mươi tin nhắn, nhiều hơn bản tệ, nhưng nhẹ bằng một nửa. Tin nhắn nhiều là vì model gọi song song, mỗi tool một tin kết quả; chúng nhỏ vì chỉ mang biên nhận hoặc đoạn đã lọc.</p>
-<p>Context tốt lớn lên theo tầng việc, không theo số tài liệu. Tìm, tải, lọc, đọc, ghi: mỗi tầng một lượt. Mình chưa thử, nhưng theo cách này thì chín trang hay chín mươi trang, số lượt về nguyên tắc vẫn vậy, chỉ có tầng lọc và đọc nặng thêm.</p>
-<p>Và bản cuối vẫn chưa gọn hết. Phần lớn nhất của nó là kết quả tìm trong file, vì model dùng mẫu tìm rộng, kiểu "Pro, giá, dấu đô la, hybrid, vector" trong cùng một lần, nên kéo về gần 50 nghìn ký tự, nhiều hơn mức cần. Nếu còn muốn cắt nữa, đó là chỗ đầu tiên để nhìn.</p>
-
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Context lớn lên thế nào</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Bản cuối gửi lượt đầu lớn hơn bản tệ (khoảng 940 so với 540 token). Vì sao đó không phải là bước lùi?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Phần đầu này có đổi giữa các lượt không?</div></details>
-      <details><summary>đáp án</summary><div>Vì phần đầu không đổi suốt lần chạy, nên từ lượt sau trở đi đọc lại được từ cache. Thứ quyết định chi phí là phần được nối thêm mỗi lượt và số lượt.</div></details>
-    </li>
-    <li>Ở bản cuối, vì sao tải chín trang chỉ làm request lớn thêm khoảng một nghìn token?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Kết quả của tool tải trang bây giờ là gì?</div></details>
-      <details><summary>đáp án</summary><div>Vì tool tải trang lưu nội dung ra disk và chỉ trả về một biên nhận khoảng 230 ký tự. Nội dung chỉ vào context khi model tìm hoặc đọc đúng đoạn cần.</div></details>
-    </li>
-    <li>Bản cuối có nhiều tin nhắn hơn bản tệ mà request lại nhẹ hơn. Điều này nói gì về cách đo context?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Đếm tin nhắn hay đếm token?</div></details>
-      <details><summary>đáp án</summary><div>Số tin nhắn không phản ánh kích thước. Phải nhìn mỗi tin mang gì: biên nhận, đoạn đã lọc, hay nguyên một trang.</div></details>
-    </li>
-  </ol>
-</div>
-
-<p class="part">Phần 7</p>
-<h2 id="dong-lai">Điều đọng lại</h2>
-<p class="sublede">H1 hay H2 là câu hỏi đặt sai. Còn chi phí thì phải đếm bằng số lượt.</p>
-
-<p>Gom lại mọi lần chạy thì hai giả thuyết không loại trừ nhau. Model bỏ sót trang giới hạn ngay sau một lần tìm lại giữa chừng, đó là phía H1. Rồi nó lấp chỗ trống bằng con số của gói Pro, cả năm trên năm lần bỏ sót đều như vậy, đó là cơ chế của H2. Nhưng H2 ở dạng mạnh, kiểu "câu gây nhiễu tự nó lừa được model", thì không đúng. Từ bước 4 trở đi, khi kết quả tìm đưa dòng gói Pro và dòng gói Free nằm sát nhau, model chọn đúng cả chín trên chín lần. Có một lần kết quả bị cắt đúng chỗ, chỉ còn dòng Pro mà mất dòng Free, model cũng không dùng số Pro mà đi tìm tiếp.</p>
-
-<figure>
-<svg viewBox="0 0 640 118" role="img" aria-label="Hai mắt xích: bỏ sót trang rồi lấp bằng câu gây nhiễu">
+      <h2 id="dong-lai">Mục tiêu nằm xa hay câu gần giống làm agent sai?</h2>
+      <p>Gom lại mọi lần chạy, mình thấy hai giả thuyết ban đầu mô tả hai bước nối tiếp của cùng một lỗi. Model bỏ sót trang giới hạn ngay sau một lần tìm lại giữa chừng, đúng như H1. Sau đó nó điền con số của gói Pro vào chỗ trống, đúng cơ chế của H2, và điều này xảy ra ở cả năm trên năm lần bỏ sót.</p>
+      <p>Tuy vậy, câu gần giống không tự nó đánh lừa được model. Từ bước 4 trở đi, khi kết quả tìm có cả dòng gói Pro và dòng gói Free nằm sát nhau, model chọn đúng cả chín trên chín lần. Có một lần kết quả bị cắt mất dòng Free và chỉ còn dòng Pro, model cũng không dùng số Pro mà tìm tiếp.</p>
+      <figure>
+        <svg viewBox="0 0 640 118" role="img" aria-label="Hai mắt xích: bỏ sót trang rồi lấp bằng câu gây nhiễu">
 <defs><marker id="arr-ch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--soft)"/></marker></defs>
 <rect class="box" x="10" y="26" width="180" height="56" rx="6"/>
 <text x="100" y="50" text-anchor="middle" font-size="14" font-weight="700">Search lại giữa chừng</text>
@@ -628,32 +581,35 @@
 <text x="540" y="68" text-anchor="middle" font-size="12" class="dim">cơ chế H2</text>
 <text x="320" y="108" text-anchor="middle" font-size="12.5" font-style="italic" class="dim">khi dòng đúng có mặt trong context, câu gây nhiễu chưa lừa được model lần nào</text>
 </svg>
-<figcaption><b>Hình 4.</b> Hai giả thuyết ban đầu hoá ra là hai mắt xích nối tiếp, không phải hai đáp án loại trừ nhau.</figcaption>
-</figure>
+        <figcaption><strong>Hình 4.</strong> Hai giả thuyết ban đầu là hai bước nối tiếp nhau: bỏ sót trang trước, rồi lấy câu gần giống điền vào chỗ trống.</figcaption>
+      </figure>
+      <p>Vì vậy cách phòng hiệu quả là làm cho model khó bỏ sót, bằng cách giữ lần chạy ngắn, để mục tiêu gần cuối và cho đọc nhiều trang trong một lượt.</p>
+      <p>Lab còn vài điểm chưa rõ. Bằng chứng cho bản nhắc ở đuôi mới có một mẫu, và cách kiểm tra rẻ nhất là gửi lại các request ở đúng những điểm model từng bỏ sót, khi có và khi không có bản nhắc. Tool ngày giờ chưa được kiểm tra thật sự, vì model vẫn ra đúng giá $49 nhờ câu dặn tin changelog. Luật chặn tìm kiếm cũng cần được đếm theo lượt, vì giờ model gọi tool song song.</p>
 
-<p>Nên cách phòng tốt nhất không phải là giấu câu gây nhiễu, mà là làm model khó bỏ sót: lần chạy ngắn, mục tiêu gần đuôi, đọc gom trong một lượt.</p>
-<p>Ba điều nữa mình không đọc thấy trong bài. Khi cache đã chạy, tổng token không còn đo đúng chi phí; số lượt mới là thứ quyết định, vì mỗi lượt luôn có một phần trả đủ giá. Khoản tiết kiệm lớn nhất đến từ một dòng luật nằm ngoài bốn chỗ của bài. Và sửa hành vi bằng lời khuyên trong kết quả tool cũng có giá: câu "thu hẹp mẫu tìm" làm model tìm lại nhiều hơn.</p>
-<p>Vẫn còn vài chỗ bỏ ngỏ. Bằng chứng cho bản nhắc ở đuôi mới có một mẫu; cách kiểm rẻ nhất là phát lại đúng các request tại những điểm model từng bỏ sót, có và không có bản nhắc. Tool ngày giờ chưa được kiểm thật, vì model vẫn ra đúng giá $49 nhờ câu "tin changelog". Và luật chặn tìm kiếm cần đếm theo từng lượt, vì giờ model gọi song song.</p>
+      <h2 id="mang-di">Mang sang dự án khác</h2>
+      <p>Nếu agent của bạn tốn nhiều hơn dự kiến, trước hết hãy so phần đầu request của hai lượt liền nhau. Khi chúng khác nhau ở gần đầu thì nên tìm giá trị động trong system prompt và những chỗ thêm bớt tool. Khi chúng giống nhau mà chi phí vẫn cao thì nên xem kết quả tool nào dài nhất và số lượt có giảm được không.</p>
+      <p>Khi cache đã hoạt động, tổng token không còn phản ánh đúng chi phí. Bạn nên theo dõi số token phải trả đủ giá, hoặc đơn giản hơn là số lượt, vì mỗi lượt luôn có một phần chưa vào cache. Trong lab này, số lượt chỉ giảm mạnh khi mình bỏ luật "mỗi lượt chỉ gọi một tool", một luật không thuộc bốn chỗ của bài. Lời khuyên đặt trong kết quả tool cũng cần được đo, vì câu "thu hẹp mẫu tìm" đã làm model tìm lại nhiều hơn.</p>
+      <div class="check">
+        <div class="check-h">✎ Tự kiểm tra: Kết luận</div>
+        <ol>
+          <li>Vì sao câu hỏi "H1 hay H2" không có một đáp án duy nhất?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Trong Hình 4, hai giả thuyết nằm ở hai bước khác nhau.</div></details>
+            <details><summary>đáp án</summary><div>Vì bỏ sót trang (H1) tạo ra chỗ trống để câu gần giống (H2) được điền vào. Khi dòng đúng có mặt trong context, câu gần giống không làm model nhầm.</div></details>
+          </li>
+          <li>Nếu phải chọn một chỉ số để theo dõi chi phí của agent này, bạn chọn gì, và vì sao không chọn tổng token?
+            <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
+            <details><summary>gợi ý</summary><div>Bạn xem lại điều đã xảy ra ở bước 4.</div></details>
+            <details><summary>đáp án</summary><div>Nên chọn số token trả đủ giá, hoặc đơn giản hơn là số lượt. Ở bước 4, tổng token giảm một nửa mà phần phải trả đủ giá lại tăng.</div></details>
+          </li>
+        </ol>
+      </div>
 
-<div class="check">
-  <div class="check-h">✎ Tự kiểm tra: Điều đọng lại</div>
-  <p class="muted small" style="margin:0;">Các câu hỏi tự đặt từ quá trình làm lab, không có trong bài gốc. Viết câu trả lời vào ô trước, rồi mới mở gợi ý.</p>
-  <ol>
-    <li>Giải thích bằng một câu vì sao 'H1 hay H2' là câu hỏi đặt sai.
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Nhìn Hình 4: hai cái nằm ở hai mắt xích khác nhau.</div></details>
-      <details><summary>đáp án</summary><div>Vì bỏ sót trang (H1) là điều kiện để câu gây nhiễu (H2) có chỗ lấp vào; khi dòng đúng có mặt thì câu gây nhiễu không lừa được.</div></details>
-    </li>
-    <li>Nếu phải chọn một chỉ số để theo dõi chi phí của agent này từ nay, bạn chọn gì, và vì sao không chọn tổng token?
-      <textarea class="scratch" placeholder="Câu trả lời của bạn…"></textarea>
-      <details><summary>gợi ý</summary><div>Bước 4 là phản ví dụ cho tổng token.</div></details>
-      <details><summary>đáp án</summary><div>Số token trả đủ giá, hoặc đơn giản hơn là số lượt. Tổng token giảm một nửa ở bước 4 mà chi phí thật lại tăng.</div></details>
-    </li>
-  </ol>
-</div>
+      <h2 id="tom-lai">Tóm lại</h2>
+      <p>Bản tệ gửi trung bình khoảng 291 nghìn token mỗi lần và lần nào cũng bỏ sót ít nhất một trang, còn bản cuối gửi khoảng 54 nghìn và đúng cả 9 ô ở cả ba lần chạy. Giữ system prompt và danh sách tool cố định làm request dùng lại được, ghi kết quả tool ra disk làm request nhỏ đi, và cho gọi nhiều tool trong một lượt làm số lượt giảm. Agent trả lời sai khi nó bỏ sót trang chứa đáp án rồi lấy một con số gần giống thay vào.</p>
 
-<h2 id="on-tap">Ôn tập: flashcard</h2>
-<p>Đọc mặt trước, tự trả lời trong đầu, rồi bấm để lật. Bấm "Xáo trộn" để ôn lại theo thứ tự khác.</p>
+      <h2 id="on-tap">Ôn tập: flashcard</h2>
+<p>Bạn đọc mặt trước, tự trả lời trong đầu rồi bấm vào thẻ để lật.</p>
 <div class="fbar">
   <button class="tbtn" id="shuffleBtn"><span class="lbl">⇄ xáo trộn</span></button>
   <button class="tbtn" id="resetBtn"><span class="lbl">↺ úp hết</span></button>
@@ -714,14 +670,14 @@
   const CARDS = [
     ["Bốn chỗ đặt context là gì?", "System prompt, danh sách tool, disk (đọc từng phần khi cần), và đuôi hội thoại."],
     ["Vì sao giờ trong system prompt phá cache?", "Cache khớp từ byte đầu; system nằm đầu request, nên lệch một giây là mọi thứ phía sau không dùng lại được."],
-    ["Bản tệ tốn bao nhiêu?", "Trung bình khoảng 291 nghìn token input mỗi lần chạy, đúng 7–8/9, lần nào cũng bỏ sót một trang giới hạn."],
+    ["Bản tệ tốn bao nhiêu?", "Trung bình khoảng 291 nghìn token input mỗi lần chạy, đúng 7–8/9, lần nào cũng bỏ sót ít nhất một trang giới hạn."],
     ["Phần đầu request dùng lại được bao nhiêu ở bản tệ?", "0,9%: lệch ngay ở số giây của giờ trong system prompt."],
     ["Bỏ tool khỏi danh sách có chặn được model gọi nó không?", "Không. Model vẫn gọi, chương trình vẫn chạy. Chặn phải nằm ở chỗ thực thi tool."],
     ["Gemini báo số cache thế nào?", "Chỉ báo ở lượt trúng. Không có số nghĩa là trượt."],
     ["Bước 1 và 2 cải thiện cái gì?", "Khả năng dùng lại (phần đầu 0,9% → 92,9% → 100%), không phải kích thước. Phần trả đủ giá 291K → 89K → 48K."],
     ["Vì sao 'ba trên ba lần đúng' ở bước 3 là bằng chứng yếu?", "Chỉ một lần chạy đi qua tình huống dễ sót trang (tìm lại giữa chừng)."],
     ["Kết quả tool ra disk được và mất gì?", "Tổng token giảm một nửa, tin tool gọn; nhưng mỗi trang tốn hai lượt, số lượt gấp đôi, phần trả đủ giá tăng."],
-    ["Khoản tiết kiệm lớn nhất đến từ đâu?", "Bỏ luật 'mỗi lượt chỉ gọi một tool': số lượt từ khoảng 22 xuống 5–6."],
+    ["Số lượt giảm mạnh nhờ thay đổi nào?", "Bỏ luật 'mỗi lượt chỉ gọi một tool': số lượt từ khoảng 22 xuống 5–6."],
     ["Bản cuối đạt gì?", "5–6 lượt, trung bình 54K token (−81%), phần trả đủ giá −91%, đúng 9/9 cả 3 lần, 7–9 giây."],
     ["H1 và H2 liên hệ thế nào?", "Nối tiếp: bỏ sót trang (H1) rồi lấp bằng số gói Pro (H2). Khi dòng đúng có mặt, câu gây nhiễu không lừa được."],
     ["Đo chi phí bằng gì khi cache đã chạy?", "Phần trả đủ giá, hay số lượt; không phải tổng token."],
