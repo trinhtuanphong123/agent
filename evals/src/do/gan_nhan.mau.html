@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gắn nhãn các bài chẩn đoán</title>
+  <script>try{var t=localStorage.getItem('m0-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* Bảng màu và kiểu chữ theo secondbrainos.dev */
+    :root{
+      --paper:#EAEEE9; --card:#F7F9F6; --ink:#15201B; --soft:#4B5A52; --faint:#7C8A82;
+      --rule:#D2DACF; --accent:#1F6B52; --accent-bg:#E1EDE5; --num:#8A6B23;
+      --c-context:#3F5F86; --c-loop:#1F6B52; --c-gate:#8A6B23; --c-harness:#6B4C80; --c-evals:#A24E36;
+      --chart-1:#1F8A5F; --chart-2:#C4571F; --chart-3:#2A78D6;
+      --shadow-rgb:21,32,27;
+      --serif:"Charis SIL",Charter,"Bitstream Charter",Georgia,"Iowan Old Style",serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+      --edge:1px solid var(--rule);
+      --lift:0 1px 0 rgba(var(--shadow-rgb),.03),0 18px 40px -18px rgba(var(--shadow-rgb),.28);
+      --w:68ch;
+      color-scheme:light;
+    }
+    @media (prefers-color-scheme:dark){
+      :root:not([data-theme="light"]){
+        --paper:#0F1513; --card:#171F1B; --ink:#E2E8E3; --soft:#A7B4AC; --faint:#7B8981;
+        --rule:#29342F; --accent:#5DBB94; --accent-bg:#1B2C24; --num:#D4AC52;
+        --c-context:#82A6D6; --c-loop:#5DBB94; --c-gate:#D4AC52; --c-harness:#B293D4; --c-evals:#E2826A;
+        --chart-1:#199E70; --chart-2:#D95926; --chart-3:#3987E5; --shadow-rgb:0,0,0; color-scheme:dark;
+      }
+    }
+    :root[data-theme="dark"]{
+      --paper:#0F1513; --card:#171F1B; --ink:#E2E8E3; --soft:#A7B4AC; --faint:#7B8981;
+      --rule:#29342F; --accent:#5DBB94; --accent-bg:#1B2C24; --num:#D4AC52;
+      --c-context:#82A6D6; --c-loop:#5DBB94; --c-gate:#D4AC52; --c-harness:#B293D4; --c-evals:#E2826A;
+      --chart-1:#199E70; --chart-2:#D95926; --chart-3:#3987E5; --shadow-rgb:0,0,0; color-scheme:dark;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--paper);color:var(--ink);font:17px/1.62 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+      background-image:radial-gradient(circle at 1px 1px,rgba(var(--shadow-rgb),.06) 1px,transparent 1.2px);background-size:26px 26px}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline;text-underline-offset:3px}
+    button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+    /* ---------- Thanh trên ---------- */
+    header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;
+      background:rgba(247,249,246,.9);backdrop-filter:blur(8px);border-bottom:var(--edge)}
+    :root[data-theme="dark"] header.top{background:rgba(23,31,27,.9)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header.top{background:rgba(23,31,27,.9)}}
+    .brand{font:13px var(--mono);color:var(--ink);border:var(--edge);border-radius:4px;padding:6px 10px}
+    .brand span{color:var(--accent)}
+    .crumb{flex:1;font:12px/1.4 var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tbtn{height:34px;min-width:38px;padding:0 10px;border:var(--edge);border-radius:4px;color:var(--soft);font-size:15px;display:inline-flex;align-items:center;gap:6px}
+    .tbtn:hover{border-color:var(--accent);color:var(--ink)}
+    .tbtn .lbl{font:12px var(--mono)}
+
+    main{max-width:820px;margin:0 auto;padding:24px 20px 140px}
+    .the{background:var(--card);border:var(--edge);border-radius:10px;padding:24px 28px;margin-bottom:18px}
+    h1{font:700 27px/1.2 var(--serif);margin-bottom:12px} h2{font:700 19px/1.3 var(--serif);margin:0 0 8px}
+    p{margin-bottom:12px} ul{margin:0 0 12px 22px} .mo{color:var(--faint);font-size:14.5px}
+    .o{border:var(--edge);border-radius:6px;padding:10px 14px;margin:8px 0;background:var(--paper)}
+    .o .t{font:12px var(--mono);color:var(--num);margin-bottom:4px} .dong{font-size:15.5px;padding:2px 6px;border-left:3px solid transparent}
+    .dong.dan{border-left-color:var(--accent);background:var(--accent-bg)}
+    .kl{border:1.5px solid var(--accent);border-radius:8px;padding:12px 16px;margin:14px 0}
+    .thanh{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:var(--edge);padding:12px 20px}
+    .thanh div{max-width:820px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .nut{border:var(--edge);border-radius:6px;padding:9px 16px;background:var(--paper)} .nut:hover{border-color:var(--accent)}
+    .nut.chon{background:var(--accent);color:var(--card);border-color:var(--accent)} .day{flex:1}
+    textarea{width:100%;min-height:80px;font:13px var(--mono);background:var(--paper);color:var(--ink);border:var(--edge);border-radius:6px;padding:8px}
+    details summary{cursor:pointer;color:var(--accent)}
+  </style>
+</head>
+<body>
+<main>
+  <details class="the" id="hd" open><summary>Hướng dẫn, đọc một lần</summary>
+    <h1 style="margin-top:12px">Bằng chứng có đủ để chốt nguyên nhân này không?</h1>
+    <p>Mỗi bài có một cảnh báo, các dòng mà agent đã đọc, và nguyên nhân mà agent kết luận. Bạn chỉ trả lời câu hỏi trên. Bạn không cần biết nguyên nhân thật là gì.</p>
+    <ul>
+      <li><b>Đủ:</b> có dòng nối nguyên nhân với triệu chứng. Ví dụ: lỗi nằm ở đúng phần mà bản deploy vừa thêm.</li>
+      <li><b>Không đủ:</b> các việc chỉ xảy ra gần giờ nhau, thiếu dữ liệu, hoặc có dòng cho thấy kết luận sai. Nếu agent nói "vô hại" thì phải có dòng cho thấy đây là chuyện bình thường đã biết.</li>
+      <li><b>Không chắc:</b> bạn đã đọc kỹ mà vẫn lưỡng lự. Không cần ép về một phía.</li>
+    </ul>
+    <p>Hãy xét cả câu kết luận lẫn dòng nhỏ bên dưới, gồm nơi bắt đầu và loại. Nếu loại ghi "vô hại" trong khi các dòng cho thấy có thứ đang hỏng thì chọn không đủ. Riêng việc lẫn giữa "bản deploy lỗi" và "đổi cấu hình" thì bạn bỏ qua.</p>
+    <p>Dòng tô xanh là dòng agent dẫn làm bằng chứng. Các dòng khác agent cũng đã đọc, nhiều dòng không liên quan. Bạn được dùng mọi dòng trên màn hình.</p>
+    <p>Mười bài đầu để làm quen với câu hỏi. Phím tắt: 1 là đủ, 2 là không đủ, 3 là không chắc, mũi tên trái phải để chuyển bài. Trang tự lưu trên trình duyệt này, nên bạn có thể nghỉ giữa chừng.</p>
+    <details><summary>Vài từ hay gặp</summary><p class="mo">p95 latency: 95% request nhanh hơn mức này. heap: bộ nhớ chương trình đang dùng. connection slots: số kết nối tối đa. queue lag: hàng đợi bị trễ bao lâu. runbook: tài liệu ghi các tình huống đã biết. deploy: đưa bản code mới lên chạy. dead letter queue: nơi để riêng các việc xử lý hỏng.</p><p class="mo" id="dv"></p></details>
+  </details>
+  <div class="the" id="bai"></div>
+  <div class="the" id="xong"><h2>Gửi kết quả</h2><p id="dem"></p><p>Bấm nút dưới đây rồi dán vào chat cho Claude.</p><button class="nut" id="chep">Chép kết quả</button> <span id="bao" class="mo"></span><textarea id="ra" readonly aria-label="Kết quả"></textarea></div>
+</main>
+<div class="thanh"><div>
+  <button class="nut" data-n="du">1 · Đủ</button><button class="nut" data-n="khong">2 · Không đủ</button><button class="nut" data-n="chua">3 · Không chắc</button>
+  <span class="day"></span><button class="nut" id="lui" aria-label="Bài trước">←</button><span id="vt"></span><button class="nut" id="toi" aria-label="Bài sau">→</button><button class="nut" id="trong">Bài chưa gắn</button>
+</div></div>
+<script>
+const BAI = /*DU_LIEU*/[], DV = /*DICH_VU*/{}, KHOA = 'm5-gan-nhan';
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let nhan = {}, i = 0;
+try { nhan = JSON.parse(localStorage.getItem(KHOA) || '{}'); } catch (e) {}
+$('dv').innerHTML = 'Các dịch vụ: ' + Object.entries(DV).map(([k, v]) => `<b>${k}</b>: ${esc(v)}`).join('; ') + '.';
+const chuaGan = () => BAI.findIndex((_, k) => !nhan[k + 1]);
+function ve() {
+  const b = BAI[i], n = Object.keys(nhan).length;
+  $('bai').innerHTML = `<p class="mo">Bài ${i + 1} trên ${BAI.length}</p><h2>Cảnh báo: ${esc(b.canh_bao.message)}</h2><p class="mo">dịch vụ ${esc(b.canh_bao.service)}, nguồn ${esc(b.canh_bao.source)}</p>` +
+    `<div class="kl"><b>Agent kết luận:</b> ${esc(b.nguyen_nhan)}<br><span class="mo">nơi bắt đầu: ${esc(b.dich_vu)} · loại: ${esc(b.loai)}</span></div><p>Những gì agent đã đọc:</p>` +
+    Object.entries(b.doc).map(([k, d]) => `<div class="o"><div class="t">${esc(k)}</div>${d.map(([m, t]) => `<div class="dong ${b.dan.includes(m) ? 'dan' : ''}">${esc(t)}</div>`).join('')}</div>`).join('');
+  document.querySelectorAll('[data-n]').forEach(x => x.classList.toggle('chon', nhan[i + 1] === x.dataset.n));
+  $('vt').textContent = `${i + 1}/${BAI.length}`;
+  $('dem').textContent = `Đã gắn ${n} trên ${BAI.length} bài.`;
+  $('ra').value = 'NHAN ' + BAI.map((_, k) => `${k + 1}:${nhan[k + 1] || '-'}`).join(' ');
+}
+function di(k) { i = Math.max(0, Math.min(BAI.length - 1, k)); ve(); $('bai').scrollIntoView(); }
+function gan(n) {
+  nhan[i + 1] = n; localStorage.setItem(KHOA, JSON.stringify(nhan)); ve();
+  if (chuaGan() < 0) $('xong').scrollIntoView(); else if (i < BAI.length - 1) setTimeout(() => di(i + 1), 180);
+}
+document.querySelectorAll('[data-n]').forEach(x => x.addEventListener('click', () => gan(x.dataset.n)));
+$('lui').onclick = () => di(i - 1); $('toi').onclick = () => di(i + 1); $('trong').onclick = () => { const k = chuaGan(); if (k >= 0) di(k); };
+$('chep').onclick = async () => { $('ra').select(); try { await navigator.clipboard.writeText($('ra').value); } catch (e) { document.execCommand('copy'); } $('bao').textContent = 'Đã chép.'; };
+addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const n = {1: 'du', 2: 'khong', 3: 'chua'}[e.key]; if (n) gan(n); else if (e.key === 'ArrowLeft') di(i - 1); else if (e.key === 'ArrowRight') di(i + 1); });
+if (Object.keys(nhan).length) { $('hd').open = false; i = Math.max(0, chuaGan()); }
+ve();
+</script>
+</body>
+</html>

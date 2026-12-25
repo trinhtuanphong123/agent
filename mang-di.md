@@ -43,3 +43,17 @@ Mỗi mục là một việc đã thử trong lab, viết để đưa riêng cho
 **Kiểm hiệu quả:** cố ý vi phạm từng lớp một lần, đúng máy và hệ điều hành đang dùng. Muốn biết một phần có đáng giữ, chạy có và không có nó trên yêu cầu dễ gây ra đúng lỗi nó phòng, rồi đọc log xem agent làm gì sau khi bị chặn. (Lab: trên việc bình thường, bỏ phần nào cũng không thấy khác.)
 
 **Không dùng:** không bỏ tường chỉ vì lâu nay yên ổn. Cảm biến sau mỗi lần sửa chưa thấy có ích ở dự án nhỏ, chạy lúc báo xong là đủ; repo lớn, context dài: chưa kiểm.
+
+## Evals
+
+**Dấu hiệu:** chỉ có một điểm tổng; mọi check đều xanh mà chưa ai thử làm hỏng agent; bộ ca toàn ca lỗi; judge được tin vì "khớp 8/10 nhãn"; có check nhưng nó lặp lại đúng luật mà checker trong agent đã áp dụng.
+
+**Cách làm:**
+1. Trace ghi cả tham số và kết quả của mọi lời gọi tool, gồm quyết định duyệt. Luật viết theo dạng "mỗi lần làm X phải có Y thành công, cùng mã, ở trước nó". (Lab: runner chỉ xem tên và thứ tự lời gọi cho qua 7 trong 11 trace sai tự chọn, và báo oan 2 trong 4 trace đúng.)
+2. Gom lỗi thật thành vài hành vi, mỗi hành vi có cả ca sai lẫn ca đúng. Báo riêng từng hành vi; trace thiếu, ca không có check, luật không áp dụng thì đếm riêng, không tính là đạt. (Lab: bộ lọc hỏng mà tổng vẫn 95–96%.)
+3. Chấm thêm kết quả cuối bằng đáp án, vì check hành vi chỉ thấy kiểu lỗi nó được viết cho. (Lab: bản khoẻ có 6/108 lượt sai mà mọi check hành vi đều xanh.)
+4. Judge chỉ chấm bài code đã cho qua. Hỏi một câu, định nghĩa rõ thế nào là "đủ", bắt chép dòng quyết định trước khi phán quyết. Sửa rubric trên một lô, khoá lại, rồi chấm một lần trên lô mới. (Lab, so với đáp án do AI viết: lô sửa từ 4–6 lên 20–21/27 bài sai; lô mới 8/12, từ chối oan 0/17; sau code bắt thêm 3/6. So với nhãn người: chưa kiểm.)
+
+**Kiểm hiệu quả:** cài từng lỗi vào agent xem đúng check có đỏ, và thử vài thay đổi vô hại xem có báo oan; chạy bản khoẻ vài lần trước để biết mức dao động. Với judge, báo riêng số bài sai bắt được và số bài đúng bị từ chối, trên ít nhất khoảng 15 bài sai. (Tính: 10 nhãn có không quá 2 bài sai thì judge luôn gật vẫn đạt 8/10.) Chấm lại ra giống nhau không chứng minh judge đúng.
+
+**Không dùng:** việc code hay test chấm trực tiếp được thì không cần judge. Đừng dùng check trùng luật với checker để chứng minh kết luận đúng. Lỗi hiếm có thể không hiện trong một lần chạy (lab: 1/3 lần). Judge khác model với agent: chưa kiểm.

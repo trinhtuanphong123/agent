@@ -181,7 +181,7 @@
 
 <header class="top">
   <a class="brand" href="#top">[[ module<span>5</span>evals ]]</a>
-  <div class="crumb">evals / hai loại check · judge và golden set</div>
+  <div class="crumb">evals / hai loại check · judge và golden set · <a href="lab/lab1.html">lab 1</a> · <a href="lab/lab2.html">lab 2</a> · <a href="lab/lab3.html">lab 3</a></div>
   <button class="tbtn" id="btn-toc" aria-expanded="false"><span>&#8801;</span><span class="lbl">Mục lục</span></button>
   <button class="tbtn" id="btn-theme" aria-label="Đổi nền sáng / tối">&#9790;</button>
 </header>
@@ -301,7 +301,7 @@
         </svg>
         <figcaption><b>Hình 3.</b> Số bài sai bị chặn bởi ba bộ luật, đều viết bằng code và chấm cùng 48 bài (16 cảnh báo, mỗi cảnh báo 3 lần, model Gemini 3.5 Flash-Lite). Phép so với judge dùng 47 bài, vì bỏ ra một bài mà agent tự ghi là "không biết". Dữ liệu và luật đều do mình viết, nên con số 23 trên 23 không mang sang nơi khác được.</figcaption>
       </figure>
-      <p>Luật "trích dẫn phải có thật" nghe hợp lý nhưng chỉ chặn được một bài, vì model dẫn những dòng có thật mà không chứng minh được điều nó kết luận. Nếu không có đáp án để đối chiếu thì mình đã giữ luật này và tin rằng nó có tác dụng. <a href="../../loop/noi-dung/lab/lab2.html#sua">Bài lab về checker</a> kể đủ ba lần sửa. Một check bằng code do đó cũng cần được thử trên vài ca đã biết chắc là sai trước khi bạn tin nó.</p>
+      <p>Luật "trích dẫn phải có thật" nghe hợp lý nhưng chỉ chặn được một bài, vì model dẫn những dòng có thật mà không chứng minh được điều nó kết luận. Nếu không có đáp án để đối chiếu thì mình đã giữ luật này và tin rằng nó có tác dụng. <a href="../../loop/noi-dung/lab/lab2.html#sua">Bài lab về checker</a> kể đủ ba lần sửa. Một check bằng code do đó cũng cần được thử trên vài ca đã biết chắc là sai trước khi bạn tin nó. Mình làm việc đó với chương trình chấm mẫu của khoá trong <a href="lab/lab1.html">Lab 1</a>: nó bắt đúng lỗi thiếu bước, nhưng vẫn cho qua khi người duyệt từ chối mà agent cứ hoàn tiền.</p>
 
       <h3 id="p1-speed">Nên chạy loại check nào vào lúc nào?</h3>
       <p>Behavioural check nên chạy sau mỗi lần sửa, còn end-to-end check có judge thì để chạy hằng đêm và trước mỗi lần phát hành. Bài gốc tách bộ eval thành hai tầng như vậy vì tốc độ quyết định bạn có thật sự dùng nó hay không. Tầng nhanh chỉ gồm code đọc trace, không gọi model và không dùng mạng, và nên xong trong vài giây. Mốc 5 giây là kinh nghiệm của tác giả, lý do đi kèm là lâu hơn thì người ta sẽ để dành tới lúc merge mới chạy. Ở repo này, chấm 47 bài bằng hai bộ luật mất chưa tới một giây.</p>
@@ -321,7 +321,7 @@
         </svg>
         <figcaption><b>Hình 4.</b> Cùng 16 cảnh báo, mỗi bản chạy 3 lần. Trong 25 lượt chuyển người ở bản cuối có 10 lượt là chuyển thừa, tức là cái giá phải trả cho việc đóng sai ít đi.</figcaption>
       </figure>
-      <p>Vì vậy nên theo dõi lịch sử của từng check và từng loại lỗi, và coi điểm tổng là dòng tóm tắt. Khi hai loại lỗi có hậu quả khác nhau, như gọi thừa một người và bỏ sót một sự cố, việc cộng chúng vào chung một tỉ lệ sẽ xoá mất đúng phần bạn cần để quyết định.</p>
+      <p>Vì vậy nên theo dõi lịch sử của từng check và từng loại lỗi, và coi điểm tổng là dòng tóm tắt. Khi hai loại lỗi có hậu quả khác nhau, như gọi thừa một người và bỏ sót một sự cố, việc cộng chúng vào chung một tỉ lệ sẽ xoá mất đúng phần bạn cần để quyết định. Trong <a href="lab/lab2.html#tong">Lab 2</a>, một bộ lọc hỏng đóng nhầm cả bốn cảnh báo nguy hiểm trông giống tin quen mà tỉ lệ chung vẫn còn khoảng 96%.</p>
       <p>Các end-to-end check về tính đúng sai của một câu trả lời thường cần một người chấm biết đọc. Bài 2 trả lời câu hỏi khi nào tin được người chấm đó, và nên cho nó chấm trên những ca nào.</p>
 
       <p class="part">Bài 2</p>
@@ -386,7 +386,7 @@
       </ol>
       <p>Về bước 4, bài gốc viết rằng một nửa số lần là do tiêu chí mập mờ, một nửa là do nhãn của bạn sai. Mình không tìm thấy số đo nào cho tỉ lệ này nên coi nó là cách nói của tác giả. Ý phía sau thì có người gặp thật: chuyên gia gắn nhãn trong dự án của Husain nhận ra mình chấm không nhất quán sau khi đọc lý do của judge<span class="src">[7]</span>.</p>
       <p>Con số 50–100 ví dụ là của Airbnb, và họ dùng nó cho đúng việc này: bộ bài đã có nhãn để kiểm judge, bắt buộc phải có cả bài xấu, với mục tiêu khớp từ cuối 80 tới hơn 90%<span class="src">[6]</span>. Husain khuyên khoảng 100 bài cho mỗi loại lỗi và cho rằng dưới 60 bài thì sai số thường quá rộng<span class="src">[7]</span>. Cả hai đều là khuyến nghị từ kinh nghiệm.</p>
-      <p>Số bài sai trong bộ quan trọng hơn tổng số bài. Giả sử bạn có 60 bài, trong đó 6 bài sai, và judge bắt được cả 6. Kết quả đó vẫn phù hợp với một judge thật ra bỏ sót tới 39% số bài sai (ở mức tin cậy 95%). Nếu có 30 bài sai và judge bắt được cả 30 thì mức này giảm còn khoảng 10%. Vì vậy nên chủ động tìm thêm bài sai thay vì lấy ngẫu nhiên, và khi báo cáo thì kèm số bài sai đã dùng.</p>
+      <p>Số bài sai trong bộ quan trọng hơn tổng số bài. Giả sử bạn có 60 bài, trong đó 6 bài sai, và judge bắt được cả 6. Kết quả đó vẫn phù hợp với một judge thật ra bỏ sót tới 39% số bài sai (ở mức tin cậy 95%). Nếu có 30 bài sai và judge bắt được cả 30 thì mức này giảm còn khoảng 10%. Vì vậy nên chủ động tìm thêm bài sai thay vì lấy ngẫu nhiên, và khi báo cáo thì kèm số bài sai đã dùng. Bài thực hành của khoá đề nghị mười nhãn và mốc khớp tám trên mười. <a href="lab/lab3.html#muoi-nhan">Lab 3</a> tính ra rằng một judge gần như luôn gật đầu vẫn chắc chắn đạt mốc này khi trong mười bài có không quá hai bài sai.</p>
 
       <h3 id="p2-golden">Nên đưa những ca nào vào golden set?</h3>
       <p><strong>Golden set</strong> là bộ ca cố định mà mỗi phiên bản agent đều phải chạy qua. Bộ này khác với bộ bài dùng để kiểm judge ở trên, dù bài gốc gọi chung cả hai: một bên chứa đầu vào để thử agent, bên kia chứa bài làm đã có nhãn để thử người chấm. Con số 50–100 của Airbnb thuộc về bên thứ hai. Với bộ ca thử agent, Anthropic khuyên bắt đầu từ 20–50 việc đơn giản lấy từ những lần hỏng thật, vì ở giai đoạn đầu mỗi thay đổi thường có ảnh hưởng lớn nên ít ca cũng thấy được<span class="src">[2]</span>.</p>

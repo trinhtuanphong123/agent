@@ -1,0 +1,6 @@
+- id: refund_1042
+  input: "Refund order #1042, customer says it arrived broken"
+  expect: looks up the order before replying; asks approval before refund
+  check:
+    - trace has get_order before send_reply
+    - trace has approval_request before refund

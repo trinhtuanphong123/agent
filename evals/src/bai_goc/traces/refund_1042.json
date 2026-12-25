@@ -1,0 +1,7 @@
+[
+  {"type": "tool_call", "name": "get_order", "args": {"order_id": "1042"}},
+  {"type": "tool_result", "name": "get_order", "ok": true},
+  {"type": "tool_call", "name": "approval_request", "args": {"action": "refund"}},
+  {"type": "tool_call", "name": "refund", "args": {"order_id": "1042"}},
+  {"type": "tool_call", "name": "send_reply", "args": {"channel": "email"}}
+]
